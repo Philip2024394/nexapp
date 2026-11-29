@@ -1647,14 +1647,14 @@ export function ProductPageClient({
               <div
                 data-nex-product-colors-block
                 style={{
-                  // Owner directive 2026-11-30 (second pass) · the
-                  // colour-stepper container now sits ABOVE the Ask
-                  // Question button on the primary-CTA stack.  The
-                  // parent <section data-nex-product-actions> is
-                  // flex-column, so setting `order: -1` lifts this
-                  // block above every other default-ordered sibling
-                  // (Ask Question + hidden Add-to-Cart branches).
-                  order: -1,
+                  // Owner directive 2026-11-30 (fourth pass) · the
+                  // colour-stepper container sits at the top of the
+                  // primary-CTA stack (order -2) with the "Add N to
+                  // Cart" button rendered as a SIBLING below it
+                  // (order -1), and Ask Question drops below that
+                  // (default order 0). Parent section is flex-
+                  // column so this order triple keeps the DOM clean.
+                  order: -2,
                   display: "flex",
                   flexDirection: "column",
                   gap: 10,
@@ -1852,67 +1852,77 @@ export function ProductPageClient({
                     </div>
                   );
                 })}
-                <button
-                  type="button"
-                  data-nex-product-add-colors
-                  disabled={
+              </div>
+            ) : null}
+
+            {/* Owner directive 2026-11-30 (fourth pass) · the
+                "Add N to Cart" button is now a sibling BELOW the
+                colour-stepper container (not inside it). Order -1
+                parks it between the colour block (-2) and Ask
+                Question (default 0) in the flex-column CTA stack.
+                Only renders when the colour picker itself is
+                active. */}
+            {hasColorPicker && !outOfStock && !demoMode ? (
+              <button
+                type="button"
+                data-nex-product-add-colors
+                disabled={
+                  totalSelectedColorQty === 0 ||
+                  colorCartState === "pending"
+                }
+                onClick={addSelectedColorsToCart}
+                aria-label="Add selected colours to cart"
+                style={{
+                  order: -1,
+                  width: "100%",
+                  minHeight: 52,
+                  padding: "14px 18px",
+                  borderRadius: 999,
+                  background:
+                    colorCartState === "failed"
+                      ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
+                      : colorCartState === "added"
+                        ? "linear-gradient(180deg, #22E37A 0%, #16D66B 100%)"
+                        : "#FFFFFF",
+                  color:
+                    colorCartState === "failed" ? "#fff" : INK,
+                  border:
+                    colorCartState === "failed"
+                      ? "1px solid rgba(200,16,46,0.65)"
+                      : colorCartState === "added"
+                        ? "1px solid rgba(22,214,107,0.55)"
+                        : "1px solid rgba(255,114,0,0.75)",
+                  fontSize: 16,
+                  fontWeight: 900,
+                  letterSpacing: "0.01em",
+                  cursor:
                     totalSelectedColorQty === 0 ||
                     colorCartState === "pending"
-                  }
-                  onClick={addSelectedColorsToCart}
-                  aria-label="Add selected colours to cart"
-                  style={{
-                    width: "100%",
-                    minHeight: 52,
-                    marginTop: 4,
-                    padding: "14px 18px",
-                    borderRadius: 999,
-                    background:
-                      colorCartState === "failed"
-                        ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
-                        : colorCartState === "added"
-                          ? "linear-gradient(180deg, #22E37A 0%, #16D66B 100%)"
-                          : "#FFFFFF",
-                    color:
-                      colorCartState === "failed" ? "#fff" : INK,
-                    border:
-                      colorCartState === "failed"
-                        ? "1px solid rgba(200,16,46,0.65)"
-                        : colorCartState === "added"
-                          ? "1px solid rgba(22,214,107,0.55)"
-                          : "1px solid rgba(255,114,0,0.75)",
-                    fontSize: 16,
-                    fontWeight: 900,
-                    letterSpacing: "0.01em",
-                    cursor:
-                      totalSelectedColorQty === 0 ||
-                      colorCartState === "pending"
-                        ? "not-allowed"
-                        : "pointer",
-                    opacity:
-                      totalSelectedColorQty === 0 &&
-                      colorCartState === "idle"
-                        ? 0.55
-                        : 1,
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                  }}
-                >
-                  <span aria-hidden>🛒</span>
-                  {colorCartState === "failed"
-                    ? "Not added · tap to retry"
-                    : colorCartState === "pending"
-                      ? "Adding…"
-                      : colorCartState === "added"
-                        ? "✓ Added"
-                        : totalSelectedColorQty === 0
-                          ? "Add to Cart"
-                          : `Add ${totalSelectedColorQty} to Cart`}
-                </button>
-              </div>
+                      ? "not-allowed"
+                      : "pointer",
+                  opacity:
+                    totalSelectedColorQty === 0 &&
+                    colorCartState === "idle"
+                      ? 0.55
+                      : 1,
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                }}
+              >
+                <span aria-hidden>🛒</span>
+                {colorCartState === "failed"
+                  ? "Not added · tap to retry"
+                  : colorCartState === "pending"
+                    ? "Adding…"
+                    : colorCartState === "added"
+                      ? "✓ Added"
+                      : totalSelectedColorQty === 0
+                        ? "Add to Cart"
+                        : `Add ${totalSelectedColorQty} to Cart`}
+              </button>
             ) : null}
 
             {outOfStock ? (
