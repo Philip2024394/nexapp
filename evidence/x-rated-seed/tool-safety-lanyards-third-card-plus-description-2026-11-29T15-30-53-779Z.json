@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-11-29T15:30:51.040Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-3.png",
+  "object_path": "x-rated-tool-belts/products/tool-safety-lanyards-3.png",
+  "bytes": 829444,
+  "content_type": "image/png",
+  "description_applied": "Tool Safety Lanyard — heavy-duty tether for working at height.\n\nDIMENSIONS AND MATERIALS:\n• Natural length when untensioned: 60 cm · stretches up to 90 cm under load.\n• Webbing connection width: 2 cm · maximum working load 5 kg.\n• Upper carabiner: solid metal construction with a secure spring-gate closure.\n• Main cord: high-grade synthetic nylon · highly elastic and long-wearing.\n\nPRIMARY FUNCTION AND USE:\n• Purpose-built to prevent tools from dropping accidentally while working at height.\n• Clip the metal carabiner to a harness D-ring, tool belt, or any strong anchor point.\n• Loop the lower end around the tool handle, then lock it down by sliding the plastic toggle.\n• Ideal for scaffolding, telecom towers, utility poles, and roofing work.\n\nCOMPATIBILITY AND TOOL TYPES:\n• Safe for hand tools including hammers, wrenches, screwdrivers, pliers, and tape measures.\n• Supports cordless drills, impact drivers, and angle grinders — provided tool weight does not exceed 5 kg.\n• Adjustable loop fits a wide range of tool-handle diameters for a secure attachment.",
+  "steps": [
+    {
+      "step": "upsert_xrtb_023",
+      "product": {
+        "id": "0af41f0b-37d1-4efc-9c63-ef9be685a5cf",
+        "sku": "XRTB-023",
+        "name": "Reflective Safety Lanyard · PLACEHOLDER NAME",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-3.png",
+        "section_id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "status": "live"
+      }
+    },
+    {
+      "step": "broadcast_description_to_section",
+      "updated": [
+        {
+          "id": "1d825bd4-da48-4742-9280-23adef79099b",
+          "sku": "XRTB-022",
+          "name": "Heavy-Duty Adjustable Safety Lanyard · PLACEHOLDER NAME"
+        },
+        {
+          "id": "2c482a4f-9592-4839-98e6-328c835a7bd0",
+          "sku": "XRTB-021",
+          "name": "Tool Safety Lanyard · PLACEHOLDER NAME"
+        }
+      ]
+    }
+  ],
+  "final_section_contents": [
+    {
+      "sku": "XRTB-021",
+      "name": "Tool Safety Lanyard · PLACEHOLDER NAME",
+      "has_image": true,
+      "desc_len": 1066,
+      "status": "live"
+    },
+    {
+      "sku": "XRTB-022",
+      "name": "Heavy-Duty Adjustable Safety Lanyard · PLACEHOLDER NAME",
+      "has_image": true,
+      "desc_len": 1066,
+      "status": "live"
+    },
+    {
+      "sku": "XRTB-023",
+      "name": "Reflective Safety Lanyard · PLACEHOLDER NAME",
+      "has_image": true,
+      "desc_len": 1066,
+      "status": "live"
+    }
+  ]
+}
