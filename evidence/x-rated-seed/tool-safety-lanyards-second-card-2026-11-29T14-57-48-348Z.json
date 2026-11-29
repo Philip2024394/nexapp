@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-11-29T14:57:45.915Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-2.png",
+  "object_path": "x-rated-tool-belts/products/tool-safety-lanyards-2.png",
+  "bytes": 810940,
+  "content_type": "image/png",
+  "steps": [
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "1d825bd4-da48-4742-9280-23adef79099b",
+        "sku": "XRTB-022",
+        "name": "Heavy-Duty Adjustable Safety Lanyard · PLACEHOLDER NAME",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-2.png",
+        "section_id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "department_id": "tools_diy_construction",
+        "category_id": "access_equipment",
+        "status": "live"
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "id": "2c482a4f-9592-4839-98e6-328c835a7bd0",
+      "sku": "XRTB-021",
+      "name": "Tool Safety Lanyard · PLACEHOLDER NAME",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T14:51:01.676Z"
+    },
+    {
+      "id": "1d825bd4-da48-4742-9280-23adef79099b",
+      "sku": "XRTB-022",
+      "name": "Heavy-Duty Adjustable Safety Lanyard · PLACEHOLDER NAME",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-2.png",
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T14:57:47.803Z"
+    }
+  ]
+}
