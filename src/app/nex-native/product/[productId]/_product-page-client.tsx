@@ -1700,6 +1700,25 @@ export function ProductPageClient({
                 </div>
                 {colorEntries.map((entry) => {
                   const qty = colorQuantities[entry.name] ?? 0;
+                  // Owner directive 2026-11-30 (third pass) · stepper
+                  // buttons wear the row's own lanyard hex so each
+                  // colour-row reads as a matched set. Pick a glyph
+                  // colour (white vs dark ink) based on relative
+                  // luminance so the "−" / "+" stay legible on every
+                  // swatch (dark on Yellow, white on Black/Red/
+                  // Green/Orange).
+                  const stepperBg = entry.hex;
+                  const stepperBorder = "rgba(0,0,0,0.18)";
+                  const hexInt = parseInt(
+                    entry.hex.replace("#", ""),
+                    16,
+                  );
+                  const r = (hexInt >> 16) & 0xff;
+                  const g = (hexInt >> 8) & 0xff;
+                  const b = hexInt & 0xff;
+                  const luminance =
+                    0.299 * r + 0.587 * g + 0.114 * b;
+                  const stepperGlyph = luminance > 165 ? INK : "#FFFFFF";
                   return (
                     <div
                       key={`color-row-${entry.name}`}
@@ -1759,16 +1778,17 @@ export function ProductPageClient({
                             })
                           }
                           style={{
-                            // Owner directive 2026-11-30 (second
-                            // pass) · stepper buttons in brand
-                            // orange so they read as the primary
-                            // interaction on the light-grey panel.
+                            // Owner directive 2026-11-30 (third
+                            // pass) · stepper buttons wear this
+                            // row's lanyard hex so each row reads
+                            // as a matched set (black row → black
+                            // buttons, yellow row → yellow, etc.).
                             width: 30,
                             height: 30,
                             borderRadius: 999,
-                            border: `1.5px solid ${ORANGE_DARK}`,
-                            background: ORANGE,
-                            color: "#FFFFFF",
+                            border: `1.5px solid ${stepperBorder}`,
+                            background: stepperBg,
+                            color: stepperGlyph,
                             fontSize: 16,
                             fontWeight: 900,
                             lineHeight: 1,
@@ -1777,7 +1797,7 @@ export function ProductPageClient({
                             display: "grid",
                             placeItems: "center",
                             padding: 0,
-                            boxShadow: "0 2px 6px rgba(255,122,0,0.35)",
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
                           }}
                         >
                           −
@@ -1806,15 +1826,16 @@ export function ProductPageClient({
                             }))
                           }
                           style={{
-                            // Owner directive 2026-11-30 (second
-                            // pass) · stepper buttons in brand
-                            // orange, matching the decrement above.
+                            // Owner directive 2026-11-30 (third
+                            // pass) · increment matches decrement
+                            // so both chips read as a single pair
+                            // in the row's own lanyard colour.
                             width: 30,
                             height: 30,
                             borderRadius: 999,
-                            border: `1.5px solid ${ORANGE_DARK}`,
-                            background: ORANGE,
-                            color: "#FFFFFF",
+                            border: `1.5px solid ${stepperBorder}`,
+                            background: stepperBg,
+                            color: stepperGlyph,
                             fontSize: 16,
                             fontWeight: 900,
                             lineHeight: 1,
@@ -1822,7 +1843,7 @@ export function ProductPageClient({
                             display: "grid",
                             placeItems: "center",
                             padding: 0,
-                            boxShadow: "0 2px 6px rgba(255,122,0,0.35)",
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
                           }}
                         >
                           +
