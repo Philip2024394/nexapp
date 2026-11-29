@@ -637,137 +637,167 @@ function ShopCartGroup({
         </button>
       </div>
 
-      {/* Line items · owner directive 2026-11-29 · bumped horizontal
-          gap from 10 → 14 so the +/- cluster sits clear of the product
-          name + price text, not visually merged with it. */}
+      {/* Line items · owner directive 2026-11-29 (second pass) · two-
+          row layout · top row = [product image · name+price · ×] so
+          the image reads at a usable size and the description column
+          breathes · bottom row = [− qty +] right-aligned, sitting
+          clear of the text above. Product image bumped from 56 to 80
+          so the product is actually visible in the cart. */}
       {group.items.map((it) => (
         <div
           key={it.key}
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 14,
-            padding: "8px 0",
+            flexDirection: "column",
+            gap: 10,
+            padding: "10px 0",
             borderTop: `1px dashed ${BORDER}`,
           }}
         >
+          {/* Top row: image + name/price + remove */}
           <div
-            aria-hidden
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: 10,
-              backgroundImage: it.image_url
-                ? `url(${it.image_url})`
-                : undefined,
-              background: it.image_url
-                ? undefined
-                : "linear-gradient(135deg, rgba(255, 114, 0, 0.18), #E5E7EB)",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              border: `1px solid ${BORDER}`,
-              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
             }}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 800,
-                color: CREAM,
-                letterSpacing: "-0.005em",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {it.name}
-            </div>
-            <div
-              style={{
-                fontSize: 11.5,
-                color: GOLD,
-                fontWeight: 900,
-                marginTop: 2,
-              }}
-            >
-              {formatPrice(it.price_pence * it.quantity, it.currency)}
-              <span
+          >
+            {it.image_url ? (
+              <img
+                src={it.image_url}
+                alt={it.name}
                 style={{
-                  color: INK_MUTED,
-                  fontWeight: 600,
-                  marginLeft: 6,
-                  fontSize: 10,
+                  width: 80,
+                  height: 80,
+                  borderRadius: 12,
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  border: `1px solid ${BORDER}`,
+                  flexShrink: 0,
+                  display: "block",
+                  background: "#FFFFFF",
+                }}
+              />
+            ) : (
+              <div
+                aria-hidden
+                style={{
+                  width: 80,
+                  height: 80,
+                  borderRadius: 12,
+                  background:
+                    "linear-gradient(135deg, rgba(255, 114, 0, 0.18), #E5E7EB)",
+                  border: `1px solid ${BORDER}`,
+                  flexShrink: 0,
+                }}
+              />
+            )}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 800,
+                  color: CREAM,
+                  letterSpacing: "-0.005em",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {formatPrice(it.price_pence, it.currency)} × {it.quantity}
-              </span>
+                {it.name}
+              </div>
+              <div
+                style={{
+                  fontSize: 11.5,
+                  color: GOLD,
+                  fontWeight: 900,
+                  marginTop: 4,
+                }}
+              >
+                {formatPrice(it.price_pence * it.quantity, it.currency)}
+                <span
+                  style={{
+                    color: INK_MUTED,
+                    fontWeight: 600,
+                    marginLeft: 6,
+                    fontSize: 10,
+                  }}
+                >
+                  {formatPrice(it.price_pence, it.currency)} × {it.quantity}
+                </span>
+              </div>
             </div>
-          </div>
-          {/* Owner directive 2026-11-29 · black +/- buttons on a
-              neutral pill · the numeric readout sits on a white panel
-              between them so the row reads [ ■ − ][ 3 ][ + ■ ] cleanly
-              separated from the product text column at the left. */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 999,
-              border: `1px solid #0B0F1A`,
-              background: "#FFFFFF",
-              overflow: "hidden",
-              flexShrink: 0,
-            }}
-          >
             <button
               type="button"
-              onClick={() => onUpdateQty(it.key, -1)}
-              aria-label="Decrease quantity"
-              style={qtyBtnStyle}
-            >
-              −
-            </button>
-            <span
+              onClick={() => onRemoveItem(it.key)}
+              aria-label={`Remove ${it.name}`}
               style={{
-                minWidth: 26,
-                padding: "0 4px",
-                textAlign: "center",
-                fontSize: 13,
-                fontWeight: 900,
-                color: INK,
+                width: 22,
+                height: 22,
+                borderRadius: 999,
+                background: "transparent",
+                border: `1px solid ${BORDER}`,
+                color: INK_MUTED,
+                fontSize: 12,
+                lineHeight: 1,
+                cursor: "pointer",
+                padding: 0,
+                fontFamily: "inherit",
+                flexShrink: 0,
+                alignSelf: "flex-start",
               }}
             >
-              {it.quantity}
-            </span>
-            <button
-              type="button"
-              onClick={() => onUpdateQty(it.key, +1)}
-              aria-label="Increase quantity"
-              style={qtyBtnStyle}
-            >
-              +
+              ×
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => onRemoveItem(it.key)}
-            aria-label={`Remove ${it.name}`}
+          {/* Bottom row: +/- qty cluster · right-aligned so it sits
+              clearly below and away from the description text. */}
+          <div
             style={{
-              width: 22,
-              height: 22,
-              borderRadius: 999,
-              background: "transparent",
-              border: `1px solid ${BORDER}`,
-              color: INK_MUTED,
-              fontSize: 12,
-              lineHeight: 1,
-              cursor: "pointer",
-              padding: 0,
-              fontFamily: "inherit",
+              display: "flex",
+              justifyContent: "flex-end",
             }}
           >
-            ×
-          </button>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                borderRadius: 999,
+                border: `1px solid #0B0F1A`,
+                background: "#FFFFFF",
+                overflow: "hidden",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => onUpdateQty(it.key, -1)}
+                aria-label="Decrease quantity"
+                style={qtyBtnStyle}
+              >
+                −
+              </button>
+              <span
+                style={{
+                  minWidth: 32,
+                  padding: "0 6px",
+                  textAlign: "center",
+                  fontSize: 13,
+                  fontWeight: 900,
+                  color: INK,
+                }}
+              >
+                {it.quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => onUpdateQty(it.key, +1)}
+                aria-label="Increase quantity"
+                style={qtyBtnStyle}
+              >
+                +
+              </button>
+            </div>
+          </div>
         </div>
       ))}
 
@@ -829,6 +859,10 @@ function ShopCartGroup({
 }
 
 // ─── Footer ──────────────────────────────────────────────────────────
+// Owner directive 2026-11-29 (second pass) · retired the "NEX never
+// handles payments · the shop confirms + collects directly" line ·
+// replaced with the X-Rated quote line so the footer reads as a
+// delivery-cost promise rather than a payment-liability disclaimer.
 function Footer(): React.JSX.Element {
   return (
     <footer
@@ -842,7 +876,8 @@ function Footer(): React.JSX.Element {
     >
       Checkout sends your order into the shop&rsquo;s chat with you ·
       <br />
-      NEX never handles payments · the shop confirms + collects directly.
+      Larger orders are quoted by xrated teams for best delivery cost
+      and times.
     </footer>
   );
 }
