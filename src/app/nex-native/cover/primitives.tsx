@@ -302,9 +302,13 @@ export function CoverIdentityBadge(
             data-nex-cover-header-background
             style={{
               position: "absolute",
-              right: 0,
+              // Owner directive 2026-11-29 (third pass) · nudge the
+              // cargo-jet 30px further right (so it hangs past the
+              // card's right edge) and 60px down from the row's
+              // vertical centre.
+              right: -30,
               top: "50%",
-              transform: "translateY(-50%)",
+              transform: "translateY(calc(-50% + 60px))",
               // Owner directive 2026-11-29 (second pass) · "5 times
               // bigger" ≈ the previous contain-fit maxed at ~58px
               // tall; this scales to ~290px tall so the cargo-jet
