@@ -1,0 +1,42 @@
+{
+  "timestamp": "2026-11-29T14:50:59.792Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+  "object_path": "x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+  "bytes": 805259,
+  "content_type": "image/png",
+  "steps": [
+    {
+      "step": "upsert_section",
+      "section": {
+        "id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "name": "Tool Safety Lanyards",
+        "sort_order": 2
+      }
+    },
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "2c482a4f-9592-4839-98e6-328c835a7bd0",
+        "sku": "XRTB-021",
+        "name": "Tool Safety Lanyard · PLACEHOLDER NAME",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+        "section_id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "department_id": "tools_diy_construction",
+        "category_id": "access_equipment",
+        "status": "live"
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "id": "2c482a4f-9592-4839-98e6-328c835a7bd0",
+      "sku": "XRTB-021",
+      "name": "Tool Safety Lanyard · PLACEHOLDER NAME",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T14:51:01.676Z"
+    }
+  ]
+}
