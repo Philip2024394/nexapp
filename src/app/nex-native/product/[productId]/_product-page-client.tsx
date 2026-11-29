@@ -26,6 +26,7 @@
 // No new product system · no new chat system · no schema change.
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { NexProductSpec } from "@/lib/nex-native/types";
 import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-button";
@@ -879,17 +880,23 @@ export function ProductPageClient({
                   aria-pressed={isActive}
                   onClick={() => setActiveImage(src)}
                   style={{
+                    // Owner directive 2026-11-30 (fifth pass) · tile
+                    // fills with the product image · no white top/
+                    // bottom bars.  Padding + "#fff" background gone,
+                    // object-fit swapped to cover so a landscape
+                    // image fills the tile instead of letter-boxing
+                    // into it.
                     width: 56,
                     height: 56,
                     minWidth: 44,
                     minHeight: 44,
                     flexShrink: 0,
                     borderRadius: 12,
-                    background: "#fff",
+                    background: "transparent",
                     border: isActive
                       ? `2px solid ${ORANGE}`
                       : "1px solid rgba(0,0,0,0.08)",
-                    padding: 2,
+                    padding: 0,
                     cursor: "pointer",
                     overflow: "hidden",
                     display: "block",
@@ -902,7 +909,7 @@ export function ProductPageClient({
                     style={{
                       width: "100%",
                       height: "100%",
-                      objectFit: "contain",
+                      objectFit: "cover",
                       borderRadius: 10,
                       display: "block",
                     }}
@@ -1062,9 +1069,24 @@ export function ProductPageClient({
           }}
         >
           {siblingProducts.map((sib) => (
-            <a
+            /* Owner directive 2026-11-30 (fifth pass) · two changes
+               on the sibling-thumbnail strip:
+                 1. drop the white padding/background inside the tile
+                    and switch `object-fit` to `cover` so a landscape
+                    image fills the square without white top/bottom
+                    bars.
+                 2. use next/link with `replace` instead of a plain
+                    <a> so navigating between sibling products does a
+                    clean client-side route swap AND reuses the same
+                    history entry (back always returns to the shop
+                    the buyer started on, not to a stack of sibling
+                    hops). */
+            <Link
               key={`sibling-${sib.id}`}
               href={`/nex-native/product/${encodeURIComponent(sib.id)}`}
+              replace
+              scroll
+              prefetch={false}
               role="listitem"
               data-nex-product-sibling-thumb
               aria-label={`View ${sib.name}`}
@@ -1075,9 +1097,9 @@ export function ProductPageClient({
                 minHeight: 56,
                 flexShrink: 0,
                 borderRadius: 12,
-                background: "#fff",
+                background: "transparent",
                 border: "1px solid rgba(0,0,0,0.08)",
-                padding: 2,
+                padding: 0,
                 overflow: "hidden",
                 display: "block",
                 textDecoration: "none",
@@ -1091,8 +1113,8 @@ export function ProductPageClient({
                   style={{
                     width: "100%",
                     height: "100%",
-                    objectFit: "contain",
-                    borderRadius: 10,
+                    objectFit: "cover",
+                    borderRadius: 11,
                     display: "block",
                   }}
                 />
@@ -1108,13 +1130,13 @@ export function ProductPageClient({
                     fontWeight: 700,
                     color: "#7D9BC0",
                     background: PLACEHOLDER_BG,
-                    borderRadius: 10,
+                    borderRadius: 11,
                   }}
                 >
                   {sib.name.slice(0, 18)}
                 </span>
               )}
-            </a>
+            </Link>
           ))}
         </div>
       ) : null}
