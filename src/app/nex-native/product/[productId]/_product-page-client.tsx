@@ -29,6 +29,17 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import type { NexProductSpec } from "@/lib/nex-native/types";
 import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-button";
+// Owner directive 2026-11-30 · the sealed `__colors` substrate (see
+// src/lib/nex-native/catalogue/colors-spec.ts) carries the available
+// colour swatches for this product. When present the product page
+// paints a per-colour quantity stepper and the Add-to-Cart handler
+// writes one cart line per non-zero colour (dedupe key varies by
+// `variants: ["Colour: <name>"]` so each colour is its own line).
+import { extractColors } from "@/lib/nex-native/catalogue/colors-spec";
+import {
+  NEX_CART_STORAGE_KEY,
+  type NexCartItem,
+} from "@/lib/nex-native/cart-types";
 import { openShopChatAction } from "../../[businessSlug]/_open-shop-chat-action";
 import { CartHeaderButton } from "@/components/nex-native/cart-header-button/cart-header-button-client";
 // Owner directive 2026-11-29 (eleventh pass) · reuse the same ref-
@@ -302,6 +313,29 @@ export function ProductPageClient({
   // Add to Cart bumps the line by that amount via the existing
   // dedupe path in _add-to-cart-button.tsx.
   const [quantity, setQuantity] = React.useState(1);
+  // Owner directive 2026-11-30 · per-colour quantity stepper state.
+  // Keyed by canonical colour name (e.g. "Black"), value is the
+  // chosen count. Starts empty so every swatch reads "0" until the
+  // buyer taps +.  When `colorEntries.length > 0` this stepper
+  // replaces the single global quantity + single Add-to-Cart button
+  // so a buyer can pick multiple colours with distinct quantities in
+  // one visit.
+  const colorEntries = React.useMemo(
+    () => extractColors(product.spec ?? null)?.entries ?? [],
+    [product.spec],
+  );
+  const hasColorPicker = colorEntries.length > 0;
+  const [colorQuantities, setColorQuantities] = React.useState<
+    Record<string, number>
+  >({});
+  const totalSelectedColorQty = React.useMemo(() => {
+    let t = 0;
+    for (const n of Object.values(colorQuantities)) t += n || 0;
+    return t;
+  }, [colorQuantities]);
+  const [colorCartState, setColorCartState] = React.useState<
+    "idle" | "pending" | "added" | "failed"
+  >("idle");
   const specsRef = React.useRef<HTMLDListElement | null>(null);
   // Owner directive 2026-11-16 · when the buyer taps the chevron the
   // newly-revealed spec table lives below the viewport fold. Scroll it
@@ -371,6 +405,113 @@ export function ProductPageClient({
     image_url: product.image_url,
     qty: quantity,
   };
+
+  // ---- Multi-colour Add to Cart (per-colour quantity) -------------
+  // Owner directive 2026-11-30 · when the product carries the
+  // `__colors` substrate, the plain Add-to-Cart button is replaced by
+  // this multi-line writer. Every colour with qty > 0 becomes its
+  // own cart line (deduped against the existing storage schema via
+  // `variants: ["Colour: <name>"]`). Mirrors the single-line write
+  // logic in _add-to-cart-button.tsx so cart dedupe keys stay
+  // compatible (shop_id::id::sorted(variants)).
+  const addSelectedColorsToCart = React.useCallback(() => {
+    if (colorCartState === "pending" || colorCartState === "added") return;
+    const picked = colorEntries
+      .map((e) => ({ name: e.name, qty: colorQuantities[e.name] ?? 0 }))
+      .filter((p) => p.qty > 0);
+    if (picked.length === 0) return;
+    setColorCartState("pending");
+    try {
+      if (typeof window === "undefined" || !window.localStorage) {
+        throw new Error("storage-unavailable");
+      }
+      const raw = window.localStorage.getItem(NEX_CART_STORAGE_KEY);
+      let arr: NexCartItem[] = [];
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) arr = parsed as NexCartItem[];
+        } catch {
+          /* corrupt blob · reset */
+        }
+      }
+      for (const p of picked) {
+        const variants = [`Colour: ${p.name}`];
+        const dedupeKey = `${business.id}::${product.id}::${variants
+          .slice()
+          .sort()
+          .join("|")}`;
+        const existingIdx = arr.findIndex(
+          (x) =>
+            x &&
+            `${x.shop_id}::${x.id}::${(x.variants ?? [])
+              .slice()
+              .sort()
+              .join("|")}` === dedupeKey,
+        );
+        if (existingIdx >= 0) {
+          arr[existingIdx] = {
+            ...arr[existingIdx]!,
+            quantity: (arr[existingIdx]!.quantity || 1) + p.qty,
+          };
+        } else {
+          arr.push({
+            key:
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `${dedupeKey}::${Date.now()}`,
+            kind: "product",
+            id: product.id,
+            shop_id: business.id,
+            shop_slug: business.slug,
+            shop_owner_account_id: business.owner_account_id,
+            shop_display_name: business.display_name,
+            shop_lat: null,
+            shop_lng: null,
+            name: product.name,
+            price_pence: product.price_pence,
+            currency: product.currency,
+            image_url: product.image_url,
+            quantity: p.qty,
+            variants,
+            perks: [],
+            perks_note: null,
+            note: null,
+            added_at: Date.now(),
+          });
+        }
+      }
+      window.localStorage.setItem(
+        NEX_CART_STORAGE_KEY,
+        JSON.stringify(arr),
+      );
+      try {
+        window.dispatchEvent(new CustomEvent("nex-cart-changed"));
+      } catch {
+        /* dispatch failure is non-fatal · storage write stands */
+      }
+      setColorCartState("added");
+      setColorQuantities({});
+      window.setTimeout(() => setColorCartState("idle"), 1600);
+    } catch (err) {
+      console.error("[nex-cart] multi-colour add failed", err);
+      setColorCartState("failed");
+      window.setTimeout(() => setColorCartState("idle"), 2400);
+    }
+  }, [
+    colorCartState,
+    colorEntries,
+    colorQuantities,
+    business.id,
+    business.slug,
+    business.owner_account_id,
+    business.display_name,
+    product.id,
+    product.name,
+    product.price_pence,
+    product.currency,
+    product.image_url,
+  ]);
 
   return (
     <div
@@ -1252,7 +1393,7 @@ export function ProductPageClient({
               flex: "0 0 auto",
             }}
           >
-            {outOfStock ? null : (
+            {outOfStock || hasColorPicker ? null : (
               <div
                 data-nex-product-qty-row
                 aria-label="Quantity"
@@ -1492,6 +1633,247 @@ export function ProductPageClient({
               </form>
             )}
 
+            {/* Owner directive 2026-11-30 · per-colour quantity
+                stepper for products carrying the sealed `__colors`
+                substrate (Tool Safety Lanyards: Black / Yellow /
+                Green / Red / Orange, £2.50 each). Each row is
+                independent · the buyer can set any mix of per-colour
+                quantities and one tap of the primary button drops
+                every non-zero colour into the cart as its own line
+                (dedupe key varies by `variants: ["Colour: <name>"]`
+                so colours never fold together). Rendered only when
+                not sold out and not in demo/owner preview. */}
+            {hasColorPicker && !outOfStock && !demoMode ? (
+              <div
+                data-nex-product-colors-block
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  padding: "12px 14px",
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  borderRadius: 14,
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.04)",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 900,
+                      color: INK,
+                      letterSpacing: "0.01em",
+                    }}
+                  >
+                    Available colours
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: INK_DIM,
+                    }}
+                  >
+                    {totalSelectedColorQty === 0
+                      ? "pick a colour · set quantity"
+                      : `${totalSelectedColorQty} selected`}
+                  </span>
+                </div>
+                {colorEntries.map((entry) => {
+                  const qty = colorQuantities[entry.name] ?? 0;
+                  return (
+                    <div
+                      key={`color-row-${entry.name}`}
+                      data-nex-product-color-row
+                      data-nex-product-color-name={entry.name}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                      }}
+                    >
+                      <span
+                        aria-hidden
+                        style={{
+                          width: 26,
+                          height: 26,
+                          borderRadius: 999,
+                          background: entry.hex,
+                          border:
+                            entry.hex.toUpperCase() === "#FFFFFF"
+                              ? "1px solid rgba(0,0,0,0.25)"
+                              : "1px solid rgba(0,0,0,0.12)",
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span
+                        style={{
+                          flex: 1,
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: INK,
+                        }}
+                      >
+                        {entry.name}
+                      </span>
+                      <div
+                        aria-label={`Quantity for ${entry.name}`}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                        }}
+                      >
+                        <button
+                          type="button"
+                          data-nex-product-color-decrement
+                          aria-label={`Decrease ${entry.name} quantity`}
+                          disabled={qty <= 0}
+                          onClick={() =>
+                            setColorQuantities((prev) => {
+                              const cur = prev[entry.name] ?? 0;
+                              if (cur <= 0) return prev;
+                              const next = { ...prev };
+                              if (cur - 1 <= 0) delete next[entry.name];
+                              else next[entry.name] = cur - 1;
+                              return next;
+                            })
+                          }
+                          style={{
+                            width: 30,
+                            height: 30,
+                            borderRadius: 999,
+                            border: "1.5px solid rgba(0,0,0,0.12)",
+                            background: "#FFFFFF",
+                            color: INK,
+                            fontSize: 16,
+                            fontWeight: 900,
+                            lineHeight: 1,
+                            cursor: qty <= 0 ? "not-allowed" : "pointer",
+                            opacity: qty <= 0 ? 0.45 : 1,
+                            display: "grid",
+                            placeItems: "center",
+                            padding: 0,
+                          }}
+                        >
+                          −
+                        </button>
+                        <span
+                          aria-live="polite"
+                          data-nex-product-color-qty
+                          style={{
+                            minWidth: 22,
+                            textAlign: "center",
+                            fontSize: 14,
+                            fontWeight: 900,
+                            color: INK,
+                          }}
+                        >
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          data-nex-product-color-increment
+                          aria-label={`Increase ${entry.name} quantity`}
+                          onClick={() =>
+                            setColorQuantities((prev) => ({
+                              ...prev,
+                              [entry.name]: (prev[entry.name] ?? 0) + 1,
+                            }))
+                          }
+                          style={{
+                            width: 30,
+                            height: 30,
+                            borderRadius: 999,
+                            border: "1.5px solid rgba(0,0,0,0.12)",
+                            background: "#FFFFFF",
+                            color: INK,
+                            fontSize: 16,
+                            fontWeight: 900,
+                            lineHeight: 1,
+                            cursor: "pointer",
+                            display: "grid",
+                            placeItems: "center",
+                            padding: 0,
+                          }}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  data-nex-product-add-colors
+                  disabled={
+                    totalSelectedColorQty === 0 ||
+                    colorCartState === "pending"
+                  }
+                  onClick={addSelectedColorsToCart}
+                  aria-label="Add selected colours to cart"
+                  style={{
+                    width: "100%",
+                    minHeight: 52,
+                    marginTop: 4,
+                    padding: "14px 18px",
+                    borderRadius: 999,
+                    background:
+                      colorCartState === "failed"
+                        ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
+                        : colorCartState === "added"
+                          ? "linear-gradient(180deg, #22E37A 0%, #16D66B 100%)"
+                          : "#FFFFFF",
+                    color:
+                      colorCartState === "failed" ? "#fff" : INK,
+                    border:
+                      colorCartState === "failed"
+                        ? "1px solid rgba(200,16,46,0.65)"
+                        : colorCartState === "added"
+                          ? "1px solid rgba(22,214,107,0.55)"
+                          : "1px solid rgba(255,114,0,0.75)",
+                    fontSize: 16,
+                    fontWeight: 900,
+                    letterSpacing: "0.01em",
+                    cursor:
+                      totalSelectedColorQty === 0 ||
+                      colorCartState === "pending"
+                        ? "not-allowed"
+                        : "pointer",
+                    opacity:
+                      totalSelectedColorQty === 0 &&
+                      colorCartState === "idle"
+                        ? 0.55
+                        : 1,
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                  }}
+                >
+                  <span aria-hidden>🛒</span>
+                  {colorCartState === "failed"
+                    ? "Not added · tap to retry"
+                    : colorCartState === "pending"
+                      ? "Adding…"
+                      : colorCartState === "added"
+                        ? "✓ Added"
+                        : totalSelectedColorQty === 0
+                          ? "Add to Cart"
+                          : `Add ${totalSelectedColorQty} to Cart`}
+                </button>
+              </div>
+            ) : null}
+
             {outOfStock ? (
               <p
                 data-nex-product-sold-out
@@ -1548,11 +1930,20 @@ export function ProductPageClient({
               // their cart without signing in. Identity + details
               // are collected only at /nex-native/cart checkout,
               // where the chat handoff to the shop is created.
-              <AddToCartButton
-                item={cartItem}
-                label="Add to Cart"
-                tone="white"
-              />
+              //
+              // Owner directive 2026-11-30 · products carrying the
+              // sealed `__colors` substrate (Tool Safety Lanyards)
+              // use a per-colour stepper + multi-line writer
+              // rendered elsewhere on the page. Suppress the plain
+              // single-line Add-to-Cart button here so there is one
+              // unambiguous call-to-action.
+              hasColorPicker ? null : (
+                <AddToCartButton
+                  item={cartItem}
+                  label="Add to Cart"
+                  tone="white"
+                />
+              )
             )}
           </>
         )}
