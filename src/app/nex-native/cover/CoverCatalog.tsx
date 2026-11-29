@@ -135,31 +135,36 @@ export function CoverCatalog({
     setPage(0);
   }, [activeId]);
 
-  // Owner directive 2026-11-29 (second pass) · when the Categories
-  // dropdown sits on its "" (All) option, collapse multi-product
-  // sections to ONE representative card (the first one encountered in
-  // the incoming `products` array — created_at DESC in the live
-  // listing, so this is the newest product per section). Products
-  // without a section_id ("uncategorised") pass through individually
-  // so stray items are never hidden. Tapping the collapsed card
-  // navigates to that product's detail page, which surfaces its
-  // sibling thumbnails under the main image. A specific section pick
-  // (activeId = section uuid) still returns every product in that
-  // section unchanged.
+  // Owner directive 2026-11-29 (third pass) · ALWAYS collapse each
+  // product section to ONE representative card in the catalog grid,
+  // regardless of whether the Categories dropdown sits on "" (All)
+  // or on a specific section uuid. The lead card is the first
+  // product encountered per section — since the live listing comes
+  // in `created_at DESC`, that is the newest product in the section
+  // (e.g. Lifting Bags → one card instead of XRTB-024 + XRTB-025).
+  //
+  // When a specific section is picked, only that section's lead
+  // card is shown. When "All" is active, one lead card per section
+  // is shown. Products without a section_id ("uncategorised") pass
+  // through individually so stray items are never hidden.
+  //
+  // The sibling thumbnail strip on the product detail page
+  // (`/nex-native/product/<id>`) surfaces every other live product
+  // in the same section so the buyer can still pivot to any item
+  // without going back to the catalog.
   const filtered = React.useMemo(() => {
-    if (activeId === "" || activeId === ALL_TAB_ID) {
-      const seenSectionIds = new Set<string>();
-      const collapsed: CoverProduct[] = [];
-      for (const p of products) {
-        if (p.section_id) {
-          if (seenSectionIds.has(p.section_id)) continue;
-          seenSectionIds.add(p.section_id);
-        }
-        collapsed.push(p);
+    const isAllTab = activeId === "" || activeId === ALL_TAB_ID;
+    const sectionScope = isAllTab ? products : products.filter((p) => p.section_id === activeId);
+    const seenSectionIds = new Set<string>();
+    const collapsed: CoverProduct[] = [];
+    for (const p of sectionScope) {
+      if (p.section_id) {
+        if (seenSectionIds.has(p.section_id)) continue;
+        seenSectionIds.add(p.section_id);
       }
-      return collapsed;
+      collapsed.push(p);
     }
-    return products.filter((p) => p.section_id === activeId);
+    return collapsed;
   }, [activeId, products]);
 
   // Owner directive 2026-10-22 · Ask-Seller slice 4 · after the filter
