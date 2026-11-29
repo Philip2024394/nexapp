@@ -1647,11 +1647,23 @@ export function ProductPageClient({
               <div
                 data-nex-product-colors-block
                 style={{
+                  // Owner directive 2026-11-30 (second pass) · the
+                  // colour-stepper container now sits ABOVE the Ask
+                  // Question button on the primary-CTA stack.  The
+                  // parent <section data-nex-product-actions> is
+                  // flex-column, so setting `order: -1` lifts this
+                  // block above every other default-ordered sibling
+                  // (Ask Question + hidden Add-to-Cart branches).
+                  order: -1,
                   display: "flex",
                   flexDirection: "column",
                   gap: 10,
-                  padding: "12px 14px",
-                  background: "#FFFFFF",
+                  padding: "14px 14px 12px",
+                  // Owner directive 2026-11-30 (second pass) ·
+                  // container light-grey panel, not pure white, so
+                  // the orange stepper buttons read as the active
+                  // elements.
+                  background: "#EEF1F4",
                   border: "1px solid rgba(0,0,0,0.08)",
                   borderRadius: 14,
                   boxShadow: "0 4px 10px rgba(0,0,0,0.04)",
@@ -1660,30 +1672,29 @@ export function ProductPageClient({
                 <div
                   style={{
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
+                    flexDirection: "column",
+                    gap: 2,
                   }}
                 >
                   <span
                     style={{
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: 900,
                       color: INK,
                       letterSpacing: "0.01em",
                     }}
                   >
-                    Available colours
+                    Colors Available
                   </span>
                   <span
                     style={{
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 700,
                       color: INK_DIM,
                     }}
                   >
                     {totalSelectedColorQty === 0
-                      ? "pick a colour · set quantity"
+                      ? "select quantity per color"
                       : `${totalSelectedColorQty} selected`}
                   </span>
                 </div>
@@ -1748,12 +1759,16 @@ export function ProductPageClient({
                             })
                           }
                           style={{
+                            // Owner directive 2026-11-30 (second
+                            // pass) · stepper buttons in brand
+                            // orange so they read as the primary
+                            // interaction on the light-grey panel.
                             width: 30,
                             height: 30,
                             borderRadius: 999,
-                            border: "1.5px solid rgba(0,0,0,0.12)",
-                            background: "#FFFFFF",
-                            color: INK,
+                            border: `1.5px solid ${ORANGE_DARK}`,
+                            background: ORANGE,
+                            color: "#FFFFFF",
                             fontSize: 16,
                             fontWeight: 900,
                             lineHeight: 1,
@@ -1762,6 +1777,7 @@ export function ProductPageClient({
                             display: "grid",
                             placeItems: "center",
                             padding: 0,
+                            boxShadow: "0 2px 6px rgba(255,122,0,0.35)",
                           }}
                         >
                           −
@@ -1790,12 +1806,15 @@ export function ProductPageClient({
                             }))
                           }
                           style={{
+                            // Owner directive 2026-11-30 (second
+                            // pass) · stepper buttons in brand
+                            // orange, matching the decrement above.
                             width: 30,
                             height: 30,
                             borderRadius: 999,
-                            border: "1.5px solid rgba(0,0,0,0.12)",
-                            background: "#FFFFFF",
-                            color: INK,
+                            border: `1.5px solid ${ORANGE_DARK}`,
+                            background: ORANGE,
+                            color: "#FFFFFF",
                             fontSize: 16,
                             fontWeight: 900,
                             lineHeight: 1,
@@ -1803,6 +1822,7 @@ export function ProductPageClient({
                             display: "grid",
                             placeItems: "center",
                             padding: 0,
+                            boxShadow: "0 2px 6px rgba(255,122,0,0.35)",
                           }}
                         >
                           +
