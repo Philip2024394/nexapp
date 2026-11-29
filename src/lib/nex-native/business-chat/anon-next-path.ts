@@ -28,6 +28,11 @@ export function buildSignedOutNextPath(
   slug: string,
   productId: string | null,
 ): string {
+  // Owner directive 2026-11-29 · must match the sign-in page's
+  // `safeNext` whitelist (requires `/nex-native/` prefix) so the
+  // anon product-context carry-through survives the auth round-trip.
+  // Prior shape `/${slug}?...` silently failed the whitelist and
+  // product context was dropped for every guest clicking Ask Question.
   const base = `/nex-native/${slug}?open-chat=1`;
   if (!productId) return base;
   return `${base}&product=${encodeURIComponent(productId)}`;

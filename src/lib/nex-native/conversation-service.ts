@@ -159,6 +159,12 @@ export interface ConversationSummary {
   last_message: NexMessageRow | null;
   unread_count: number;
   other_display_name: string | null;
+  /** The other participant's account_id · null in the degenerate case
+   *  where a conversation has only one participant (should not occur
+   *  in normal flow but kept nullable to match the display_name shape).
+   *  Lets HQ callers resolve customer contact details without an extra
+   *  participants query. */
+  other_account_id: NexUuid | null;
   /** The other participant's last_read_at · used to render read receipts
    *  on my own outbound messages: if my last_message was created before
    *  or at this timestamp, they've seen it. Null when the other side has
@@ -243,7 +249,10 @@ export async function listConversationsForAccount(
     .in("conversation_id", convIds)
     .neq("account_id", accountId);
   if (otherErr) throw new Error(`conversation-service.listConversationsForAccount others: ${otherErr.message}`);
-  const otherByConv = new Map<NexUuid, { display_name: string; last_read_at: string | null }>();
+  const otherByConv = new Map<
+    NexUuid,
+    { account_id: NexUuid; display_name: string; last_read_at: string | null }
+  >();
   for (const op of (otherParts ?? []) as unknown as Array<{
     conversation_id: NexUuid;
     account_id: NexUuid;
@@ -253,6 +262,7 @@ export async function listConversationsForAccount(
   }>) {
     if (!otherByConv.has(op.conversation_id)) {
       otherByConv.set(op.conversation_id, {
+        account_id: op.account_id,
         display_name: op.nex_account.display_name,
         last_read_at: op.last_read_at,
       });
@@ -281,6 +291,7 @@ export async function listConversationsForAccount(
       last_message: lastByConv.get(r.conversation_id) ?? null,
       unread_count: unread,
       other_display_name: other?.display_name ?? null,
+      other_account_id: other?.account_id ?? null,
       other_last_read_at: other?.last_read_at ?? null,
     };
   });

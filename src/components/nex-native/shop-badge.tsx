@@ -31,7 +31,7 @@ export function ShopBadge({
   accessibleLabel,
 }: ShopBadgeProps): React.JSX.Element | null {
   if (!badge) return null;
-  const href = `/nex-native/${badge.slug}`;
+  const href = `/${badge.slug}`;
   const label = accessibleLabel ?? `Shop · ${badge.displayName}`;
 
   if (variant === "icon") {

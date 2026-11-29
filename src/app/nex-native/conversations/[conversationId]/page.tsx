@@ -276,7 +276,7 @@ export default async function BusinessConversationPage({
   // the relevant profile page. Customer side → shop public surface
   // (/<slug>). Owner side → customer's nex-handle profile.
   const avatarHref = viewerIsCustomer
-    ? `/nex-native/${business.slug}`
+    ? `/${business.slug}`
     : otherAccount?.nex_handle
       ? `/nex-native/profile/${otherAccount.nex_handle}`
       : null;
@@ -513,7 +513,7 @@ export default async function BusinessConversationPage({
             need a shortcut to their own shop surface). */}
         {viewerIsCustomer ? (
           <Link
-            href={`/nex-native/${business.slug}`}
+            href={`/${business.slug}`}
             aria-label={`Open ${business.display_name} shop page`}
             data-nex-business-conv-shop-link
             style={{
@@ -583,7 +583,7 @@ export default async function BusinessConversationPage({
         }
         peerLinkHref={
           viewerParticipant.side === "customer"
-            ? `/nex-native/${business.slug}`
+            ? `/${business.slug}`
             : otherAccount?.nex_handle
               ? `/nex-native/profile/${otherAccount.nex_handle}`
               : null

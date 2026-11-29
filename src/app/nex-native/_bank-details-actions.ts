@@ -332,7 +332,7 @@ export async function previewQrShareAction(
     kind: "preview_qr",
     recipient_label: label,
     shop_slug: primary.slug,
-    profile_url: `${APP_BASE_URL}/nex-native/${primary.slug}`,
+    profile_url: `${APP_BASE_URL}/${primary.slug}`,
     handle,
   };
 }

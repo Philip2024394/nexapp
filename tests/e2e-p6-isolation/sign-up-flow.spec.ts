@@ -224,6 +224,10 @@ test.describe("Sign-up flow (sandbox · disposable accounts)", () => {
     });
     await page.locator("[data-nex-sign-up-input-name]").fill(fullName);
     await page.locator("[data-nex-sign-up-input-email]").fill(email);
+    // Owner directive 2026-11-29 · phone pair required on signup.
+    await page
+      .locator("[data-nex-sign-up-input-phone-national-number]")
+      .fill("7700900000");
     await page.locator("[data-nex-sign-up-input-password]").fill(password);
     // 2026-11-20 · race-condition guard. The starting URL is already
     // /nex-native/sign-in?mode=signup so a `waitForURL` predicate that
@@ -288,6 +292,10 @@ test.describe("Sign-up flow (sandbox · disposable accounts)", () => {
     });
     await page.locator("[data-nex-sign-up-input-name]").fill(fullName);
     await page.locator("[data-nex-sign-up-input-email]").fill(email);
+    // Owner directive 2026-11-29 · phone pair required on signup.
+    await page
+      .locator("[data-nex-sign-up-input-phone-national-number]")
+      .fill("7700900000");
     // 2026-11-20 · with sandbox `email_confirm` OFF, Supabase's email-
     // enumeration protection auto-signs-in a duplicate signUp whose
     // password matches the existing row (no banner · lands on /contacts).
@@ -343,6 +351,11 @@ test.describe("Sign-up flow (sandbox · disposable accounts)", () => {
     // stays on /sign-in?mode=signup.
     await page.locator("[data-nex-sign-up-input-name]").fill(fullName);
     await page.locator("[data-nex-sign-up-input-email]").fill(disposableEmail());
+    // Owner directive 2026-11-29 · phone pair required · fill so the
+    // only remaining HTML5 blocker is the intentionally-short password.
+    await page
+      .locator("[data-nex-sign-up-input-phone-national-number]")
+      .fill("7700900000");
     await page.locator("[data-nex-sign-up-input-password]").fill("abc"); // 3 < 6
     await page.locator("[data-nex-sign-up-submit]").click();
     // Wait a beat for navigation that should NOT happen.

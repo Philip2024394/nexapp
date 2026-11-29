@@ -209,6 +209,10 @@ test("SELECTED_THEME_COOKIE · guest previews free theme then signs up · chosen
     // Step 3 · fill the signup form and submit.
     await page.locator('[data-nex-sign-up-input-name]').fill(fullName);
     await page.locator('[data-nex-sign-up-input-email]').fill(email);
+    // Owner directive 2026-11-29 · phone pair required on signup.
+    await page
+      .locator('[data-nex-sign-up-input-phone-national-number]')
+      .fill('7700900000');
     await page.locator('[data-nex-sign-up-input-password]').fill(password);
     await page.locator('[data-nex-sign-up-form] button[type="submit"]').click();
 

@@ -36,7 +36,7 @@ export default async function ShopSharePage(): Promise<React.JSX.Element> {
     redirect("/nex-native/manage/shop/setup");
   }
 
-  const publicPath = `/nex-native/${business.slug}`;
+  const publicPath = `/${business.slug}`;
   // Full URL · server doesn't know the public origin reliably so we
   // pass the slug + relative path. The ShopShareUrl client pairs it
   // with window.location.origin at copy time. The QR encodes the same

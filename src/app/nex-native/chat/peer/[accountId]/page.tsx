@@ -87,6 +87,7 @@ import { PeerPresenceClient } from "./_presence-client";
 import { PeerMessageEventsClient } from "./_message-events-client";
 import { DeviceKeyHub } from "./_device-key-hub";
 import { E2eDecryptor } from "./_e2e-decryptor";
+import { E2eOrderCardDetector } from "./_e2e-order-card-detector";
 import { ChatTranslationLayer } from "./_translation-layer";
 import { E2eComposerIntercept } from "./_e2e-composer-intercept";
 // Owner-authorised 2026-11-14 · Vault Privacy Completion Pass.
@@ -469,7 +470,7 @@ export default async function PeerChatPage({
     ? {
         name: peerBusiness.display_name,
         href: peerBusiness.slug
-          ? `/nex-native/${peerBusiness.slug}`
+          ? `/${peerBusiness.slug}`
           : null,
         isVenue: peerIsVenue,
         // Bridge 52 · shopContext threads through to the in-chat
@@ -1618,7 +1619,7 @@ export default async function PeerChatPage({
           data-nex-peer-chat-inquiry-anchor-name={inquiryAnchor.name}
           href={
             inquiryAnchor.businessSlug
-              ? `/nex-native/${inquiryAnchor.businessSlug}?product=${encodeURIComponent(
+              ? `/${inquiryAnchor.businessSlug}?product=${encodeURIComponent(
                   inquiryAnchor.productId,
                 )}`
               : "#"
@@ -1954,6 +1955,13 @@ export default async function PeerChatPage({
         conversationId={conversation.id}
         isVaultedForViewer={!!isVaultedForViewer}
       />
+      {/* Universal Chat-Based Order Submission (owner directive 2026-11-30).
+          Sibling to E2eDecryptor. Watches for bubbles marked
+          data-nex-msg-decrypted="true" whose plaintext body starts with
+          the "NEX_ORDER_V1" sentinel; parses the JSON that follows and
+          swaps the raw text for a readable order card inside the bubble.
+          No state coupling · no attachment_meta cleartext · zero PII in DB. */}
+      <E2eOrderCardDetector />
       {/* Chat-translation pilot 2026-11-17 · founder-only, bubble-level
           toggle. Sibling to E2eDecryptor; reads already-decrypted
           plaintext from the DOM and renders translations in a sibling

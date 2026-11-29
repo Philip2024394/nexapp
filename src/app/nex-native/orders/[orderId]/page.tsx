@@ -403,7 +403,7 @@ export default async function Page({
                 </div>
                 <div style={{ fontSize: 11.5, color: PALETTE.textMuted }}>
                   <Link
-                    href={`/nex-native/${business.slug}`}
+                    href={`/${business.slug}`}
                     style={{
                       fontFamily:
                         "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",

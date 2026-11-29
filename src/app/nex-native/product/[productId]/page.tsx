@@ -105,6 +105,11 @@ export default async function Page({
           product={{
             id: product.id,
             name: product.name,
+            // Owner directive 2026-11-29 (eleventh pass) · SKU
+            // threaded to the client so the hero image on the product
+            // spec page can stamp the same yellow "#NNN" ref badge
+            // that the storefront card carries.
+            sku: product.sku,
             description: product.description,
             image_url: product.image_url,
             gallery_urls: product.gallery_urls,

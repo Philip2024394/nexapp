@@ -25,6 +25,11 @@ import Link from "next/link";
 // of this file. Same honesty copy as the Product Detail Sheet and
 // the shop cover FAB · one shape across every anon entry point.
 import { ShopChatRegistrationPopup } from "@/components/nex-native/business-chat/ShopChatRegistrationPopup";
+// Owner directive 2026-11-29 · activate the sealed NEX keypad for
+// anonymous customers in every shop (including X-Rated Belts). The
+// NexInput wrapper decides automatically via isNexKeypadSupported()
+// so OS keyboards still fall through on desktop + non-Latin locales.
+import { NexInput } from "@/lib/nex-native/nex-keyboard/nex-input";
 
 interface Props {
   readonly businessSlug: string;
@@ -40,6 +45,10 @@ interface Props {
   readonly shopProducts: ReadonlyArray<{
     readonly id: string;
     readonly name: string;
+    // Owner directive 2026-11-29 · surfaced in the NEX-style product
+    // card beneath the name (clamped to two lines). Nullable to match
+    // nex_product.description.
+    readonly description: string | null;
     readonly price_pence: number;
     readonly currency: string;
     readonly image_url: string | null;
@@ -62,6 +71,22 @@ export function AnonymousChatPreview({
   const [draft, setDraft] = React.useState("");
   const [popupOpen, setPopupOpen] = React.useState(false);
   const [productsDrawerOpen, setProductsDrawerOpen] = React.useState(false);
+  // Owner directive 2026-11-29 · NEX-style product drawer · tapping
+  // a product's Select button first opens a confirm-share dialog
+  // ("Share <name> to chat?") · only after Confirm do we fire the
+  // signup popup carrying the selected productId through to the
+  // post-auth conversation chip. Cancel dismisses the dialog and
+  // leaves the drawer open so the customer can pick a different one.
+  const [pendingShareProductId, setPendingShareProductId] = React.useState<
+    string | null
+  >(null);
+  const pendingShareProduct = React.useMemo(
+    () =>
+      pendingShareProductId
+        ? shopProducts.find((p) => p.id === pendingShareProductId) ?? null
+        : null,
+    [pendingShareProductId, shopProducts],
+  );
 
   function requestSignup(reason: "send" | "product"): void {
     // Owner directive 2026-11-13 (iter 23) · stash draft in SAME-ORIGIN
@@ -86,6 +111,32 @@ export function AnonymousChatPreview({
     setPopupOpen(true);
     setProductsDrawerOpen(false);
   }
+
+  // Owner directive 2026-11-29 · confirm-share dialog handlers · opens
+  // the NEX sign-up popup carrying the product id so the post-auth
+  // conversation lands with the chip pre-populated. Dialog state is
+  // local to this component; the drawer stays mounted behind the
+  // dialog so Cancel returns to the selection grid.
+  function openConfirmShare(productId: string): void {
+    setPendingShareProductId(productId);
+  }
+  function cancelShare(): void {
+    setPendingShareProductId(null);
+  }
+  function confirmShare(): void {
+    const chosen = pendingShareProductId;
+    setPendingShareProductId(null);
+    setProductsDrawerOpen(false);
+    if (chosen) {
+      // The signup popup reads productId and builds a next= URL that
+      // lands post-auth on /conversations/<id>?product=<chosen>.
+      setConfirmedProductId(chosen);
+    }
+    setPopupOpen(true);
+  }
+  const [confirmedProductId, setConfirmedProductId] = React.useState<
+    string | null
+  >(null);
 
   // Stage 7 · item 5 · 2026-11-14 · the sealed Stage-4 popup builds
   // its own `?next=` hrefs from the shop slug (and optional product
@@ -145,7 +196,7 @@ export function AnonymousChatPreview({
         }}
       >
         <Link
-          href={`/nex-native/${businessSlug}`}
+          href={`/${businessSlug}`}
           aria-label={`Open ${businessDisplayName} shop`}
           style={{
             position: "relative",
@@ -275,7 +326,7 @@ export function AnonymousChatPreview({
         </div>
 
         <Link
-          href={`/nex-native/${businessSlug}`}
+          href={`/${businessSlug}`}
           aria-label={`Open ${businessDisplayName} shop page`}
           style={{
             width: 40,
@@ -322,9 +373,12 @@ export function AnonymousChatPreview({
             maxWidth: "92%",
             padding: "14px 16px",
             borderRadius: 14,
-            background: "#000000",
+            // Owner directive 2026-11-29 · welcome container tinted
+            // light gray (not black) so it reads as a neutral
+            // informational panel rather than a shop bubble.
+            background: "#E6EAEE",
             border: `1px solid ${accentHex}55`,
-            color: "#F2F5F8",
+            color: "#0A1526",
             fontSize: 12.5,
             lineHeight: 1.5,
             textAlign: "center",
@@ -349,7 +403,7 @@ export function AnonymousChatPreview({
           <div style={{ marginBottom: 6 }}>
             Ask about any product · the shop will reply right here.
           </div>
-          <div style={{ fontSize: 11.5, opacity: 0.85 }}>
+          <div style={{ fontSize: 11.5, color: "#3C4858" }}>
             Tip · create your free NEX account so you can send your message
             and receive the shop's reply. All messages are end-to-end
             encrypted.
@@ -410,22 +464,19 @@ export function AnonymousChatPreview({
             alignItems: "center",
           }}
         >
-          <input
+          <NexInput
             type="text"
-            inputMode="text"
             enterKeyHint="send"
             autoComplete="off"
             autoCorrect="on"
             spellCheck
             placeholder="Message…"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && draft.trim().length > 0) {
-                e.preventDefault();
-                requestSignup("send");
-              }
+            onChange={(next) => setDraft(next)}
+            onEnter={() => {
+              if (draft.trim().length > 0) requestSignup("send");
             }}
+            accentColor={accentHex}
             style={{
               width: "100%",
               boxSizing: "border-box",
@@ -469,8 +520,10 @@ export function AnonymousChatPreview({
         </div>
       </div>
 
-      {/* Products drawer (left-slide) · tap any product also fires
-          requestSignup since sending a product share is a send. */}
+      {/* Products drawer (left-slide) · owner directive 2026-11-29 ·
+          card tap opens the confirm-share dialog (not the signup popup
+          directly), so the customer explicitly confirms "share to
+          chat" before signup fires with the chosen product id. */}
       {productsDrawerOpen ? (
         <AnonProductsDrawer
           businessDisplayName={businessDisplayName}
@@ -478,7 +531,16 @@ export function AnonymousChatPreview({
           accentHex={accentHex}
           products={shopProducts}
           onClose={() => setProductsDrawerOpen(false)}
-          onSelect={() => requestSignup("product")}
+          onSelect={(productId) => openConfirmShare(productId)}
+        />
+      ) : null}
+
+      {pendingShareProduct ? (
+        <ConfirmShareDialog
+          product={pendingShareProduct}
+          accentHex={accentHex}
+          onConfirm={confirmShare}
+          onCancel={cancelShare}
         />
       ) : null}
 
@@ -486,9 +548,12 @@ export function AnonymousChatPreview({
         <ShopChatRegistrationPopup
           shopName={businessDisplayName}
           shopSlug={businessSlug}
-          productId={null}
+          productId={confirmedProductId}
           accent={accentHex}
-          onDismiss={() => setPopupOpen(false)}
+          onDismiss={() => {
+            setPopupOpen(false);
+            setConfirmedProductId(null);
+          }}
         />
       ) : null}
     </main>
@@ -510,7 +575,10 @@ function AnonProductsDrawer({
   accentHex: string;
   products: Props["shopProducts"];
   onClose: () => void;
-  onSelect: () => void;
+  // Owner directive 2026-11-29 · cards now carry the product id to the
+  // host so the confirm-share dialog knows which product the customer
+  // picked. Signature widened from `() => void` to `(id: string) => void`.
+  onSelect: (productId: string) => void;
 }): React.JSX.Element {
   React.useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -614,14 +682,17 @@ function AnonProductsDrawer({
           style={{
             flex: 1,
             overflowY: "auto",
-            padding: "8px 0",
-            display: "flex",
-            flexDirection: "column",
+            padding: 12,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+            gap: 12,
+            alignContent: "start",
           }}
         >
           {products.length === 0 ? (
             <div
               style={{
+                gridColumn: "1 / -1",
                 padding: "24px 16px",
                 textAlign: "center",
                 color: "var(--nex-world-primary-ink, #AFC5B5)",
@@ -637,27 +708,17 @@ function AnonProductsDrawer({
                 ? p.price_pence
                 : (p.price_pence / 100).toFixed(2);
               return (
-                <button
+                <article
                   key={p.id}
-                  type="button"
-                  onClick={onSelect}
                   style={{
                     display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: 8,
-                    margin: "6px 12px",
-                    width: "calc(100% - 24px)",
+                    flexDirection: "column",
                     background: "#FFFFFF",
-                    color: "#0A1526",
+                    borderRadius: 12,
                     border: "1px solid rgba(0,0,0,0.08)",
-                    borderRadius: 10,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    fontFamily: "inherit",
-                    textAlign: "left",
-                    cursor: "pointer",
                     boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                    overflow: "hidden",
+                    color: "#0A1526",
                   }}
                 >
                   {p.image_url ? (
@@ -665,31 +726,26 @@ function AnonProductsDrawer({
                     <img
                       src={p.image_url}
                       alt={p.name}
-                      width={48}
-                      height={48}
                       style={{
-                        width: 48,
-                        height: 48,
+                        width: "100%",
+                        aspectRatio: "1 / 1",
                         objectFit: "cover",
-                        borderRadius: 8,
-                        flexShrink: 0,
+                        display: "block",
                       }}
                     />
                   ) : (
                     <div
                       aria-hidden
                       style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 8,
+                        width: "100%",
+                        aspectRatio: "1 / 1",
                         background: `${accentHex}22`,
                         display: "grid",
                         placeItems: "center",
                         color: accentHex,
-                        flexShrink: 0,
                       }}
                     >
-                      <svg width={26} height={26} viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <svg width={48} height={48} viewBox="0 0 24 24" fill="none" aria-hidden>
                         <path
                           d="M6 7h12l-1 13H7L6 7z M9 7a3 3 0 1 1 6 0"
                           stroke="currentColor"
@@ -700,35 +756,247 @@ function AnonProductsDrawer({
                       </svg>
                     </div>
                   )}
-                  <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 4,
+                      padding: "10px 10px 12px",
+                      flex: 1,
+                    }}
+                  >
                     <span
                       style={{
                         color: "#000000",
                         fontSize: 14,
                         fontWeight: 700,
+                        lineHeight: 1.25,
+                        display: "-webkit-box",
+                        WebkitBoxOrient: "vertical",
+                        WebkitLineClamp: 2,
                         overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        minHeight: "calc(1.25em * 2)",
                       }}
                     >
                       {p.name}
                     </span>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: "#5A6578" }}>
+                    <span
+                      style={{
+                        color: "#5A6578",
+                        fontSize: 12,
+                        fontWeight: 500,
+                        lineHeight: 1.35,
+                        display: "-webkit-box",
+                        WebkitBoxOrient: "vertical",
+                        WebkitLineClamp: 2,
+                        overflow: "hidden",
+                        minHeight: "calc(1.35em * 2)",
+                      }}
+                    >
+                      {p.description ?? ""}
+                    </span>
+                    <span
+                      style={{
+                        marginTop: 2,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: accentHex,
+                      }}
+                    >
                       {p.currency} {price}
                     </span>
-                  </span>
-                  <span
-                    aria-hidden
-                    style={{ fontSize: 16, fontWeight: 800, color: accentHex }}
-                  >
-                    ›
-                  </span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(p.id)}
+                      style={{
+                        marginTop: 6,
+                        padding: "8px 10px",
+                        borderRadius: 8,
+                        border: "none",
+                        background: accentHex,
+                        color: "#FFFFFF",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        fontFamily: "inherit",
+                        cursor: "pointer",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+                      }}
+                    >
+                      Select
+                    </button>
+                  </div>
+                </article>
               );
             })
           )}
         </nav>
       </aside>
+    </div>
+  );
+}
+
+// ─── Confirm-share dialog ──────────────────────────────────────────
+// Owner directive 2026-11-29 · modal that confirms the customer wants
+// to share the selected product into the chat. Appears over the
+// products drawer · Cancel returns to the drawer selection · Confirm
+// closes the drawer and fires the signup popup carrying the product
+// id so the post-auth conversation chip is pre-populated.
+
+function ConfirmShareDialog({
+  product,
+  accentHex,
+  onConfirm,
+  onCancel,
+}: {
+  product: Props["shopProducts"][number];
+  accentHex: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}): React.JSX.Element {
+  React.useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onCancel]);
+
+  return (
+    <div
+      data-nex-anon-confirm-share-dialog
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm share product to chat"
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 50,
+        display: "grid",
+        placeItems: "center",
+        padding: 20,
+      }}
+    >
+      <div
+        onClick={onCancel}
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(0,0,0,0.65)",
+          backdropFilter: "blur(4px)",
+          WebkitBackdropFilter: "blur(4px)",
+        }}
+      />
+      <div
+        style={{
+          position: "relative",
+          width: "min(320px, 100%)",
+          background: "#FFFFFF",
+          color: "#0A1526",
+          borderRadius: 14,
+          padding: 18,
+          boxShadow: "0 12px 32px rgba(0,0,0,0.6)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          fontFamily: "inherit",
+        }}
+      >
+        <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.3 }}>
+          Confirm to share to chat window?
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: 10,
+            borderRadius: 10,
+            background: "#F4F6F9",
+            border: "1px solid rgba(0,0,0,0.06)",
+          }}
+        >
+          {product.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.image_url}
+              alt={product.name}
+              width={44}
+              height={44}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 8,
+                objectFit: "cover",
+                flexShrink: 0,
+              }}
+            />
+          ) : (
+            <div
+              aria-hidden
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 8,
+                background: `${accentHex}22`,
+                flexShrink: 0,
+              }}
+            />
+          )}
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: "#0A1526",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {product.name}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              flex: 1,
+              padding: "10px 12px",
+              borderRadius: 10,
+              border: "1px solid rgba(0,0,0,0.12)",
+              background: "#FFFFFF",
+              color: "#0A1526",
+              fontSize: 13,
+              fontWeight: 700,
+              fontFamily: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            style={{
+              flex: 1,
+              padding: "10px 12px",
+              borderRadius: 10,
+              border: "none",
+              background: accentHex,
+              color: "#FFFFFF",
+              fontSize: 13,
+              fontWeight: 800,
+              fontFamily: "inherit",
+              cursor: "pointer",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+            }}
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

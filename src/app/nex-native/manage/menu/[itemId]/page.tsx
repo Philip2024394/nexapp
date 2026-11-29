@@ -113,7 +113,7 @@ export default async function EditDishPage({
           ← Menu
         </Link>
         <Link
-          href={`/nex-native/${business.slug}/menu`}
+          href={`/${business.slug}/menu`}
           style={{
             fontSize: 11,
             color: NEX.cyan,

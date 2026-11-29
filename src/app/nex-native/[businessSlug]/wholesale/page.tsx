@@ -106,7 +106,7 @@ export default async function BuyerWholesalePage(props: {
   const session = await resolveSessionWithDevOverride();
   if (!session) {
     // Prompt §5 · anon viewers go to sign-in, preserving next=.
-    const next = encodeURIComponent(`/nex-native/${businessSlug}/wholesale`);
+    const next = encodeURIComponent(`/${businessSlug}/wholesale`);
     redirect(`/nex-native/sign-in?next=${next}`);
   }
 

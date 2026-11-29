@@ -872,7 +872,20 @@ export function LayoutProductHeroLandscape({
               display: "flex",
               alignItems: "stretch",
               gap: 10,
-              marginBottom: 14,
+              // Owner directive 2026-11-29 (twelfth pass) · "image is
+              // been covered with categories text move down under the
+              // text". The earlier passes pulled the catalog up with
+              // a negative margin so the cards sat tight under the
+              // Categories row; the owner has confirmed that was too
+              // aggressive · the image was literally overlapping the
+              // Categories text. Reset the gap to a small positive
+              // breathing space so the product image sits CLEARLY
+              // below the Categories control. The z-index safety
+              // belt stays so clicks on the dropdown never fall
+              // through to an overlapping card in any future pass.
+              marginBottom: 8,
+              position: "relative",
+              zIndex: 2,
             }}
           >
             {/* Owner directive 2026-11-28 (tenth pass) · categories

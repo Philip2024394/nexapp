@@ -108,7 +108,7 @@ export function BurgerMenu({
   const resolvedAddress = address ?? content?.address ?? null;
   const resolvedShopUrl =
     shopUrl ??
-    (content?.slug ? `/nex-native/${content.slug}` : null);
+    (content?.slug ? `/${content.slug}` : null);
   const accent =
     accentHex && /^#[0-9A-Fa-f]{6}$/.test(accentHex)
       ? accentHex
@@ -446,7 +446,7 @@ export function BurgerMenu({
                 icon="📖"
                 label="Our story"
                 sublabel="Why X-Rated · about the brand"
-                href={`/nex-native/${content.slug}/our-story`}
+                href={`/${content.slug}/our-story`}
               />
             ) : null}
             {/* Owner directive 2026-11-28 (thirty-ninth pass) · currency

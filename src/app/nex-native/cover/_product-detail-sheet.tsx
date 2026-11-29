@@ -364,7 +364,9 @@ export function ProductDetailSheet({
             {!product.image_url ? "Image coming soon" : null}
           </div>
 
-          {/* Name + price */}
+          {/* Owner directive 2026-11-29 · name + description sit directly
+              under the image · price moved below description so buyers
+              read what the product IS before they see what it costs. */}
           <h2
             style={{
               margin: "14px 0 4px",
@@ -377,6 +379,23 @@ export function ProductDetailSheet({
           >
             {product.name}
           </h2>
+
+          {/* Description · now directly under name (above price) */}
+          {product.description && product.description.trim().length > 0 ? (
+            <p
+              style={{
+                margin: "0 0 10px",
+                fontSize: 13,
+                lineHeight: 1.55,
+                color: INK_DIM,
+              }}
+            >
+              {product.description}
+            </p>
+          ) : null}
+
+          {/* Price row · moved below description per owner directive
+              2026-11-29. */}
           <div
             style={{
               display: "flex",
@@ -399,20 +418,6 @@ export function ProductDetailSheet({
               per item
             </span>
           </div>
-
-          {/* Description */}
-          {product.description && product.description.trim().length > 0 ? (
-            <p
-              style={{
-                margin: "0 0 12px",
-                fontSize: 13,
-                lineHeight: 1.55,
-                color: INK_DIM,
-              }}
-            >
-              {product.description}
-            </p>
-          ) : null}
 
           {/* Payment methods */}
           {acceptedPaymentLabels.length > 0 ? (

@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-11-29T13:11:11.483Z",
+  "ref_019": {
+    "w": 1679,
+    "h": 831,
+    "ratio": 2.020457280385078
+  },
+  "source": {
+    "w": 1679,
+    "h": 937,
+    "ratio": 1.791889007470651
+  },
+  "final": {
+    "w": 1893,
+    "h": 937,
+    "ratio": 2.0202774813233724
+  },
+  "pad": {
+    "top": 0,
+    "bottom": 0,
+    "left": 107,
+    "right": 107
+  },
+  "bytes": 846658,
+  "content_type": "image/png",
+  "object_path": "x-rated-tool-belts/products/scaffolders-rig-belt-3.png",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-rig-belt-3.png"
+}

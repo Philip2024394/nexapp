@@ -1,32 +1,42 @@
 // src/app/nex-native/cart/page.tsx
 //
 // NEX Cart · buyer's multi-shop cart view.
-// Owner-authorised 2026-11-06.
+// Owner-authorised 2026-11-06 · 2026-11-29 guest-access update.
 // -----------------------------------------------------------------------------
-// Thin server shell. Session is required (sendCartOrderAction needs a
-// signed-in buyer); unauth → /sign-in. Cart content is 100% client-
-// side (localStorage NEX_CART_STORAGE_KEY) so the page re-renders
-// instantly on every Add/Remove without a server round-trip.
+// Thin server shell. Cart content is 100% client-side (localStorage
+// NEX_CART_STORAGE_KEY) so the page re-renders instantly on every
+// Add/Remove without a server round-trip.
+//
+// Auth posture (updated 2026-11-29 under X-Rated chat-checkout Step 1):
+//   The page is OPEN to guests. The previous page-level redirect to
+//   /sign-in was based on the premise that `sendCartOrderAction`
+//   always needs a signed-in buyer. That premise is no longer
+//   universal: the X-Rated chat-quote-only flow routes through
+//   `registerAndSendCartOrderAction`, which provisions the buyer's
+//   account from the checkout-sheet details before delegating to the
+//   sealed send path. For every non-X-Rated shop the gate still fires
+//   at the server-action level (`sendCartOrderAction` top of file
+//   redirects unauth to /sign-in), so the submit-time gating is
+//   preserved. Guests can now BROWSE their multi-shop cart without
+//   being bounced to sign-in · the actual auth enforcement sits with
+//   the chosen server action per shop.
 
 import type * as React from "react";
-import { redirect } from "next/navigation";
-import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { CartPageClient } from "./_client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const NEX_BG = "var(--nex-world-drawer-bg, #020914)";
-const NEX_TEXT = "#F2F5F8";
+// Owner directive 2026-11-29 · cart page repainted light theme to
+// match the full-page checkout · cream canvas + dark ink text. Prior
+// dark navy drawer-bg retired (local constant only · global token
+// `--nex-world-drawer-bg` is untouched).
+const NEX_BG = "#FAF8F4";
+const NEX_TEXT = "#0B0F1A";
 const SANS =
   "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export default async function CartPage(): Promise<React.JSX.Element> {
-  const session = await resolveSessionWithDevOverride();
-  if (!session) {
-    redirect("/nex-native/sign-in?next=/nex-native/cart");
-  }
-
   return (
     <>
       {/* Owner directive 2026-11-09 · cart page locked to the frame

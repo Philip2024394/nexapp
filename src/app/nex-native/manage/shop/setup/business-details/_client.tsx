@@ -189,7 +189,7 @@ export function BusinessDetailsStepClient({
     if (!slugPreview) return;
     try {
       await navigator.clipboard.writeText(
-        `${window.location.origin}/nex-native/${slugPreview}`,
+        `${window.location.origin}/${slugPreview}`,
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 1400);

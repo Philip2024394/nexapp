@@ -82,7 +82,7 @@ export function ShopSharedHeader({
     >
       {/* Back strip */}
       <Link
-        href={`/nex-native/${encodeURIComponent(shopSlug)}`}
+        href={`/${encodeURIComponent(shopSlug)}`}
         data-nex-shop-shared-header-back
         style={{
           color: accent,

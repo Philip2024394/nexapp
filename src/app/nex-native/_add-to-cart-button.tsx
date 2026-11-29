@@ -49,7 +49,12 @@ export function AddToCartButton({
 }: {
   item: AddToCartItemInit;
   label?: string;
-  tone?: "primary" | "ghost" | "green";
+  // Owner directive 2026-11-29 · added "white" tone for the product
+  // detail page CTA · solid white body, dark ink, orange hairline
+  // so the button reads as active (not the faint blue ghost tint
+  // the prior "ghost" tone rendered as). Existing callers using
+  // "primary" / "ghost" / "green" are untouched.
+  tone?: "primary" | "ghost" | "green" | "white";
   compact?: boolean;
 }) {
   const [added, setAdded] = useState(false);
@@ -84,7 +89,32 @@ export function AddToCartButton({
         throw new Error("storage-unavailable");
       }
       const raw = window.localStorage.getItem(NEX_CART_STORAGE_KEY);
-      const arr: NexCartItem[] = raw ? JSON.parse(raw) : [];
+      // Defensive parse · earlier partial writes or a schema change
+      // can leave a non-array / malformed value under the key. If we
+      // let JSON.parse throw, the whole add aborts and the honest
+      // failure state reads as if the button itself is broken. Treat
+      // any unparseable or non-array value as an empty cart so the
+      // new line still writes cleanly · the stale blob is overwritten
+      // in the setItem below.
+      let arr: NexCartItem[] = [];
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            arr = parsed as NexCartItem[];
+          } else {
+            console.warn(
+              "[nex-cart] stored value was not an array · resetting",
+              parsed,
+            );
+          }
+        } catch (parseErr) {
+          console.warn(
+            "[nex-cart] stored cart JSON was corrupt · resetting",
+            parseErr,
+          );
+        }
+      }
       const variants = item.variants ?? [];
       const qtyToAdd = item.qty ?? 1;
       const dedupeKey = `${item.shop_id}::${item.id}::${variants
@@ -146,7 +176,13 @@ export function AddToCartButton({
            Persistence stands; downstream listeners catch up on the
            next storage event or page refresh. */
       }
-    } catch {
+    } catch (err) {
+      // Owner directive 2026-11-29 · surface the actual exception so
+      // "Not added · tap to retry" has a diagnostic trail in DevTools
+      // instead of a silent swallow. Prior silent catch made it
+      // impossible to tell quota-exceeded from a parse failure from
+      // a SecurityError.
+      console.error("[nex-cart] add-to-cart write failed", err);
       ok = false;
     }
 
@@ -172,6 +208,7 @@ export function AddToCartButton({
   const isGreen = tone === "green" || added;
   const isRed = failed;
   const isPrimary = tone === "primary" && !added && !failed;
+  const isWhite = tone === "white" && !added && !failed;
   const isGhost = tone === "ghost" && !added && !failed;
   void isGhost;
 
@@ -191,33 +228,57 @@ export function AddToCartButton({
       aria-live={failed || added ? "polite" : undefined}
       disabled={pending}
       style={{
-        padding: compact ? "6px 12px" : "10px 14px",
-        borderRadius: compact ? 999 : 12,
+        // Owner directive 2026-11-29 · "add to cart does not work" ·
+        // when tone="white" (product detail page CTA) render at the
+        // same prominence as the sibling "Ask Question" button: full
+        // width, 52px minHeight, pill, 16pt font, so the button reads
+        // as a primary call-to-action instead of a small chip under
+        // the orange Ask Question row. Other tones (primary/ghost/
+        // green) keep their original compact-friendly footprint.
+        width: tone === "white" ? "100%" : undefined,
+        minHeight: tone === "white" ? 52 : undefined,
+        padding:
+          tone === "white"
+            ? "14px 18px"
+            : compact
+              ? "6px 12px"
+              : "10px 14px",
+        borderRadius: tone === "white" ? 999 : compact ? 999 : 12,
         background: isRed
           ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
           : isGreen
             ? "linear-gradient(180deg, #22E37A 0%, #16D66B 100%)"
             : isPrimary
               ? "linear-gradient(180deg, #FF9033 0%, #FF7200 100%)"
-              : "rgba(0,175,255,0.14)",
+              : isWhite
+                ? "#FFFFFF"
+                : "rgba(0,175,255,0.14)",
         border: isRed
           ? "1px solid rgba(200,16,46,0.65)"
           : isGreen
             ? "1px solid rgba(22,214,107,0.55)"
             : isPrimary
               ? "1px solid rgba(255,114,0,0.6)"
-              : "1px solid rgba(0,175,255,0.5)",
+              : isWhite
+                ? "1px solid rgba(255,114,0,0.75)"
+                : "1px solid rgba(0,175,255,0.5)",
         color: isRed
           ? "#FFFFFF"
           : isGreen
             ? "#0B0F1A"
             : isPrimary
               ? "#0B0F1A"
-              : "#F4F7FC",
-        fontSize: compact ? 10 : 12,
-        fontWeight: 800,
-        letterSpacing: "0.06em",
-        textTransform: "uppercase",
+              : isWhite
+                ? "#0B0F1A"
+                : "#F4F7FC",
+        fontSize: tone === "white" ? 16 : compact ? 10 : 12,
+        fontWeight: tone === "white" ? 900 : 800,
+        letterSpacing: tone === "white" ? "0.01em" : "0.06em",
+        textTransform: tone === "white" ? "none" : "uppercase",
+        display: tone === "white" ? "inline-flex" : undefined,
+        alignItems: tone === "white" ? "center" : undefined,
+        justifyContent: tone === "white" ? "center" : undefined,
+        gap: tone === "white" ? 8 : undefined,
         cursor: pending ? "wait" : "pointer",
         opacity: pending ? 0.75 : 1,
         fontFamily:
@@ -228,7 +289,9 @@ export function AddToCartButton({
             ? "0 6px 14px rgba(22,214,107,0.35), inset 0 1px 0 rgba(255,255,255,0.28)"
             : isPrimary
               ? "0 6px 14px rgba(255,114,0,0.35), inset 0 1px 0 rgba(255,255,255,0.28)"
-              : "none",
+              : isWhite
+                ? "0 4px 10px rgba(0,0,0,0.12)"
+                : "none",
         transition: "background 160ms ease",
         // Keep the button under any full-card <a> overlays by making
         // it position: relative so it sits above via stacking.

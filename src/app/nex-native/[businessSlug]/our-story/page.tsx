@@ -276,7 +276,7 @@ export default async function OurStoryPage({
   const shop = await getBusinessBySlug(businessSlug);
   if (!shop) notFound();
 
-  const shopHref = `/nex-native/${encodeURIComponent(businessSlug)}`;
+  const shopHref = `/${encodeURIComponent(businessSlug)}`;
   const chatHref = `${shopHref}?open-chat=1`;
 
   // Owner directive 2026-11-28 (eleventh pass) · shop sub-pages must

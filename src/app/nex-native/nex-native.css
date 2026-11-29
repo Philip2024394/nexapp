@@ -67,27 +67,50 @@
   --nex-ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ── Structural surface reset ── */
+  /* Owner directive 2026-11-28 · the backdrop must stay still on every
+   * device (iPhone + Android + desktop), not scroll with the page.
+   *
+   * Prior approach painted the image directly on .nex-native-root with
+   * `background-attachment: scroll`, so when the phone-frame scroll
+   * container moved, the backdrop moved with it. `background-attachment:
+   * fixed` is unreliable on iOS Safari (jank + wrong paint under the
+   * URL bar), so instead we paint the wallpaper on a fixed-position
+   * pseudo-element behind the content. On mobile (<500px, no transform
+   * on the frame) ::before anchors to the viewport. On desktop/tablet
+   * the frame has `transform: translateZ(0)` (line ~266 below), which
+   * creates a containing block, so ::before fills the phone frame
+   * exactly without scrolling — same visual result either way. */
   background-color: var(--nex-cream);
-  background-image: var(--nex-bg-overlay), var(--nex-bg-image);
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
   color: var(--nex-neutral-900);
   min-height: 100vh;
   min-height: 100dvh;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  isolation: isolate;
 }
 
-/* Desktop · larger viewports get the image fixed. iOS Safari doesn't
- * reliably support background-attachment: fixed on mobile, so scope to
- * pointer:fine (desktop / laptop). */
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  .nex-native-root {
-    background-attachment: fixed;
-  }
+.nex-native-root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--nex-cream);
+  background-image: var(--nex-bg-overlay), var(--nex-bg-image);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* Product detail page: show the product cleanly against cream — no
+ * tool-bag wallpaper behind the media area. Media area itself is
+ * transparent in the gallery component, so the viewer sees just the
+ * product on the cream surface. */
+.nex-native-root[data-nex-product-page]::before {
+  background-image: none;
+  background-color: var(--nex-cream);
 }
 
 /* Ensure the whole viewport under a nex-native surface reads as cream,

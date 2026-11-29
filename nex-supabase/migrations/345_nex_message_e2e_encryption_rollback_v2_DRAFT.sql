@@ -1,0 +1,184 @@
+-- 345_nex_message_e2e_encryption_rollback_v2_DRAFT.sql
+-- =============================================================================
+-- Owner-authorised 2026-11-29 (drafting only).
+-- Replaces the current rollback script which would fail against the 129
+-- encrypted rows now in sandbox nex_message (restoring body NOT NULL would
+-- violate the constraint on every row where body IS NULL).
+--
+-- STATUS: DRAFT · NOT AUTHORISED TO EXECUTE.
+--   Owner must inspect this file, approve the destructive data step (§B),
+--   and provide the exact phrase "APPLY MIG 345 ROLLBACK SANDBOX —
+--   kdstoyyeygcopkogqsyv — I ACCEPT ENCRYPTED MESSAGE DESTRUCTION" before
+--   any stage runs. Never against ijvqdvsvwtwxzcqmoqit.
+--
+-- DESTRUCTIVE WARNING
+--   Rolling back mig 345 destroys the end-to-end encrypted business
+--   message architecture. Every encrypted nex_message row currently in
+--   the sandbox will be deleted (option 1) or placeholder-filled
+--   (option 2). THERE IS NO DECRYPTION-ONLY ROLLBACK — the ciphertext
+--   cannot be converted to plaintext on the server because the private
+--   keys never left customer / merchant devices.
+-- =============================================================================
+-- Intended use
+--   The owner would only run this if migration 345 itself needed to be
+--   un-applied for a schema-level reason (e.g. a defect found in the
+--   nex_message_shape_plaintext_or_encrypted CHECK contract). In that
+--   case the encrypted business-chat architecture must be considered
+--   deliberately dismantled and the owner must plan a replacement
+--   before accepting any new business chat traffic.
+--
+-- Pre-conditions
+--   1. The owner has decided explicitly that encrypted messages may be
+--      destroyed. A support export (e.g. per-user ciphertext archive) MUST
+--      have been produced before this script runs if the owner wants
+--      downstream recoverability.
+--   2. The sandbox is paused for business-chat writes (either the app is
+--      offline for this surface or the API routes
+--      /api/nex-native/chat/encrypted and /api/nex-native/chat/message
+--      return 503 at the edge). Without pause, writes race the rollback.
+--   3. The current rollback (345_nex_message_e2e_encryption_rollback.sql)
+--      has been superseded by this v2 and the old file has been archived,
+--      not simply overwritten.
+-- =============================================================================
+
+-- ─── Stage A · PREFLIGHT (read-only, safe to re-run) ─────────────────────────
+-- Run this first. It produces the counts needed to pick an Option in Stage B.
+-- Nothing in Stage A modifies data. If Stage A cannot run, STOP.
+
+-- SELECT
+--   count(*)                                 AS total_rows,
+--   count(*) FILTER (WHERE encrypted = true) AS encrypted_rows,
+--   count(*) FILTER (WHERE encrypted = false
+--                     AND body IS NOT NULL)  AS plaintext_rows,
+--   count(*) FILTER (WHERE encrypted = true
+--                     AND body IS NULL)      AS encrypted_rows_needing_body_fill,
+--   count(*) FILTER (WHERE body IS NULL)     AS rows_that_would_fail_NOT_NULL,
+--   min(created_at)                          AS oldest_message_at,
+--   max(created_at)                          AS newest_message_at,
+--   count(DISTINCT conversation_id)          AS distinct_conversations,
+--   count(DISTINCT sender_account_id)        AS distinct_senders
+-- FROM public.nex_message;
+
+-- Expected shape today (per 2026-11-29 inspection):
+--   total_rows                           = 129
+--   encrypted_rows                       = 129
+--   plaintext_rows                       = 0
+--   encrypted_rows_needing_body_fill     = 129
+--   rows_that_would_fail_NOT_NULL        = 129
+-- If any of these diverge, the owner decision changes · re-engage approval.
+
+-- ─── Stage B · DATA HANDLING (destructive, requires named approval) ──────────
+-- Pick ONE option before running. Do NOT combine them.
+--
+-- OPTION 1 · DELETE encrypted rows (recommended if no support archive):
+--
+--   BEGIN;
+--   -- Deny concurrent writes.
+--   LOCK TABLE public.nex_message IN EXCLUSIVE MODE;
+--   -- Final safety check inside the transaction.
+--   DO $$ DECLARE enc_count int; BEGIN
+--     SELECT count(*) INTO enc_count FROM public.nex_message WHERE encrypted = true;
+--     IF enc_count = 0 THEN
+--       RAISE NOTICE 'No encrypted rows to delete. Proceeding to Stage C.';
+--     END IF;
+--   END $$;
+--   DELETE FROM public.nex_message WHERE encrypted = true;
+--   -- Confirm nothing survives that would break Stage D.
+--   DO $$ DECLARE bad int; BEGIN
+--     SELECT count(*) INTO bad FROM public.nex_message WHERE body IS NULL;
+--     IF bad <> 0 THEN
+--       RAISE EXCEPTION 'Stage B option 1 incomplete: % rows still have body IS NULL', bad;
+--     END IF;
+--   END $$;
+--   COMMIT;
+--
+-- OPTION 2 · PLACEHOLDER-FILL body for encrypted rows (recommended ONLY if
+-- the owner wants to preserve envelope metadata — timestamps, sender,
+-- conversation — for merchant audit while acknowledging content is
+-- cryptographically unreachable):
+--
+--   BEGIN;
+--   LOCK TABLE public.nex_message IN EXCLUSIVE MODE;
+--   UPDATE public.nex_message
+--     SET body = '[encrypted message · content unrecoverable after rollback · '
+--                || id::text || ']'
+--     WHERE encrypted = true AND body IS NULL;
+--   DO $$ DECLARE bad int; BEGIN
+--     SELECT count(*) INTO bad FROM public.nex_message WHERE body IS NULL;
+--     IF bad <> 0 THEN
+--       RAISE EXCEPTION 'Stage B option 2 incomplete: % rows still have body IS NULL', bad;
+--     END IF;
+--   END $$;
+--   COMMIT;
+
+-- ─── Stage C · REMOVE CONSTRAINT + CRYPTO COLUMNS ────────────────────────────
+-- Only run after Stage B exits successfully and nex_message has zero NULL
+-- body rows. If any row still has body IS NULL, Stage D will refuse.
+
+-- BEGIN;
+--
+-- -- Drop the XOR CHECK first so column removal cannot fail mid-way.
+-- ALTER TABLE public.nex_message
+--   DROP CONSTRAINT IF EXISTS nex_message_shape_plaintext_or_encrypted;
+-- ALTER TABLE public.nex_message
+--   DROP CONSTRAINT IF EXISTS nex_message_attachment_type_known;
+--
+-- -- Drop crypto / routing columns added by mig 345.
+-- ALTER TABLE public.nex_message
+--   DROP COLUMN IF EXISTS encrypted,
+--   DROP COLUMN IF EXISTS ciphertext,
+--   DROP COLUMN IF EXISTS nonce,
+--   DROP COLUMN IF EXISTS sender_public_key,
+--   DROP COLUMN IF EXISTS sender_device_id,
+--   DROP COLUMN IF EXISTS recipient_device_id,
+--   DROP COLUMN IF EXISTS attachment_type,
+--   DROP COLUMN IF EXISTS attachment_meta,
+--   DROP COLUMN IF EXISTS message_group_id,
+--   DROP COLUMN IF EXISTS delivered_at,
+--   DROP COLUMN IF EXISTS send_intent_id,
+--   DROP COLUMN IF EXISTS reply_to_id,
+--   DROP COLUMN IF EXISTS delivery_status;
+--
+-- -- Drop indexes added by mig 345.
+-- DROP INDEX IF EXISTS public.idx_nex_message_group;
+-- DROP INDEX IF EXISTS public.idx_nex_message_pending_delivery;
+--
+-- COMMIT;
+
+-- ─── Stage D · RESTORE body NOT NULL ─────────────────────────────────────────
+-- Final step. Fails loudly if Stage B did not successfully remove every
+-- row with body IS NULL.
+
+-- BEGIN;
+-- DO $$ DECLARE bad int; BEGIN
+--   SELECT count(*) INTO bad FROM public.nex_message WHERE body IS NULL;
+--   IF bad <> 0 THEN
+--     RAISE EXCEPTION 'Refusing to restore body NOT NULL: % rows with body IS NULL remain. Re-run Stage B.', bad;
+--   END IF;
+-- END $$;
+--
+-- ALTER TABLE public.nex_message
+--   ALTER COLUMN body SET NOT NULL;
+--
+-- COMMIT;
+
+-- ─── Stage E · MIGRATION HISTORY ─────────────────────────────────────────────
+-- Record the rollback. Does NOT delete the original 345 row — that would
+-- make the applied history dishonest. A rolled-back migration is recorded
+-- as a NEW row describing the rollback event.
+
+-- BEGIN;
+-- INSERT INTO public.nex_migration_history (version, applied_at, description, notes)
+-- VALUES (
+--   '345-ROLLBACK-v2',
+--   now(),
+--   'nex_message · E2E encryption rolled back · body NOT NULL restored',
+--   'Destructive rollback. Encrypted messages deleted/placeholder-filled per Stage B option chosen. The original 345 row is preserved for audit.'
+-- );
+-- COMMIT;
+
+-- =============================================================================
+-- All stages are commented out by default. The owner uncomments one option
+-- per stage after explicit approval and runs them in order. The script is
+-- intentionally NOT runnable as-is.
+-- =============================================================================

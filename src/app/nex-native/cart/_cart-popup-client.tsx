@@ -40,13 +40,16 @@ import {
 import { CheckoutSheet } from "./_checkout-sheet";
 import { getShopPaymentMeta } from "./_shop-payment-methods";
 
-const GOLD = "var(--nex-world-secondary, #C6A15B)";
-const CREAM = "var(--nex-world-cream, #FAF8F4)";
-const INK_DIM = "#B5C3D6";
-const INK_MUTED = "#7D9BC0";
-const SURFACE = "rgba(5, 15, 28, 0.98)";
-const BORDER = "rgba(198, 161, 91, 0.25)";
-const BORDER_HI = "rgba(198, 161, 91, 0.55)";
+// Owner directive 2026-11-29 · cart popup repainted white + orange.
+// Prior dark navy + gold palette retired. Colour tokens kept under the
+// same names so downstream references don't need to move.
+const GOLD = "#FF7200"; // NEX orange accent · title, chip, price, checkout CTA
+const CREAM = "#0B0F1A"; // dark ink text on white surface
+const INK_DIM = "#4A5568"; // secondary text
+const INK_MUTED = "#6B7280"; // muted meta text
+const SURFACE = "#FFFFFF"; // modal body background
+const BORDER = "rgba(255, 114, 0, 0.22)";
+const BORDER_HI = "rgba(255, 114, 0, 0.55)";
 
 interface ShopGroup {
   readonly shopId: string;
@@ -393,7 +396,7 @@ export function CartPopupClient({
                 padding: "32px 12px",
               }}
             >
-              <span aria-hidden style={{ fontSize: 36 }}>🛒</span>
+              <span aria-hidden style={{ fontSize: 40, lineHeight: 1 }}>🛒</span>
               <p
                 style={{
                   margin: 0,
@@ -412,7 +415,7 @@ export function CartPopupClient({
                   lineHeight: 1.45,
                 }}
               >
-                Tap <strong>Add to cart</strong> on any NEX product page.
+                Tap <strong>Add to cart</strong> on any product page.
               </p>
             </div>
           ) : (
@@ -455,7 +458,6 @@ export function CartPopupClient({
           >
             Open full cart →
           </Link>
-          <span>NEX never handles payments.</span>
         </footer>
       </div>
 
@@ -528,7 +530,7 @@ function PopupShopGroup({
         flexDirection: "column",
         gap: 8,
         padding: 10,
-        background: "rgba(5, 15, 28, 0.6)",
+        background: "#FAFAFA",
         border: `1px solid ${BORDER}`,
         borderRadius: 12,
       }}
@@ -549,7 +551,7 @@ function PopupShopGroup({
             padding: "3px 10px",
             borderRadius: 999,
             background: GOLD,
-            color: "#1A120A",
+            color: "#FFFFFF",
             fontSize: 10.5,
             fontWeight: 900,
             letterSpacing: "0.03em",
@@ -602,7 +604,7 @@ function PopupShopGroup({
                   : undefined,
                 background: it.image_url
                   ? undefined
-                  : "linear-gradient(135deg, rgba(198,161,91,0.22), rgba(5,15,28,0.9))",
+                  : "linear-gradient(135deg, rgba(255,114,0,0.18), #FFFFFF)",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
                 border: `1px solid ${BORDER}`,
@@ -724,7 +726,7 @@ function PopupShopGroup({
                 padding: "6px 8px",
                 borderRadius: 8,
                 border: `1px solid ${BORDER}`,
-                background: "rgba(0, 0, 0, 0.35)",
+                background: "#FFFFFF",
                 color: CREAM,
                 fontSize: 11,
                 fontFamily: "inherit",
@@ -775,7 +777,7 @@ function PopupShopGroup({
             padding: "9px 16px",
             borderRadius: 999,
             background: GOLD,
-            color: "#1A120A",
+            color: "#FFFFFF",
             fontSize: 11,
             fontWeight: 900,
             letterSpacing: "0.08em",
@@ -783,7 +785,7 @@ function PopupShopGroup({
             border: "none",
             cursor: "pointer",
             fontFamily: "inherit",
-            boxShadow: "0 8px 18px rgba(198,161,91,0.22)",
+            boxShadow: "0 8px 18px rgba(255,114,0,0.28)",
           }}
         >
           Checkout →
@@ -796,7 +798,7 @@ function PopupShopGroup({
 const qtyBtnStyle: React.CSSProperties = {
   width: 24,
   height: 24,
-  background: "rgba(5, 15, 28, 0.9)",
+  background: "#FFFFFF",
   color: CREAM,
   border: "none",
   fontSize: 12,

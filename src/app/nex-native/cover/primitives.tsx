@@ -794,6 +794,32 @@ export function CoverSectionHeading({
 
 // ─── Product card + grid ─────────────────────────────────────────────
 
+/**
+ * Owner directive 2026-11-29 (eleventh pass) · "each image on the main
+ * category page and product spec must carry belt ref number · example
+ * #143 and this can be small yellow badge on image top right side of
+ * the image". The merchant's SKU is the canonical reference string
+ * (e.g. "XRTB-019"); the badge only shows the trailing digits so the
+ * pill stays short on a mobile tile. SKUs without digits fall back to
+ * a short slice of the product id so every card is still labelled.
+ */
+export function formatProductRefNumber(
+  sku: string | null | undefined,
+  id?: string | null,
+): string | null {
+  if (typeof sku === "string" && sku.length > 0) {
+    const m = sku.match(/(\d+)\s*$/);
+    if (m) return `#${m[1]}`;
+    return `#${sku}`;
+  }
+  if (typeof id === "string" && id.length > 0) {
+    // Pull the last 3 hex digits of the UUID so the pill stays narrow.
+    const tail = id.replace(/[^0-9a-f]/gi, "").slice(-3);
+    if (tail.length > 0) return `#${tail.toUpperCase()}`;
+  }
+  return null;
+}
+
 export interface CoverProduct {
   id: string;
   slug: string | null;
@@ -803,6 +829,14 @@ export interface CoverProduct {
   image_url: string | null;
   stock_status: string | null;
   section_id?: string | null;
+  /** Owner directive 2026-11-29 (eleventh pass) · the merchant's
+   *  internal product code (SKU · e.g. "XRTB-019"). Drives the
+   *  small yellow "#NNN" ref badge the owner asked to have stamped
+   *  on every product image on both the storefront card and the
+   *  individual product detail page. Trailing digits of the SKU
+   *  are what render inside the pill · the "XRTB-" prefix is
+   *  trimmed server-side by `formatProductRefNumber`. */
+  sku?: string | null;
   /** Short 2-line description shown on the CoverProductCard between
    *  name and price. Clamped visually to 2 lines. Optional · card
    *  hides the row when absent. */
@@ -1042,8 +1076,14 @@ export function CoverProductCard({
                 // Founder direction 2026-09-30 · SOLID navy fill for
                 // the round placeholder · matches the Images tab tile
                 // treatment · no accent gradient bleed.
-                background: product.image_url ? undefined : "#0a1120",
-                backgroundSize: "cover",
+                // Owner directive 2026-11-28 (eleventh pass) · when an
+                // image_url IS set the tile must be TRANSPARENT so the
+                // shop backdrop reads through and the product shows
+                // complete (no coloured panel, no crop). Only the
+                // empty-state placeholder keeps the navy fill.
+                background: product.image_url ? "transparent" : "#0a1120",
+                backgroundSize: "contain",
+                backgroundRepeat: "no-repeat",
                 backgroundPosition: "center",
                 display: !product.image_url ? "grid" : undefined,
                 placeItems: !product.image_url ? "center" : undefined,
@@ -1273,9 +1313,31 @@ export function CoverProductCard({
             // (no card chrome, no inset panel). Thirtieth pass · image
             // height halved from a 1:1 square to a 2:1 landscape banner
             // so the row breathes and the name/description read sooner
-            // on the fold. Generic landscape branch keeps its 112px
-            // thumbnail. Grid branch stays square 100%.
-            aspectRatio: isLandscape && textOnly ? "2.5 / 1" : "1 / 1",
+            // on the fold.
+            // Owner directive 2026-11-29 · reverted back to 1:1 for the
+            // editorial row · owner request "image on category home page
+            // must be full width image" · the 2.5:1 banner squeezed
+            // portrait product shots into the middle of a short strip
+            // and the card no longer read as a product image. Width
+            // stays 100% so the square now spans the full row at full
+            // size. Generic landscape branch keeps its 112px thumbnail.
+            // Grid branch stays square 100%.
+            // Owner directive 2026-11-29 (tenth pass) · "container
+            // should not be bigger then the image we have uploaded and
+            // images are set container size". For editorial textOnly
+            // cards WITH an uploaded image_url, the container no
+            // longer forces a 1:1 square — it drops its aspect ratio
+            // so the child <img> (rendered below with width:100% +
+            // height:auto) drives the box height to match the photo's
+            // natural proportions. Editorial textOnly cards WITHOUT
+            // an image keep aspectRatio: 1/1 so the empty placeholder
+            // slot still has a visible footprint. Non-editorial grid
+            // / landscape variants keep 1/1 since those use a
+            // background-image paint and would collapse otherwise.
+            aspectRatio:
+              isLandscape && textOnly && product.image_url
+                ? undefined
+                : "1 / 1",
             width:
               isLandscape && textOnly
                 ? "100%"
@@ -1293,9 +1355,18 @@ export function CoverProductCard({
             // never has to reconcile a `background` shorthand against
             // sibling long-hands (mixing the two fires a dev warning
             // and can drop the long-hands on rerender).
-            backgroundImage: product.image_url
-              ? `url(${product.image_url})`
-              : `linear-gradient(135deg, var(--nex-accent-faint), var(--nex-panel))`,
+            // Owner directive 2026-11-29 (tenth pass) · editorial
+            // textOnly cards WITH an image paint via a real <img>
+            // child (see below) · the div paints no backgroundImage
+            // so the container sizes to the photo. Empty editorial
+            // cards still gradient-fill. Non-editorial variants keep
+            // the original background-image paint behaviour.
+            backgroundImage:
+              isLandscape && textOnly && product.image_url
+                ? undefined
+                : product.image_url
+                  ? `url(${product.image_url})`
+                  : `linear-gradient(135deg, var(--nex-accent-faint), var(--nex-panel))`,
             // Owner directive 2026-11-28 (twelfth pass) · Template 15
             // editorial row uses `contain` so transparent-background
             // product PNGs (e.g. background-removed tool bags) keep
@@ -1306,31 +1377,70 @@ export function CoverProductCard({
             // the owner expected. Grid + generic landscape keep `cover`
             // because their 1:1 / small-thumb framing is designed for
             // photo-style product shots that should fill the tile.
-            backgroundSize: isLandscape && textOnly ? "contain" : "cover",
+            // Owner directive 2026-11-28 (eleventh pass · gallery spec) ·
+            // ALL storefront product cards now use `contain` so the
+            // product is shown complete without cropping, consistent
+            // with the individual product detail page.
+            backgroundSize: "contain",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
             position: "relative",
-            // Editorial variant · no rounding (sits flush with the row).
-            // Grid mode · image bottom corners rounded so meta stack
-            // sits under a curve. Landscape (non-editorial) · right
-            // side rounded so meta column sits AGAINST the curve.
-            borderRadius: isLandscape && textOnly ? 0 : undefined,
-            borderBottomLeftRadius: isLandscape && textOnly ? 0 : isLandscape ? 0 : 12,
-            borderBottomRightRadius: isLandscape && textOnly ? 0 : isLandscape ? 12 : 12,
-            borderTopLeftRadius: isLandscape && textOnly ? 0 : undefined,
-            borderTopRightRadius: isLandscape && textOnly ? 0 : isLandscape ? 12 : 0,
+            // Editorial variant · rounded corners on all four sides
+            // (owner directives 2026-11-29 fourth + seventh passes ·
+            // first "images turn to round corner little" (10px), then
+            // "round corner images" to bump the curve so the softening
+            // is clearly visible against the shop backdrop · now 16px
+            // on all four). Grid mode · image bottom corners rounded
+            // so meta stack sits under a curve. Landscape (non-
+            // editorial) · right side rounded so meta column sits
+            // AGAINST the curve.
+            borderRadius: isLandscape && textOnly ? 16 : undefined,
+            borderBottomLeftRadius: isLandscape && textOnly ? 16 : isLandscape ? 0 : 12,
+            borderBottomRightRadius: isLandscape && textOnly ? 16 : isLandscape ? 12 : 12,
+            borderTopLeftRadius: isLandscape && textOnly ? 16 : undefined,
+            borderTopRightRadius: isLandscape && textOnly ? 16 : isLandscape ? 12 : 0,
             overflow: "hidden",
             display: !product.image_url ? "grid" : undefined,
             placeItems: !product.image_url ? "center" : undefined,
           }}
         >
+          {/* Owner directive 2026-11-29 (tenth pass) · editorial
+              textOnly variant · real <img> element so the container
+              height follows the photo's intrinsic aspect ratio
+              instead of being forced to a 1:1 square that letterboxes
+              non-square uploads. width:100% + height:auto + block
+              display sizes the container to the image exactly. */}
+          {isLandscape && textOnly && product.image_url ? (
+            <img
+              src={product.image_url}
+              alt={product.name}
+              style={{
+                display: "block",
+                width: "100%",
+                height: "auto",
+              }}
+            />
+          ) : null}
           {/* Founder direction 2026-09-30 · when the seller hasn't
               uploaded an image, the card renders the same IMAGE HERE
               placeholder pattern used in the Personal Brand Images
               tab. Diagonal cross-through + translucent "IMAGE HERE"
               caption so the tile reads as an empty slot rather than
-              a filled but blank card. */}
-          {!product.image_url && (
+              a filled but blank card.
+              Owner directive 2026-11-29 (eighth pass) · "all product
+              cards home page image same height as first scaffolders
+              belt rig". The aspect-ratio already enforces identical
+              box heights across every editorial card, but the empty
+              diagonal-X + "IMAGE HERE" affordance made the un-imaged
+              cards READ as shorter because their visual mass was tiny
+              text pinned to centre. In the Template 15 editorial
+              variant the placeholder is now suppressed so every
+              un-imaged card paints a clean uniform-height gradient
+              tile at the same 1:1 height as the filled first card.
+              Grid + non-editorial landscape variants keep the
+              "IMAGE HERE" affordance so merchants editing those
+              templates still see which product slots are empty. */}
+          {!product.image_url && !(isLandscape && textOnly) && (
             <>
               <svg
                 aria-hidden
@@ -1401,11 +1511,48 @@ export function CoverProductCard({
               {eyebrow}
             </span>
           )}
+          {/* Owner directive 2026-11-29 (eleventh pass) · "each image
+              on the main category page and product spec must carry
+              belt ref number · example #143 and this can be small
+              yellow badge on image top right side of the image".
+              Rendered for every card that resolves a ref string via
+              formatProductRefNumber (SKU trailing digits · fallback
+              to short id slice). Pinned top-right so it sits above
+              whatever image or placeholder the card paints. */}
+          {(() => {
+            const ref = formatProductRefNumber(product.sku, product.id);
+            if (!ref) return null;
+            return (
+              <span
+                aria-label={`Reference ${ref}`}
+                data-nex-cover-ref-badge
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: "0.04em",
+                  color: "#1A1200",
+                  background: "#FFD500",
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                  lineHeight: 1.4,
+                }}
+              >
+                {ref}
+              </span>
+            );
+          })()}
           {soldOut && (
             <span
               style={{
                 position: "absolute",
-                top: 8,
+                // Owner directive 2026-11-29 (eleventh pass) · shift
+                // Sold Out down 28px so it never collides with the
+                // top-right yellow ref badge above.
+                top: 36,
                 right: 8,
                 padding: "2px 8px",
                 borderRadius: 3,
@@ -1483,12 +1630,35 @@ export function CoverProductCard({
         <div
           data-nex-cover-meta-column
           style={{
+            // Owner directive 2026-11-29 (seventeenth pass) · the
+            // editorial (textOnly) card had 0 top-padding, putting
+            // the product name hard against the bottom of the hero
+            // image. Add 8px of top padding so the title drops down
+            // a touch and the eye has room to breathe between image
+            // and name.
             padding:
               isLandscape && textOnly
-                ? "10px 2px 0 2px"
+                ? "8px 2px 0 2px"
                 : isLandscape
                   ? "10px 12px"
                   : "10px 12px 12px",
+            // Owner directive 2026-11-29 (thirteenth pass) · "why their
+            // is no product name on home page card for 019 tool belt
+            // and 2 lines of description". The previous passes pulled
+            // the meta block up with a negative margin (-30 → -40) to
+            // "close the gap" between image and text, but because
+            // the editorial image div now sizes to the <img>'s
+            // natural height with no padding underneath, there is NO
+            // gap to close · the negative margin instead drags the
+            // meta column INTO the bottom of the image, painting the
+            // black name text over the dark product photo where it
+            // reads as invisible. Resetting marginTop to 0 so the
+            // name + description + price block sits cleanly below
+            // the image. The previous 0-top-padding on the meta
+            // column (owner's "move up under the image") is kept so
+            // the text still sits directly flush under the image
+            // with no extra breathing space.
+            marginTop: isLandscape && textOnly ? 0 : undefined,
             display: "grid",
             gap: 6,
             minWidth: 0,
@@ -1723,7 +1893,13 @@ export function CoverProductGrid({
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${effectiveColumns}, minmax(0, 1fr))`,
-        gap: 12,
+        // Owner directive 2026-11-29 (seventh pass) · close the gap
+        // between editorial product cards so the list reads as a
+        // continuous stack of products rather than widely-spaced
+        // tiles. Only the Template 15 editorial variant (landscape +
+        // textOnly) uses the tight 4px gap · other variants keep the
+        // original 12px so grid and horizontal rows stay legible.
+        gap: variant === "landscape" && textOnly ? 4 : 12,
       }}
     >
       {visible.map((p) => (

@@ -3480,7 +3480,7 @@ function MessageProductCard({
   const marginBottom = hasBody ? 8 : 0;
   const price = formatBubblePrice(product.price_pence, product.currency);
   const href = product.business_slug
-    ? `/nex-native/${product.business_slug}`
+    ? `/${product.business_slug}`
     : null;
   // Bridge 22b · shop domain removed from the eyebrow per Founder
   // direction · the card lives inside the bubble already, we don't
@@ -3651,7 +3651,7 @@ function MessageMenuItemCard({
   const marginBottom = hasBody ? 8 : 0;
   const price = formatBubblePrice(item.price_pence, item.currency);
   const href = item.business_slug
-    ? `/nex-native/${item.business_slug}/menu`
+    ? `/${item.business_slug}/menu`
     : null;
   const spiceChilies = item.spice_level > 0 ? "🌶".repeat(item.spice_level) : null;
   const inner = (
@@ -3869,7 +3869,7 @@ function MessageCartOrderCard({
 }) {
   const marginBottom = hasBody ? 8 : 0;
   const subtotal = formatBubblePrice(cart.subtotal_pence, cart.currency);
-  const href = cart.shop_slug ? `/nex-native/${cart.shop_slug}` : null;
+  const href = cart.shop_slug ? `/${cart.shop_slug}` : null;
   return (
     <div
       style={{

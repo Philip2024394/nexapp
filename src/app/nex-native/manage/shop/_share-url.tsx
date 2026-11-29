@@ -21,7 +21,7 @@ export function ShopShareUrl({ slug }: { slug: string }): React.JSX.Element {
   async function copy() {
     try {
       await navigator.clipboard.writeText(
-        `${window.location.origin}/nex-native/${slug}`,
+        `${window.location.origin}/${slug}`,
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 1400);
@@ -68,7 +68,7 @@ export function ShopShareUrl({ slug }: { slug: string }): React.JSX.Element {
               "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
           }}
         >
-          {host || "nexapp.app"}/nex-native/
+          {host || "nexapp.app"}/
           <span style={{ color: "#C6A15B" }}>{slug}</span>
         </div>
       </div>

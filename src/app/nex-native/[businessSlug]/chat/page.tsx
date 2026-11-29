@@ -67,7 +67,7 @@ export default async function ShopChatEntryPage({
     // redirect no longer carries the draft · the client reads it
     // from sessionStorage after mount. Keeps drafts out of URLs,
     // server logs, Referer headers, analytics.
-    redirect(`/nex-native/${businessSlug}?open-chat=1`);
+    redirect(`/${businessSlug}?open-chat=1`);
   }
 
   // Anonymous visitor · render the preview shell. Load everything the
@@ -108,6 +108,7 @@ export default async function ShopChatEntryPage({
       shopProducts={products.map((p) => ({
         id: p.id,
         name: p.name,
+        description: p.description ?? null,
         price_pence: p.price_pence,
         currency: p.currency,
         image_url: p.image_url,

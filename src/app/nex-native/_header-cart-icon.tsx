@@ -68,22 +68,21 @@ export function HeaderCartIcon({
   const isInline = variant === "inline";
   const iconSize = isInline ? 15 : 20;
 
+  // Owner directive 2026-11-29 · cart glyph is the 🛒 emoji across every
+  // cart affordance (empty state + header buttons). Replaces the prior
+  // line-art SVG outline so every surface reads as the same icon.
   const svg = (
-    <svg
-      width={iconSize}
-      height={iconSize}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={isInline ? 1.9 : 2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <span
       aria-hidden
+      style={{
+        fontSize: isInline ? 18 : 22,
+        lineHeight: 1,
+        fontFamily:
+          "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif",
+      }}
     >
-      <circle cx="9" cy="21" r="1.5" />
-      <circle cx="18" cy="21" r="1.5" />
-      <path d="M3 3h2l2.7 12.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6" />
-    </svg>
+      🛒
+    </span>
   );
 
   const badge =

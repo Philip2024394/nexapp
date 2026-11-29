@@ -121,7 +121,7 @@ export default async function BuyerWholesaleQuotePage(props: {
   const session = await resolveSessionWithDevOverride();
   if (!session) {
     const next = encodeURIComponent(
-      `/nex-native/${businessSlug}/wholesale/quote/${quoteId}`,
+      `/${businessSlug}/wholesale/quote/${quoteId}`,
     );
     redirect(`/nex-native/sign-in?next=${next}`);
   }

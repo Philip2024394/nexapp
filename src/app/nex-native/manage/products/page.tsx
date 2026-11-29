@@ -127,7 +127,7 @@ export default async function ManageProductsPage({
           ← Manage
         </Link>
         <Link
-          href={`/nex-native/${business.slug}`}
+          href={`/${business.slug}`}
           style={{
             fontSize: 11,
             color: NEX.cyan,
@@ -368,7 +368,7 @@ function EmptyState({ businessSlug, filter }: { businessSlug: string; filter: "a
           + Create a product
         </Link>
         <Link
-          href={`/nex-native/${businessSlug}`}
+          href={`/${businessSlug}`}
           style={{
             display: "inline-block",
             padding: "10px 16px",

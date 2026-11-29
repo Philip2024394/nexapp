@@ -230,6 +230,10 @@ test("full guest→signup→theme journey · pick-theme account-wall handoff app
     // Step 5 · fill in the signup form and submit.
     await page.locator('[data-nex-sign-up-input-name]').fill(fullName);
     await page.locator('[data-nex-sign-up-input-email]').fill(email);
+    // Owner directive 2026-11-29 · phone pair required on signup.
+    await page
+      .locator('[data-nex-sign-up-input-phone-national-number]')
+      .fill('7700900000');
     await page.locator('[data-nex-sign-up-input-password]').fill(password);
     await page.locator('[data-nex-sign-up-form] button[type="submit"]').click();
 

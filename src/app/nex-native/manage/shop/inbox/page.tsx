@@ -30,6 +30,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { listConversationsForAccount } from "@/lib/nex-native/conversation-service";
+import {
+  mapBusinessCustomerContactsByAccount,
+  type BusinessCustomerContact,
+} from "@/lib/nex-native/business-customer-contacts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,6 +78,30 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
   );
   const businessThreads = conversations.filter((c) => c.my_side === "business");
 
+  // Owner directive 2026-11-29 · surface customer contact details
+  // (email + phone + first-product context) alongside each thread.
+  // Fetch the contact map per distinct shop owned by this viewer.
+  // Reads existing tables only · no new relationship record.
+  const uniqueShopIds = Array.from(
+    new Set(businessThreads.map((c) => c.business.id)),
+  );
+  const contactsByShop = new Map<string, Map<string, BusinessCustomerContact>>();
+  await Promise.all(
+    uniqueShopIds.map(async (shopId) => {
+      try {
+        const map = await mapBusinessCustomerContactsByAccount(
+          session.account.id,
+          shopId,
+        );
+        contactsByShop.set(shopId, map);
+      } catch {
+        // Honest empty on failure · the thread still renders with
+        // its existing fields (name / last message / unread count).
+        contactsByShop.set(shopId, new Map());
+      }
+    }),
+  );
+
   // Group by shop id. Map preserves insertion order; since
   // listConversationsForAccount already sorts newest-first by
   // activity, the first conversation we see for a shop pins that
@@ -88,6 +116,9 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
       threads: Array<{
         conversationId: string;
         customerName: string;
+        customerEmail: string | null;
+        customerPhone: string | null;
+        productName: string | null;
         lastMessageAtIso: string | null;
         unread: number;
       }>;
@@ -95,6 +126,10 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
     }
   >();
   for (const c of businessThreads) {
+    const contact =
+      c.other_account_id !== null
+        ? contactsByShop.get(c.business.id)?.get(c.other_account_id) ?? null
+        : null;
     const bucket =
       byShop.get(c.business.id) ??
       ({
@@ -112,6 +147,9 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
         {
           conversationId: c.conversation.id,
           customerName: c.other_display_name ?? "Customer",
+          customerEmail: contact?.email ?? null,
+          customerPhone: contact?.phone_e164 ?? null,
+          productName: c.product?.name ?? null,
           lastMessageAtIso: c.last_message?.created_at ?? null,
           unread: c.unread_count ?? 0,
         },
@@ -299,7 +337,7 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
                     data-nex-shop-inbox-thread={t.conversationId}
                     style={{
                       display: "flex",
-                      alignItems: "center",
+                      alignItems: "flex-start",
                       gap: 10,
                       padding: "10px 12px",
                       borderRadius: 10,
@@ -315,10 +353,11 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
                         minWidth: 0,
                         display: "flex",
                         flexDirection: "column",
-                        gap: 2,
+                        gap: 3,
                       }}
                     >
                       <span
+                        data-nex-shop-inbox-thread-name
                         style={{
                           fontSize: 13,
                           fontWeight: 700,
@@ -330,6 +369,49 @@ export default async function ShopChatInboxPage(): Promise<React.JSX.Element> {
                       >
                         {t.customerName}
                       </span>
+                      {t.productName ? (
+                        <span
+                          data-nex-shop-inbox-thread-product
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            color: NEX_ACCENT,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          About · {t.productName}
+                        </span>
+                      ) : null}
+                      {t.customerEmail ? (
+                        <span
+                          data-nex-shop-inbox-thread-email
+                          style={{
+                            fontSize: 11,
+                            color: NEX_INK_DIM,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {t.customerEmail}
+                        </span>
+                      ) : null}
+                      {t.customerPhone ? (
+                        <span
+                          data-nex-shop-inbox-thread-phone
+                          style={{
+                            fontSize: 11,
+                            color: NEX_INK_DIM,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {t.customerPhone}
+                        </span>
+                      ) : null}
                       <span
                         style={{
                           fontSize: 11,

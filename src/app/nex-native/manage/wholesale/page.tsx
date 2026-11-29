@@ -139,7 +139,7 @@ export default async function ManageWholesalePage(): Promise<React.JSX.Element> 
   // in the client via window.location.origin).
   const catalogueSlug = primary?.slug ?? null;
   const cataloguePath = catalogueSlug
-    ? `/nex-native/${catalogueSlug}/wholesale`
+    ? `/${catalogueSlug}/wholesale`
     : null;
 
   return (

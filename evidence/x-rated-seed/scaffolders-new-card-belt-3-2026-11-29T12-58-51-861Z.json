@@ -1,0 +1,233 @@
+{
+  "timestamp": "2026-11-29T12:58:49.717Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-rig-belt-3.png",
+  "object_path": "x-rated-tool-belts/products/scaffolders-rig-belt-3.png",
+  "bytes": 570088,
+  "content_type": "image/png",
+  "steps": [
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "b717a92c-065b-4f8c-81dc-5c2c34feb559",
+        "sku": "XRTB-020",
+        "name": "Scaffolder's Rig Belt · PLACEHOLDER NAME 2",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-rig-belt-3.png",
+        "section_id": "02b46535-319e-427f-823f-1360d87419a5",
+        "department_id": "tools_diy_construction",
+        "category_id": "access_equipment",
+        "status": "live"
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "id": "b5f037d2-0edc-499c-888f-410f259170ac",
+      "sku": "XRTB-001",
+      "name": "Classic Leather Tool Belt · 8-Pocket",
+      "image_url": null,
+      "price_pence": "125000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "de1e7350-66c1-4f0f-b632-44872151b2e8",
+      "sku": "XRTB-002",
+      "name": "Heavy-Duty Framer Rig",
+      "image_url": null,
+      "price_pence": "210000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "7a9d12ea-e4f0-4aba-8288-dc8506ac1a4b",
+      "sku": "XRTB-003",
+      "name": "Electrician's Pouch · Compact",
+      "image_url": null,
+      "price_pence": "65000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "ed978cb6-1a53-4a6b-a0b1-e7f0a10ff7d0",
+      "sku": "XRTB-004",
+      "name": "Roofer's Nail-Strip Pouch",
+      "image_url": null,
+      "price_pence": "48000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "b0438180-55ae-4fc7-a8be-d37f6be174a0",
+      "sku": "XRTB-005",
+      "name": "Plumber's Tool Apron",
+      "image_url": null,
+      "price_pence": "72000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "32dbab0b-af35-4376-8181-2a9dc760b3d9",
+      "sku": "XRTB-006",
+      "name": "Woodworker's Chisel Roll",
+      "image_url": null,
+      "price_pence": "39000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "77401d07-9f19-4757-999e-cbdb81fd1560",
+      "sku": "XRTB-007",
+      "name": "Suspenders · Padded Shoulder System",
+      "image_url": null,
+      "price_pence": "54000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "198c72ed-c47e-4a6b-841e-25676463d110",
+      "sku": "XRTB-008",
+      "name": "Site Foreman Rig · Complete Set",
+      "image_url": null,
+      "price_pence": "345000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T16:49:39.864Z"
+    },
+    {
+      "id": "5b10b864-0f75-4c0c-a007-a0da1545b162",
+      "sku": "XRTB-016",
+      "name": "Padded Suspender Risers",
+      "image_url": null,
+      "price_pence": "49000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "3e0c1451-ab1d-46ce-a2ce-70e849019c0e",
+      "sku": "XRTB-017",
+      "name": "Heritage Leather Rig · Custom",
+      "image_url": null,
+      "price_pence": "299000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "8d4279b9-61a5-44f0-84d9-1e427fee5182",
+      "sku": "XRTB-009",
+      "name": "4-Pocket Framing Belt",
+      "image_url": null,
+      "price_pence": "79000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "92a63e16-ffc0-4cf4-8c6f-afeb2dbe39b0",
+      "sku": "XRTB-010",
+      "name": "Suspender Rig · Padded",
+      "image_url": null,
+      "price_pence": "119000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "f9f86a6b-eb9b-434e-b487-bdc5c9a283cc",
+      "sku": "XRTB-014",
+      "name": "Hammer Loop · Swinger",
+      "image_url": null,
+      "price_pence": "29000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "010387c2-a143-4bdc-8fe8-777596cd36f8",
+      "sku": "XRTB-015",
+      "name": "Tape Measure Clip · Steel",
+      "image_url": null,
+      "price_pence": "19000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "beebbf84-9f72-41bf-b242-0ac94fc96f9b",
+      "sku": "XRTB-011",
+      "name": "Roofer's Tool Pouch",
+      "image_url": null,
+      "price_pence": "69000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "0cae7515-b378-4b19-a0a9-fb95e87b1e6e",
+      "sku": "XRTB-012",
+      "name": "Drill Holster · Right-Hand",
+      "image_url": null,
+      "price_pence": "49000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "da45adde-1581-409d-ad37-d9a5c3d766fe",
+      "sku": "XRTB-013",
+      "name": "Drill Holster · Left-Hand",
+      "image_url": null,
+      "price_pence": "49000000",
+      "currency": "IDR",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-27T17:14:11.475Z"
+    },
+    {
+      "id": "8d689805-5396-4747-8df5-1e0501776dd2",
+      "sku": "XRTB-019",
+      "name": "Scaffolder's Rig Belt",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-rig-belt-primary.png",
+      "price_pence": "1299",
+      "currency": "GBP",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-29T04:45:45.086Z"
+    },
+    {
+      "id": "b717a92c-065b-4f8c-81dc-5c2c34feb559",
+      "sku": "XRTB-020",
+      "name": "Scaffolder's Rig Belt · PLACEHOLDER NAME 2",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-rig-belt-3.png",
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live",
+      "section_name": "Scaffolders Rig Belts",
+      "created_at": "2026-11-29T12:58:51.542Z"
+    }
+  ]
+}

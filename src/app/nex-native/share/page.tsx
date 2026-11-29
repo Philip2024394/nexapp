@@ -71,9 +71,9 @@ export default async function SharePage({
   const business = await businessService.getBusinessById(product.business_id);
   if (!business) notFound();
   const backHref =
-    (sp.back ?? "").startsWith("/nex-native/")
+    (sp.back ?? "").startsWith("/nex-native/") || (sp.back ?? "").startsWith(`/${business.slug}`)
       ? (sp.back ?? "")
-      : `/nex-native/${business.slug}`;
+      : `/${business.slug}`;
 
   // Fetch the viewer's accepted friends · render one row per friend.
   const friendIds = await friendService.listFriends(session.account.id);

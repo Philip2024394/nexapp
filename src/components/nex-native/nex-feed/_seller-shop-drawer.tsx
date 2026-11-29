@@ -1055,7 +1055,7 @@ function ProductDetailSheet(props: {
             }}
           >
             <ChatBubbleIcon />
-            Ask seller
+            Ask Question
           </Link>
           <button
             type="button"

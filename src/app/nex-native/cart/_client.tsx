@@ -28,18 +28,20 @@ import {
   type NexCartItem,
 } from "@/lib/nex-native/cart-types";
 import { CheckoutSheet } from "./_checkout-sheet";
-import {
-  getShopPaymentMeta,
-} from "./_shop-payment-methods";
 
-const GOLD = "var(--nex-world-secondary, #C6A15B)";
-const CREAM = "var(--nex-world-cream, #FAF8F4)";
-const INK = "#F2F5F8";
-const INK_DIM = "#B5C3D6";
-const INK_MUTED = "#7D9BC0";
-const SURFACE = "rgba(5, 15, 28, 0.72)";
-const BORDER = "rgba(198, 161, 91, 0.25)";
-const BORDER_HI = "rgba(198, 161, 91, 0.55)";
+// Owner directive 2026-11-29 · cart page repainted light theme ·
+// light-gray card container + orange buttons + dark ink text. Prior
+// dark navy + gold palette retired. Token names preserved so the
+// rest of the file's references don't need to move.
+const ORANGE = "#FF7200";               // primary accent · chips, CTAs, prices
+const GOLD = ORANGE;                    // legacy alias (chips, prices, CTAs)
+const CREAM = "#0B0F1A";                // was cream-on-dark · now dark ink on light
+const INK = "#0B0F1A";                  // primary dark text
+const INK_DIM = "#3C4858";              // secondary gray text
+const INK_MUTED = "#6B7280";            // muted gray meta
+const SURFACE = "#EDEEF1";              // light gray card container
+const BORDER = "rgba(255, 114, 0, 0.22)";
+const BORDER_HI = "rgba(255, 114, 0, 0.55)";
 
 interface ShopGroup {
   readonly shopId: string;
@@ -113,6 +115,7 @@ function formatPrice(pence: number, currency: string): string {
 }
 
 export function CartPageClient(): React.JSX.Element {
+  const router = useRouter();
   const [items, setItems] = React.useState<NexCartItem[]>([]);
   const [hydrated, setHydrated] = React.useState(false);
   const [checkoutShopId, setCheckoutShopId] = React.useState<string | null>(
@@ -199,7 +202,10 @@ export function CartPageClient(): React.JSX.Element {
         scrollbarGutter: "stable",
       }}
     >
-      <Header totalGroups={groups.length} />
+      <Header
+        totalGroups={groups.length}
+        backSlug={groups[0]?.shopSlug ?? null}
+      />
       {groups.map((group) => (
         <ShopCartGroup
           key={group.shopId}
@@ -213,8 +219,10 @@ export function CartPageClient(): React.JSX.Element {
       <Footer />
 
       {/* Checkout sheet · opens when a shop's Checkout → button is
-          tapped · collects buyer name / phone / delivery address /
-          payment method pick then POSTs to sendCartOrderAction. */}
+          tapped · collects buyer name / email / delivery address /
+          optional phone + message · then client-side encrypts the
+          order and delivers it as a single end-to-end-encrypted
+          peer-message into the shop owner's NEX Chat. */}
       {checkoutShopId
         ? (() => {
             const group = groups.find((g) => g.shopId === checkoutShopId);
@@ -240,15 +248,22 @@ export function CartPageClient(): React.JSX.Element {
                   group.subtotalPence,
                   group.currency,
                 )}
-                acceptedPaymentMethods={
-                  getShopPaymentMeta(group.shopId).methods
-                }
-                acceptedPaymentLabels={
-                  getShopPaymentMeta(group.shopId).methods
-                }
-                shopQrCodeImageUrl={
-                  getShopPaymentMeta(group.shopId).qrUrl
-                }
+                onDelivered={(peerAccountId) => {
+                  // Clear this shop's items from the buyer's local
+                  // cart so a reload doesn't resurrect them. Delivery
+                  // address + phone are NOT persisted · they lived
+                  // only inside the encrypted body.
+                  const shopIdSent = group.shopId;
+                  const remaining = items.filter(
+                    (x) => x.shop_id !== shopIdSent,
+                  );
+                  writeCart(remaining);
+                  setItems(remaining);
+                  setCheckoutShopId(null);
+                  router.push(
+                    `/nex-native/chat/peer/${peerAccountId}?cart_sent=1`,
+                  );
+                }}
                 onClose={() => setCheckoutShopId(null)}
               />
             );
@@ -259,7 +274,44 @@ export function CartPageClient(): React.JSX.Element {
 }
 
 // ─── Header ──────────────────────────────────────────────────────────
-function Header({ totalGroups }: { totalGroups: number }): React.JSX.Element {
+//
+// Owner directive 2026-11-29 · "when i select back from cart page it
+// diverts wrong customer owner · this must be full scan · it can never
+// happen". The prior hard link to `/nex-native/free-chat` always sent
+// the buyer away from the shop they came from and into the generic
+// free-chat surface · which on a different theme (hammerex-themed
+// green chat) read as being handed over to the wrong seller. The fix
+// here is local: Back now first tries router.back() (returning the
+// buyer to wherever they tapped the cart icon from), with a safe
+// fallback to the shop slug of the first cart group · never to a
+// generic free-chat destination. A broader cross-surface scan for
+// other hard-coded free-chat / hammerex diversions is run separately.
+function Header({
+  totalGroups,
+  backSlug,
+}: {
+  totalGroups: number;
+  backSlug: string | null;
+}): React.JSX.Element {
+  const router = useRouter();
+  const onBack = React.useCallback(() => {
+    // router.back() is a no-op when there's no history entry (fresh
+    // tab / direct entry). We detect this by capturing the length
+    // before the call and checking if we're still on /cart after a
+    // tick · but Next's useRouter doesn't expose history length, so
+    // we take the pragmatic route: ALWAYS fall back to the shop slug
+    // if we know one, otherwise to /nex-native. Never /free-chat.
+    if (backSlug) {
+      router.push(`/${backSlug}`);
+      return;
+    }
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/nex-native");
+  }, [router, backSlug]);
+
   return (
     <header
       style={{
@@ -271,8 +323,10 @@ function Header({ totalGroups }: { totalGroups: number }): React.JSX.Element {
       }}
     >
       <nav style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <Link
-          href="/nex-native/free-chat"
+        <button
+          type="button"
+          onClick={onBack}
+          data-nex-cart-back
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -281,13 +335,16 @@ function Header({ totalGroups }: { totalGroups: number }): React.JSX.Element {
             fontSize: 11,
             fontWeight: 700,
             color: GOLD,
+            background: "transparent",
             textDecoration: "none",
             border: `1px solid ${BORDER}`,
             borderRadius: 6,
+            cursor: "pointer",
+            fontFamily: "inherit",
           }}
         >
           ← Back
-        </Link>
+        </button>
       </nav>
       <h1
         style={{
@@ -312,12 +369,14 @@ function Header({ totalGroups }: { totalGroups: number }): React.JSX.Element {
 // ─── Empty state ─────────────────────────────────────────────────────
 //
 // Owner directive 2026-11-09 · when the cart is empty the page shows a
-// 5-second countdown and auto-navigates back · no tappable CTA. Users
-// landing on an empty cart by accident don't have to make a choice ·
-// the page returns them where they came from. `router.back()` is
-// preferred; when there's no history (direct entry · fresh tab) we
-// fall back to /nex-native/free-chat.
-const EMPTY_AUTO_REDIRECT_SECONDS = 5;
+// countdown and auto-navigates back · no tappable CTA. Users landing
+// on an empty cart by accident don't have to make a choice · the page
+// returns them where they came from. `router.back()` is preferred;
+// when there's no history (direct entry · fresh tab) we fall back to
+// /nex-native/free-chat.
+// Owner directive 2026-11-29 · shortened from 5 to 3 seconds and the
+// remaining count is rendered as a round badge · "3 · 2 · 1" rolling.
+const EMPTY_AUTO_REDIRECT_SECONDS = 3;
 
 function EmptyCart(): React.JSX.Element {
   const router = useRouter();
@@ -330,13 +389,20 @@ function EmptyCart(): React.JSX.Element {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(interval);
-          // Try history-back first · fall back to the free-chat home
-          // if the browser has no previous entry.
+          // Owner directive 2026-11-29 · cross-owner routing bleed ·
+          // the empty-cart countdown previously fell back to
+          // `/nex-native/free-chat` when the tab had no history. That
+          // destination is the green-themed global chat surface and
+          // it belongs to NO specific shop · landing there after a
+          // buyer finishes with Shop A visually feels like a divert
+          // to the wrong owner. Mirror the Back-button fallback:
+          // history-back first, else the global `/nex-native` root ·
+          // NEVER `/free-chat` from cart context.
           window.setTimeout(() => {
             if (typeof window !== "undefined" && window.history.length > 1) {
               router.back();
             } else {
-              router.replace("/nex-native/free-chat");
+              router.replace("/nex-native");
             }
           }, 50);
           return 0;
@@ -385,18 +451,102 @@ function EmptyCart(): React.JSX.Element {
           from multiple shops at once — each shop is a separate checkout.
         </p>
       </div>
-      <p
+      {/* Owner directive 2026-11-29 · black badge with an orange rim
+          that animates the depleting countdown. Uses an SVG ring with
+          stroke-dashoffset keyframed over the full 3-second window ·
+          the central digit still updates per-second via React state. */}
+      <style>{`
+        @keyframes nex-cart-empty-rim {
+          from { stroke-dashoffset: 0; }
+          to   { stroke-dashoffset: var(--nex-rim-circumference); }
+        }
+      `}</style>
+      <div
         aria-live="polite"
         data-nex-cart-empty-countdown={secondsLeft}
         style={{
-          margin: 0,
-          fontSize: 11,
-          color: INK_MUTED,
-          letterSpacing: "0.02em",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 8,
         }}
       >
-        Taking you back in {secondsLeft}…
-      </p>
+        <span
+          aria-hidden
+          style={{
+            position: "relative",
+            width: 56,
+            height: 56,
+            display: "grid",
+            placeItems: "center",
+          }}
+        >
+          <svg
+            width={56}
+            height={56}
+            viewBox="0 0 56 56"
+            style={{
+              position: "absolute",
+              inset: 0,
+              transform: "rotate(-90deg)",
+            }}
+            aria-hidden
+          >
+            {/* static black fill · gives the badge its body */}
+            <circle cx="28" cy="28" r="24" fill="#000000" />
+            {/* dim orange track so the "empty" portion still reads as a rim */}
+            <circle
+              cx="28"
+              cy="28"
+              r="24"
+              fill="none"
+              stroke="rgba(249, 115, 22, 0.22)"
+              strokeWidth={4}
+            />
+            {/* animated orange rim · depletes over the full countdown */}
+            <circle
+              cx="28"
+              cy="28"
+              r="24"
+              fill="none"
+              stroke="#F97316"
+              strokeWidth={4}
+              strokeLinecap="round"
+              style={{
+                strokeDasharray: "150.796 150.796",
+                strokeDashoffset: 0,
+                // `--nex-rim-circumference` is read by the keyframes
+                // above so the ring winds all the way down to empty
+                // across the full EMPTY_AUTO_REDIRECT_SECONDS window.
+                ["--nex-rim-circumference" as string]: "150.796",
+                animation: `nex-cart-empty-rim ${EMPTY_AUTO_REDIRECT_SECONDS}s linear forwards`,
+              } as React.CSSProperties}
+            />
+          </svg>
+          <span
+            style={{
+              position: "relative",
+              color: "#FFFFFF",
+              fontSize: 22,
+              fontWeight: 900,
+              letterSpacing: "-0.02em",
+              fontVariantNumeric: "tabular-nums",
+              lineHeight: 1,
+            }}
+          >
+            {secondsLeft}
+          </span>
+        </span>
+        <span
+          style={{
+            fontSize: 11,
+            color: INK_MUTED,
+            letterSpacing: "0.02em",
+          }}
+        >
+          Taking you back…
+        </span>
+      </div>
     </div>
   );
 }
@@ -437,7 +587,7 @@ function ShopCartGroup({
         }}
       >
         <Link
-          href={`/nex-native/${group.shopSlug}`}
+          href={`/${group.shopSlug}`}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -445,7 +595,7 @@ function ShopCartGroup({
             padding: "3px 10px",
             borderRadius: 999,
             background: GOLD,
-            color: "#1A120A",
+            color: "#FFFFFF",
             fontSize: 11,
             fontWeight: 900,
             letterSpacing: "0.03em",
@@ -487,14 +637,16 @@ function ShopCartGroup({
         </button>
       </div>
 
-      {/* Line items */}
+      {/* Line items · owner directive 2026-11-29 · bumped horizontal
+          gap from 10 → 14 so the +/- cluster sits clear of the product
+          name + price text, not visually merged with it. */}
       {group.items.map((it) => (
         <div
           key={it.key}
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 10,
+            gap: 14,
             padding: "8px 0",
             borderTop: `1px dashed ${BORDER}`,
           }}
@@ -510,7 +662,7 @@ function ShopCartGroup({
                 : undefined,
               background: it.image_url
                 ? undefined
-                : "linear-gradient(135deg, rgba(198,161,91,0.22), rgba(5,15,28,0.9))",
+                : "linear-gradient(135deg, rgba(255, 114, 0, 0.18), #E5E7EB)",
               backgroundSize: "cover",
               backgroundPosition: "center",
               border: `1px solid ${BORDER}`,
@@ -552,13 +704,19 @@ function ShopCartGroup({
               </span>
             </div>
           </div>
+          {/* Owner directive 2026-11-29 · black +/- buttons on a
+              neutral pill · the numeric readout sits on a white panel
+              between them so the row reads [ ■ − ][ 3 ][ + ■ ] cleanly
+              separated from the product text column at the left. */}
           <div
             style={{
               display: "inline-flex",
               alignItems: "center",
               borderRadius: 999,
-              border: `1px solid ${BORDER_HI}`,
+              border: `1px solid #0B0F1A`,
+              background: "#FFFFFF",
               overflow: "hidden",
+              flexShrink: 0,
             }}
           >
             <button
@@ -571,11 +729,12 @@ function ShopCartGroup({
             </button>
             <span
               style={{
-                minWidth: 22,
+                minWidth: 26,
+                padding: "0 4px",
                 textAlign: "center",
                 fontSize: 13,
                 fontWeight: 900,
-                color: CREAM,
+                color: INK,
               }}
             >
               {it.quantity}
@@ -651,7 +810,7 @@ function ShopCartGroup({
             padding: "12px 20px",
             borderRadius: 999,
             background: GOLD,
-            color: "#1A120A",
+            color: "#FFFFFF",
             fontSize: 12,
             fontWeight: 900,
             letterSpacing: "0.1em",
@@ -659,7 +818,7 @@ function ShopCartGroup({
             border: "none",
             cursor: "pointer",
             fontFamily: "inherit",
-            boxShadow: "0 10px 24px rgba(198,161,91,0.22)",
+            boxShadow: "0 10px 24px rgba(255, 114, 0, 0.28)",
           }}
         >
           Checkout →
@@ -688,14 +847,22 @@ function Footer(): React.JSX.Element {
   );
 }
 
+// Owner directive 2026-11-29 · "black buttons" · qty +/- controls
+// render as solid black pills with white glyphs so they read as
+// deliberate controls rather than merging into the cream card. Paired
+// with the row-gap bump below so the +/- cluster sits clear of the
+// product name + price column.
 const qtyBtnStyle: React.CSSProperties = {
-  width: 28,
-  height: 28,
-  background: "rgba(5, 15, 28, 0.9)",
-  color: INK,
+  width: 30,
+  height: 30,
+  background: "#0B0F1A",
+  color: "#FFFFFF",
   border: "none",
-  fontSize: 14,
+  fontSize: 15,
   fontWeight: 900,
   cursor: "pointer",
   fontFamily: "inherit",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
 };

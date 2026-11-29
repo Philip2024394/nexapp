@@ -49,6 +49,16 @@ import {
 import { isPrelaunchModeOn } from "@/lib/nex-native/prelaunch/feature-flag";
 import { SignInFaceButton } from "./_face-button";
 import { SignInPasswordInput } from "./_password-input";
+// Owner directive 2026-11-29 · customer enquiry integration · the
+// sign-up surface is the capture point for name + email + phone +
+// country code when a customer taps "Ask more details" / Shop Chat
+// on any shop (X-Rated Tool Belts is the first live tenant). The
+// server action already accepts and validates `phone_country_code`
+// + `phone_national_number` · we just surface the UI fields here so
+// the merchant HQ inbox (business-customer-contacts service) can
+// render phone alongside name + email without a new relationship
+// table or migration.
+import { COUNTRY_DIAL_CODES } from "@/lib/countryDialCodes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -410,6 +420,71 @@ export default async function SignInPage({ searchParams }: PageProps) {
                       data-nex-sign-up-input-email
                       style={inputStyle}
                     />
+                  }
+                />
+                {/* Owner directive 2026-11-29 · customer enquiry
+                    integration · phone country code + national number
+                    are captured at account creation so the merchant HQ
+                    inbox can render a complete contact card (name +
+                    email + phone + product) via the existing
+                    business-customer-contacts service — zero new
+                    tables. `required` is the HTML form gate; the
+                    server action's both-or-neither validator
+                    (createNexAccountAction) accepts the pair cleanly.
+                    Both fields map to existing `nex_account` columns
+                    added in migration 024. */}
+                <IconInput
+                  label="Phone number with country code"
+                  icon={<PhoneIcon color={NEX.cyan} />}
+                  input={
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 6,
+                        flex: 1,
+                        minWidth: 0,
+                        alignItems: "center",
+                      }}
+                    >
+                      <select
+                        required
+                        name="phone_country_code"
+                        defaultValue="+44"
+                        aria-label="Country dial code"
+                        data-nex-sign-up-input-phone-country-code
+                        style={{
+                          flexShrink: 0,
+                          background: "transparent",
+                          border: "none",
+                          color: NEX.textPrimary,
+                          fontSize: 14,
+                          padding: "12px 4px",
+                          outline: "none",
+                          fontFamily: "inherit",
+                          maxWidth: 110,
+                        }}
+                      >
+                        {COUNTRY_DIAL_CODES.map((c) => (
+                          <option key={c.iso2} value={c.dial}>
+                            {c.flag} {c.dial}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        required
+                        type="tel"
+                        name="phone_national_number"
+                        placeholder="Phone number"
+                        autoComplete="tel-national"
+                        aria-label="Phone number (national digits only)"
+                        inputMode="numeric"
+                        minLength={5}
+                        maxLength={20}
+                        pattern="[0-9\s\-()]{5,20}"
+                        data-nex-sign-up-input-phone-national-number
+                        style={inputStyle}
+                      />
+                    </div>
                   }
                 />
                 <IconInput
@@ -785,6 +860,14 @@ function LockIcon({ color }: { color: string }): React.ReactElement {
     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <rect x={4} y={10} width={16} height={11} rx={2} />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+function PhoneIcon({ color }: { color: string }): React.ReactElement {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
     </svg>
   );
 }

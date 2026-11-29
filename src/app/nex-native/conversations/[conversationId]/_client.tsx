@@ -703,6 +703,18 @@ export function BusinessConversationClient({
             } else {
               renderedText = decrypted ?? "⋯";
             }
+            // Owner directive 2026-11-29 · when this device has no
+            // usable payload (no product envelope AND the text slot
+            // is either empty or the undecryptable "⋯" placeholder),
+            // skip the bubble entirely. Previously the "Product
+            // shared · open on this device to view" + "⋯" strings
+            // leaked the fact that activity happened on another
+            // device without showing anything the viewer can act on,
+            // which read as noise on fresh first-visit conversations.
+            const hasRealContent =
+              !!productEnvelope ||
+              (renderedText.length > 0 && renderedText !== "⋯");
+            if (!hasRealContent) return null;
             const isProductCard = !!productEnvelope;
             // Owner directive 2026-11-13 (iter 20) · avatar lane
             // reserved on BOTH views now · the peer avatar lane sits

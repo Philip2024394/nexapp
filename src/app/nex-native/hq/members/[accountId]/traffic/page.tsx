@@ -142,12 +142,12 @@ export default async function HqMemberTrafficPage({
           </Link>
           {biz?.slug ? (
             <Link
-              href={`/nex-native/${biz.slug}`}
+              href={`/${biz.slug}`}
               target="_blank"
               rel="noreferrer"
               style={{ ...navLinkStyle, color: ACCENT_EMERALD, borderColor: ACCENT_EMERALD }}
             >
-              /nex-native/{biz.slug} ↗
+              /{biz.slug} ↗
             </Link>
           ) : null}
         </nav>

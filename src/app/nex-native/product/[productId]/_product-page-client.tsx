@@ -31,6 +31,10 @@ import type { NexProductSpec } from "@/lib/nex-native/types";
 import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-button";
 import { openShopChatAction } from "../../[businessSlug]/_open-shop-chat-action";
 import { CartHeaderButton } from "@/components/nex-native/cart-header-button/cart-header-button-client";
+// Owner directive 2026-11-29 (eleventh pass) · reuse the same ref-
+// number formatter the storefront card uses so the hero image badge
+// here reads identically to the badge on /x-rated-tool-belts.
+import { formatProductRefNumber } from "@/app/nex-native/cover/primitives";
 // Cycle 7 2026-11-24 · Launch Gap A · signed-out click-time gate on
 // the product purchase affordances. Reuses the sealed 2026-11-21
 // NexAuthGateBanner visual so a guest tapping Ask Seller / Add to Cart
@@ -61,10 +65,25 @@ const STOCK_GREEN_BG = "rgba(30,142,62,0.12)";
 const MAX_THUMBS = 3;
 const DESC_PREVIEW_CLAMP = 4; // lines · matches sealed 2026-11-16 mock
 
+// Owner directive 2026-11-28 · video must play inside the same main
+// gallery area as the images, be a peer entry in `gallery_urls`, and
+// enlarge in the lightbox just like an image. Detection is by URL
+// extension so no schema change is needed — an uploaded video simply
+// lives in `gallery_urls` alongside the images.
+const VIDEO_EXT_RE = /\.(mp4|m4v|mov|webm|ogg|ogv)(\?|#|$)/i;
+function isVideoUrl(u: string | null | undefined): boolean {
+  return typeof u === "string" && VIDEO_EXT_RE.test(u);
+}
+
 export interface ProductPageClientProps {
   readonly product: {
     readonly id: string;
     readonly name: string;
+    /** Owner directive 2026-11-29 (eleventh pass) · merchant SKU
+     *  (e.g. "XRTB-019"). The hero gallery image stamps a small
+     *  yellow "#NNN" badge derived from this value via
+     *  `formatProductRefNumber`. Matches the storefront card. */
+    readonly sku: string | null;
     readonly description: string | null;
     readonly image_url: string | null;
     readonly gallery_urls: string[] | null;
@@ -182,6 +201,10 @@ export function ProductPageClient({
   // main image seeds from product.image_url; the thumbnail strip
   // includes it + up to 3 gallery_urls entries (first four real
   // images total). Tapping a thumb swaps the main image.
+  // `images` is a misnomer kept for minimal churn — it is the ordered
+  // list of media URLs (images AND videos) that seeds the main gallery
+  // area + lightbox. Thumbs below split it into three image slots +
+  // one video slot per the sealed 2026-11-28 layout.
   const images = React.useMemo<string[]>(() => {
     const gallery = Array.isArray(product.gallery_urls)
       ? product.gallery_urls.filter(
@@ -193,10 +216,27 @@ export function ProductPageClient({
     for (const u of gallery) {
       if (list.includes(u)) continue;
       list.push(u);
-      if (list.length >= MAX_THUMBS) break;
+      // Cap at three image slots + one video slot (see layout below).
+      // Anything beyond the first video + first three images is dropped
+      // on purpose so the thumb strip stays consistent.
+      if (
+        list.filter((x) => !isVideoUrl(x)).length >= MAX_THUMBS &&
+        list.some(isVideoUrl)
+      )
+        break;
     }
     return list;
   }, [product.image_url, product.gallery_urls]);
+
+  // Image-only slice (3 slots) + first video slot entry.
+  const imageMedia = React.useMemo(
+    () => images.filter((u) => !isVideoUrl(u)).slice(0, MAX_THUMBS),
+    [images],
+  );
+  const videoMediaUrl = React.useMemo(
+    () => images.find((u) => isVideoUrl(u)) ?? null,
+    [images],
+  );
 
   const [activeImage, setActiveImage] = React.useState<string | null>(
     images[0] ?? null,
@@ -240,6 +280,13 @@ export function ProductPageClient({
 
   // ---- Description / specs expand ---------------------------------
   const [descExpanded, setDescExpanded] = React.useState(false);
+  // Add-to-cart quantity selector · stepper sits above the Add to
+  // Cart button. Min 1; no hard max (stock pill is a soft signal
+  // today · the sold-out branch is a separate flag). The chosen
+  // quantity is passed into `cartItem.qty` so a single tap of
+  // Add to Cart bumps the line by that amount via the existing
+  // dedupe path in _add-to-cart-button.tsx.
+  const [quantity, setQuantity] = React.useState(1);
   const specsRef = React.useRef<HTMLDListElement | null>(null);
   // Owner directive 2026-11-16 · when the buyer taps the chevron the
   // newly-revealed spec table lives below the viewport fold. Scroll it
@@ -285,7 +332,7 @@ export function ProductPageClient({
     router.push(
       demoMode
         ? "/nex-native/directory/landing"
-        : `/nex-native/${business.slug}`,
+        : `/${business.slug}`,
     );
   }, [router, business.slug, demoMode]);
 
@@ -307,6 +354,7 @@ export function ProductPageClient({
     price_pence: product.price_pence,
     currency: product.currency,
     image_url: product.image_url,
+    qty: quantity,
   };
 
   return (
@@ -339,7 +387,7 @@ export function ProductPageClient({
       >
         <a
           data-nex-product-shop-badge
-          href={demoMode ? "#" : `/nex-native/${business.slug}`}
+          href={demoMode ? "#" : `/${business.slug}`}
           onClick={(e) => {
             if (demoMode) {
               e.preventDefault();
@@ -466,111 +514,232 @@ export function ProductPageClient({
           gap: 10,
         }}
       >
-        <button
-          type="button"
-          data-nex-product-gallery-main
-          data-nex-product-gallery-main-interactive={activeImage ? "true" : "false"}
-          aria-label={
-            activeImage
-              ? `${product.name} · tap to enlarge image`
-              : `${product.name} · no image`
-          }
-          disabled={!activeImage}
-          onClick={openLightbox}
-          style={{
-            width: "100%",
-            aspectRatio: "1 / 1",
-            background: "transparent",
-            border: "none",
-            borderRadius: 0,
-            overflow: "hidden",
-            display: "grid",
-            placeItems: "center",
-            padding: 0,
-            cursor: activeImage ? "zoom-in" : "default",
-          }}
-        >
-          {activeImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+        {/* Image branch keeps the owner-sealed <button> → tap-to-enlarge
+            pattern unchanged. Video branch uses a <div> wrapper so the
+            native <video controls> aren't nested inside an interactive
+            <button> (invalid HTML + double-click behaviour), and adds
+            a dedicated enlarge chip top-right so the video can still
+            be sent to the lightbox without stealing clicks from the
+            play / scrub / fullscreen controls. */}
+        {activeImage && isVideoUrl(activeImage) ? (
+          <div
+            data-nex-product-gallery-main
+            data-nex-product-gallery-main-kind="video"
+            data-nex-product-gallery-main-interactive="true"
+            style={{
+              // Image slots are square because product photos are
+              // square. Videos are not — forcing a 1:1 wrapper around
+              // a landscape clip letterboxes the content and pushes
+              // the native <video controls> strip into the cream gap
+              // at the bottom of the square, so it looks like the
+              // controls are missing. Let the <video> drive its own
+              // height instead · controls then sit flush against the
+              // video content edge.
+              position: "relative",
+              width: "100%",
+              background: "transparent",
+              borderRadius: 0,
+              display: "block",
+            }}
+          >
+            <video
+              key={activeImage}
               src={activeImage}
-              alt={product.name}
+              controls
+              controlsList="nodownload"
+              playsInline
+              preload="metadata"
+              data-nex-product-gallery-main-video
+              aria-label={`${product.name} · product video`}
               style={{
                 width: "100%",
-                height: "100%",
-                objectFit: "contain",
+                height: "auto",
                 display: "block",
+                background: "transparent",
               }}
             />
-          ) : (
-            <span
+            <button
+              type="button"
+              data-nex-product-gallery-video-enlarge
+              aria-label={`Enlarge video · ${product.name}`}
+              onClick={openLightbox}
               style={{
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                color: INK_DIM,
+                position: "absolute",
+                top: 10,
+                right: 10,
+                width: 36,
+                height: 36,
+                borderRadius: 999,
+                background: "rgba(0,0,0,0.6)",
+                color: "#fff",
+                border: "none",
+                cursor: "zoom-in",
+                display: "grid",
+                placeItems: "center",
+                padding: 0,
+                lineHeight: 1,
               }}
             >
-              Image coming soon
-            </span>
-          )}
-        </button>
-
-        <div
-          data-nex-product-gallery-thumbs
-          data-nex-product-gallery-thumbs-orientation="horizontal"
-          role="list"
-          aria-label="Product images"
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            gap: 8,
-            width: "100%",
-            overflowX: "auto",
-          }}
-        >
-          {Array.from({ length: MAX_THUMBS }).map((_, i) => {
-            const src = images[i] ?? null;
-            const isActive = src !== null && src === activeImage;
-            const hasImage = src !== null;
-            return (
-              <button
-                key={`thumb-${i}`}
-                type="button"
-                role="listitem"
-                data-nex-product-thumb-index={i}
-                aria-label={
-                  hasImage
-                    ? `Show image ${i + 1}`
-                    : `Image slot ${i + 1} · empty`
-                }
-                aria-pressed={isActive}
-                disabled={!hasImage}
-                onClick={() => {
-                  if (src) setActiveImage(src);
-                }}
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden
+              >
+                <path d="M3 3h7v2H5v5H3V3zm11 0h7v7h-2V5h-5V3zM3 14h2v5h5v2H3v-7zm16 0h2v7h-7v-2h5v-5z" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-nex-product-gallery-main
+            data-nex-product-gallery-main-kind="image"
+            data-nex-product-gallery-main-interactive={activeImage ? "true" : "false"}
+            aria-label={
+              activeImage
+                ? `${product.name} · tap to enlarge image`
+                : `${product.name} · no image`
+            }
+            disabled={!activeImage}
+            onClick={openLightbox}
+            style={{
+              width: "100%",
+              // Owner directive 2026-11-29 (fifteenth pass) · drop the
+              // forced 1:1 frame when a real image is loaded so the
+              // button height matches the image's natural aspect
+              // ratio. This stops the yellow "#NNN" ref badge from
+              // floating in the empty letterbox space above/beside a
+              // non-square photo — the badge now pins to the actual
+              // top-right corner of the image. When no image exists
+              // yet, keep a 4:5 placeholder frame.
+              aspectRatio: activeImage ? undefined : "4 / 5",
+              background: "transparent",
+              border: "none",
+              borderRadius: 0,
+              overflow: "hidden",
+              display: "grid",
+              placeItems: "center",
+              padding: 0,
+              cursor: activeImage ? "zoom-in" : "default",
+              // Owner directive 2026-11-29 (eleventh pass) · the
+              // yellow "#NNN" ref badge below is absolute-positioned
+              // · the hero button needs its own positioning context
+              // so the badge anchors to the image frame rather than
+              // flying up to the nearest positioned ancestor.
+              position: "relative",
+            }}
+          >
+            {activeImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={activeImage}
+                alt={product.name}
                 style={{
-                  width: 56,
-                  height: 56,
-                  minWidth: 44,
-                  minHeight: 44,
-                  flexShrink: 0,
-                  borderRadius: 12,
-                  background: hasImage ? "#fff" : "transparent",
-                  border: isActive
-                    ? `2px solid ${ORANGE}`
-                    : hasImage
-                      ? "1px solid rgba(0,0,0,0.08)"
-                      : "1px dashed rgba(0,0,0,0.15)",
-                  padding: 2,
-                  cursor: hasImage ? "pointer" : "default",
-                  overflow: "hidden",
+                  width: "100%",
+                  height: "auto",
                   display: "block",
                 }}
+              />
+            ) : (
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 800,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: INK_DIM,
+                }}
               >
-                {src ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                Image coming soon
+              </span>
+            )}
+            {/* Owner directive 2026-11-29 (eleventh pass) · yellow
+                "#NNN" ref badge · pinned top-right of the hero image
+                frame · matches the storefront card badge rendered by
+                CoverProductCard so the merchant sees the same ref
+                number on both surfaces. */}
+            {(() => {
+              const ref = formatProductRefNumber(product.sku, product.id);
+              if (!ref) return null;
+              return (
+                <span
+                  aria-label={`Reference ${ref}`}
+                  data-nex-product-hero-ref-badge
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    right: 10,
+                    padding: "3px 10px",
+                    borderRadius: 999,
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: "0.04em",
+                    color: "#1A1200",
+                    background: "#FFD500",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                    lineHeight: 1.4,
+                    pointerEvents: "none",
+                  }}
+                >
+                  {ref}
+                </span>
+              );
+            })()}
+          </button>
+        )}
+
+        {/* Owner directive 2026-11-29 (fifteenth pass) · thumb strip
+            only renders real media. If the seller has uploaded a single
+            image (so there's nothing to swap to) and no video, the
+            strip collapses entirely — no empty dashed placeholder
+            slots and no "coming soon" video tile. The strip reappears
+            automatically the moment a second image or a video is
+            uploaded. */}
+        {imageMedia.length > 1 || videoMediaUrl ? (
+          <div
+            data-nex-product-gallery-thumbs
+            data-nex-product-gallery-thumbs-orientation="horizontal"
+            role="list"
+            aria-label="Product images"
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              gap: 8,
+              width: "100%",
+              overflowX: "auto",
+            }}
+          >
+            {imageMedia.map((src, i) => {
+              const isActive = src === activeImage;
+              return (
+                <button
+                  key={`thumb-${i}`}
+                  type="button"
+                  role="listitem"
+                  data-nex-product-thumb-index={i}
+                  aria-label={`Show image ${i + 1}`}
+                  aria-pressed={isActive}
+                  onClick={() => setActiveImage(src)}
+                  style={{
+                    width: 56,
+                    height: 56,
+                    minWidth: 44,
+                    minHeight: 44,
+                    flexShrink: 0,
+                    borderRadius: 12,
+                    background: "#fff",
+                    border: isActive
+                      ? `2px solid ${ORANGE}`
+                      : "1px solid rgba(0,0,0,0.08)",
+                    padding: 2,
+                    cursor: "pointer",
+                    overflow: "hidden",
+                    display: "block",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
                     alt=""
@@ -582,43 +751,77 @@ export function ProductPageClient({
                       display: "block",
                     }}
                   />
-                ) : null}
+                </button>
+              );
+            })}
+            {/* Video tile · only rendered when a real product video
+                exists. Owner directive 2026-11-29 (fifteenth pass) ·
+                no "coming soon" placeholder. */}
+            {videoMediaUrl ? (
+              <button
+                type="button"
+                data-nex-product-gallery-video-slot
+                data-nex-product-gallery-video-active={
+                  videoMediaUrl === activeImage ? "true" : "false"
+                }
+                role="listitem"
+                aria-label="Play product video"
+                aria-pressed={videoMediaUrl === activeImage}
+                onClick={() => setActiveImage(videoMediaUrl)}
+                style={{
+                  width: 56,
+                  height: 56,
+                  minWidth: 44,
+                  minHeight: 44,
+                  flexShrink: 0,
+                  borderRadius: 12,
+                  background: "#111418",
+                  border:
+                    videoMediaUrl === activeImage
+                      ? `2px solid ${ORANGE}`
+                      : "1px solid rgba(0,0,0,0.12)",
+                  cursor: "pointer",
+                  padding: 0,
+                  position: "relative",
+                  display: "grid",
+                  placeItems: "center",
+                  color: "#fff",
+                  overflow: "hidden",
+                }}
+              >
+                <video
+                  src={videoMediaUrl}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    opacity: 0.55,
+                    pointerEvents: "none",
+                  }}
+                />
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden
+                  style={{
+                    position: "relative",
+                    filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.65))",
+                  }}
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
               </button>
-            );
-          })}
-          {/* Video slot · placeholder container until a product-video
-              field lands on nex_product. Ninth-pass 2026-11-28 · lives
-              at the end of the horizontal thumb strip. */}
-          <div
-            data-nex-product-gallery-video-slot
-            role="listitem"
-            aria-label="Product video · coming soon"
-            style={{
-              width: 56,
-              height: 56,
-              minWidth: 44,
-              minHeight: 44,
-              flexShrink: 0,
-              borderRadius: 12,
-              background: "#111418",
-              border: "1px solid rgba(0,0,0,0.12)",
-              display: "grid",
-              placeItems: "center",
-              color: "#fff",
-              overflow: "hidden",
-            }}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden
-            >
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            ) : null}
           </div>
-        </div>
+        ) : null}
 
         {/* Owner directive 2026-11-28 (ninth pass) · color-variant
             swatches footer. Renders only when the seller has uploaded
@@ -682,7 +885,12 @@ export function ProductPageClient({
           row stays hidden on the real page until a rating backend
           exists. The /nex-native/product/preview route passes a mock
           rating so this matches the sealed 2026-11-16 layout mock. */}
-      <header style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {/* Owner directive 2026-11-29 · info block (title · description ·
+          price · qty · stock · CTAs) sits tight under the thumbnail
+          strip. The sixteenth-pass 28px gap is removed per owner
+          instruction so there is no empty band between the gallery
+          and the product name. */}
+      <header style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
         <h1
           data-nex-product-title
           style={{
@@ -697,6 +905,164 @@ export function ProductPageClient({
         >
           {product.name}
         </h1>
+
+        {/* Owner directive 2026-11-29 · description sits directly under
+            the image+title · moved up from its previous slot below the
+            price/stock/qty row so buyers read what the product IS before
+            price. 4-line clamp + chevron-drop behaviour unchanged. */}
+        {hasDescription ? (
+          <section
+            data-nex-product-description
+            aria-label="Product description"
+          >
+            <div
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 8,
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  flex: 1,
+                  fontSize: 14,
+                  lineHeight: 1.55,
+                  color: INK_DIM,
+                  whiteSpace: "pre-wrap",
+                  display: descExpanded ? "block" : "-webkit-box",
+                  WebkitLineClamp: descExpanded ? undefined : DESC_PREVIEW_CLAMP,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                }}
+              >
+                {descriptionText}
+              </p>
+              {hasExpandable ? (
+                <button
+                  type="button"
+                  data-nex-product-read-toggle
+                  aria-expanded={descExpanded}
+                  aria-label={
+                    descExpanded
+                      ? "Collapse description"
+                      : "Expand description and specs"
+                  }
+                  onClick={() => setDescExpanded((v) => !v)}
+                  style={{
+                    flexShrink: 0,
+                    width: 32,
+                    height: 32,
+                    minWidth: 32,
+                    padding: 0,
+                    marginTop: -2,
+                    borderRadius: 999,
+                    background: "rgba(0,0,0,0.04)",
+                    border: "1px solid rgba(0,0,0,0.08)",
+                    color: INK,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition: "transform 160ms ease",
+                    transform: descExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                  }}
+                >
+                  <ChevronDown />
+                </button>
+              ) : null}
+            </div>
+
+            {/* Expanded block · real specs only · from product.spec +
+                dispatch_time / sample_request_time (same fields the
+                existing category/upload system persists). Nothing
+                hard-coded. */}
+            {descExpanded && hasSpecs ? (
+              // Owner directive 2026-11-29 (fourteenth pass) · spec
+              // block redesigned for readability · each entry is now
+              // a vertical row (label stacked above the value) so a
+              // long list of bullets doesn't squeeze against a narrow
+              // label column. Arrays render as a real <ul> bullet
+              // list · scalar strings render as a single line. Spec
+              // entries are separated by a thin hairline so the eye
+              // can track rows on a dense product page.
+              <dl
+                ref={specsRef}
+                data-nex-product-specs
+                style={{
+                  margin: "12px 0 0",
+                  scrollMarginTop: 16,
+                  padding: "14px 16px",
+                  borderRadius: 12,
+                  background: "rgba(0,0,0,0.03)",
+                  border: "1px solid rgba(0,0,0,0.06)",
+                  display: "grid",
+                  gridTemplateColumns: "1fr",
+                  rowGap: 14,
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                }}
+              >
+                {specEntries.map((entry, i) => {
+                  const isArr = Array.isArray(entry.value);
+                  return (
+                    <div
+                      key={entry.label}
+                      style={{
+                        display: "grid",
+                        gap: 6,
+                        paddingTop: i === 0 ? 0 : 10,
+                        borderTop:
+                          i === 0 ? "none" : "1px solid rgba(0,0,0,0.06)",
+                      }}
+                    >
+                      <dt
+                        style={{
+                          fontWeight: 800,
+                          fontSize: 11,
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase",
+                          color: INK,
+                        }}
+                      >
+                        {entry.label}
+                      </dt>
+                      {isArr ? (
+                        <dd style={{ margin: 0 }}>
+                          <ul
+                            style={{
+                              margin: 0,
+                              paddingLeft: 18,
+                              color: INK_DIM,
+                              display: "grid",
+                              rowGap: 4,
+                              listStyle: "disc",
+                            }}
+                          >
+                            {(entry.value as readonly string[]).map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      ) : (
+                        <dd
+                          style={{
+                            margin: 0,
+                            color: INK_DIM,
+                          }}
+                        >
+                          {entry.value as string}
+                        </dd>
+                      )}
+                    </div>
+                  );
+                })}
+              </dl>
+            ) : null}
+
+          </section>
+        ) : null}
 
         {effectiveRating ? (
           <button
@@ -741,155 +1107,154 @@ export function ProductPageClient({
           style={{
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
             gap: 10,
-            flexWrap: "wrap",
+            flexWrap: "nowrap",
           }}
         >
           <div
-            data-nex-product-price
             style={{
-              fontSize: 26,
-              fontWeight: 900,
-              color: ORANGE,
-              lineHeight: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+              minWidth: 0,
+              flex: "1 1 auto",
             }}
           >
-            {priceLabel}
-          </div>
-          {outOfStock ? null : (
             <div
-              data-nex-product-stock-pill
-              aria-label="In stock"
+              data-nex-product-price
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 12px",
-                borderRadius: 999,
-                background: STOCK_GREEN_BG,
-                color: STOCK_GREEN,
+                fontSize: 26,
+                fontWeight: 900,
+                color: ORANGE,
+                lineHeight: 1,
+              }}
+            >
+              {priceLabel}
+            </div>
+            <div
+              data-nex-product-postage-note
+              style={{
                 fontSize: 12,
-                fontWeight: 800,
+                fontWeight: 700,
+                color: INK_DIM,
                 letterSpacing: "0.01em",
               }}
             >
-              <span aria-hidden>✓</span>
-              In Stock
+              Postal Calculated At Check Out
             </div>
-          )}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: 6,
+              marginLeft: "auto",
+              flex: "0 0 auto",
+            }}
+          >
+            {outOfStock ? null : (
+              <div
+                data-nex-product-qty-row
+                aria-label="Quantity"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <button
+                  type="button"
+                  data-nex-product-qty-decrement
+                  aria-label="Decrease quantity"
+                  disabled={quantity <= 1}
+                  onClick={() =>
+                    setQuantity((q) => (q > 1 ? q - 1 : 1))
+                  }
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 999,
+                    border: "1.5px solid rgba(0,0,0,0.12)",
+                    background: "#FFFFFF",
+                    color: INK,
+                    fontSize: 18,
+                    fontWeight: 900,
+                    lineHeight: 1,
+                    cursor: quantity <= 1 ? "not-allowed" : "pointer",
+                    opacity: quantity <= 1 ? 0.45 : 1,
+                    display: "grid",
+                    placeItems: "center",
+                    padding: 0,
+                  }}
+                >
+                  −
+                </button>
+                <span
+                  data-nex-product-qty-value
+                  aria-live="polite"
+                  style={{
+                    minWidth: 20,
+                    textAlign: "center",
+                    fontSize: 15,
+                    fontWeight: 900,
+                    color: INK,
+                  }}
+                >
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  data-nex-product-qty-increment
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 999,
+                    border: "1.5px solid rgba(0,0,0,0.12)",
+                    background: "#FFFFFF",
+                    color: INK,
+                    fontSize: 18,
+                    fontWeight: 900,
+                    lineHeight: 1,
+                    cursor: "pointer",
+                    display: "grid",
+                    placeItems: "center",
+                    padding: 0,
+                  }}
+                >
+                  +
+                </button>
+              </div>
+            )}
+            {outOfStock ? null : (
+              <div
+                data-nex-product-stock-pill
+                aria-label="In stock"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "6px 12px",
+                  borderRadius: 999,
+                  background: STOCK_GREEN_BG,
+                  color: STOCK_GREEN,
+                  fontSize: 12,
+                  fontWeight: 800,
+                  letterSpacing: "0.01em",
+                }}
+              >
+                <span aria-hidden>✓</span>
+                In Stock
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* ── Description · 4-line clamp + chevron drop-down ────── */}
-      {hasDescription ? (
-        <section
-          data-nex-product-description
-          aria-label="Product description"
-        >
-          <div
-            style={{
-              position: "relative",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 8,
-            }}
-          >
-            <p
-              style={{
-                margin: 0,
-                flex: 1,
-                fontSize: 14,
-                lineHeight: 1.55,
-                color: INK_DIM,
-                whiteSpace: "pre-wrap",
-                display: descExpanded ? "block" : "-webkit-box",
-                WebkitLineClamp: descExpanded ? undefined : DESC_PREVIEW_CLAMP,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-              }}
-            >
-              {descriptionText}
-            </p>
-            {hasExpandable ? (
-              <button
-                type="button"
-                data-nex-product-read-toggle
-                aria-expanded={descExpanded}
-                aria-label={
-                  descExpanded
-                    ? "Collapse description"
-                    : "Expand description and specs"
-                }
-                onClick={() => setDescExpanded((v) => !v)}
-                style={{
-                  flexShrink: 0,
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  padding: 0,
-                  marginTop: -2,
-                  borderRadius: 999,
-                  background: "rgba(0,0,0,0.04)",
-                  border: "1px solid rgba(0,0,0,0.08)",
-                  color: INK,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  transition: "transform 160ms ease",
-                  transform: descExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                }}
-              >
-                <ChevronDown />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Expanded block · real specs only · from product.spec +
-              dispatch_time / sample_request_time (same fields the
-              existing category/upload system persists). Nothing
-              hard-coded. */}
-          {descExpanded && hasSpecs ? (
-            <dl
-              ref={specsRef}
-              data-nex-product-specs
-              style={{
-                margin: "12px 0 0",
-                scrollMarginTop: 16,
-                padding: "12px 14px",
-                borderRadius: 12,
-                background: "rgba(0,0,0,0.03)",
-                border: "1px solid rgba(0,0,0,0.06)",
-                display: "grid",
-                gridTemplateColumns: "min-content 1fr",
-                columnGap: 14,
-                rowGap: 8,
-                fontSize: 13,
-                lineHeight: 1.45,
-              }}
-            >
-              {specEntries.map((entry) => (
-                <React.Fragment key={entry.label}>
-                  <dt
-                    style={{
-                      fontWeight: 700,
-                      color: INK,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {entry.label}
-                  </dt>
-                  <dd style={{ margin: 0, color: INK_DIM }}>
-                    {entry.value}
-                  </dd>
-                </React.Fragment>
-              ))}
-            </dl>
-          ) : null}
-
-        </section>
-      ) : null}
+      {/* ── Description moved up under the title · see comment above
+            the hasDescription block inside the <header>. */}
 
       {/* ── Primary CTAs ──────────────────────────────────────── */}
       <section
@@ -915,7 +1280,7 @@ export function ProductPageClient({
               lineHeight: 1.45,
             }}
           >
-            This is your product. Buyers see &ldquo;Ask Seller&rdquo; and
+            This is your product. Buyers see &ldquo;Ask Question&rdquo; and
             &ldquo;Add to Cart&rdquo; here. Edit it in your Shop dashboard.
           </p>
         ) : (
@@ -925,9 +1290,9 @@ export function ProductPageClient({
                 type="button"
                 data-nex-product-ask-seller
                 data-nex-product-demo
-                aria-label="Ask seller (preview mode)"
+                aria-label="Ask question (preview mode)"
                 onClick={() =>
-                  setDemoNotice("Preview mode · Ask Seller is disabled")
+                  setDemoNotice("Preview mode · Ask Question is disabled")
                 }
                 style={{
                   width: "100%",
@@ -949,17 +1314,17 @@ export function ProductPageClient({
                 }}
               >
                 <span aria-hidden>💬</span>
-                Ask Seller
+                Ask Question
               </button>
             ) : isGuest ? (
               <button
                 type="button"
                 data-nex-product-ask-seller
                 data-nex-product-ask-seller-guest
-                aria-label="Ask seller about this product · sign in required"
+                aria-label="Ask question about this product · sign in required"
                 onClick={() =>
                   setAuthGate({
-                    featureName: "Ask Seller",
+                    featureName: "Ask Question",
                     returnTo: buildSignedOutNextPath(
                       business.slug,
                       product.id,
@@ -986,7 +1351,7 @@ export function ProductPageClient({
                 }}
               >
                 <span aria-hidden>💬</span>
-                Ask Seller
+                Ask Question
               </button>
             ) : (
               <form action={askSellerAction} style={{ margin: 0 }}>
@@ -994,7 +1359,7 @@ export function ProductPageClient({
                 <button
                   type="submit"
                   data-nex-product-ask-seller
-                  aria-label="Ask seller about this product"
+                  aria-label="Ask question about this product"
                   style={{
                     width: "100%",
                     minHeight: 52,
@@ -1023,7 +1388,7 @@ export function ProductPageClient({
                   }}
                 >
                   <span aria-hidden>💬</span>
-                  Ask Seller
+                  Ask Question
                 </button>
               </form>
             )}
@@ -1074,49 +1439,20 @@ export function ProductPageClient({
                 <span aria-hidden>🛒</span>
                 Add to Cart
               </button>
-            ) : isGuest ? (
-              // Cycle 7 2026-11-24 · signed-out click-time gate. Local
-              // cart writes are suppressed for guests · tapping this
-              // button raises the sealed NexAuthGate banner so the
-              // customer signs in first and resumes the purchase on
-              // the same product page.
-              <button
-                type="button"
-                data-nex-product-add-to-cart-guest
-                aria-label="Add to Cart · sign in required"
-                onClick={() =>
-                  setAuthGate({
-                    featureName: "Add to Cart",
-                    returnTo: `/nex-native/product/${product.id}`,
-                  })
-                }
-                style={{
-                  width: "100%",
-                  minHeight: 52,
-                  padding: "14px 18px",
-                  borderRadius: 999,
-                  background: "#EDEEF1",
-                  color: INK,
-                  border: `1.5px solid ${ORANGE}`,
-                  fontSize: 16,
-                  fontWeight: 900,
-                  letterSpacing: "0.01em",
-                  cursor: "pointer",
-                  boxShadow: "0 6px 16px rgba(0,0,0,0.08)",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                }}
-              >
-                <span aria-hidden>🛒</span>
-                Add to Cart
-              </button>
             ) : (
+              // Owner directive 2026-11-29 · Add to Cart is OPEN TO
+              // GUESTS. The old click-time auth gate (Cycle 7
+              // 2026-11-24) is removed on purpose · the cart is a
+              // localStorage line-list and never persists to the DB
+              // until the checkout handoff, so a guest can browse,
+              // choose a quantity, and drop the Tool Rig Bag into
+              // their cart without signing in. Identity + details
+              // are collected only at /nex-native/cart checkout,
+              // where the chat handoff to the shop is created.
               <AddToCartButton
                 item={cartItem}
                 label="Add to Cart"
-                tone="ghost"
+                tone="white"
               />
             )}
           </>
@@ -1207,7 +1543,7 @@ export function ProductPageClient({
           data-nex-product-lightbox
           role="dialog"
           aria-modal="true"
-          aria-label={`${product.name} · image ${activeIndex + 1} of ${images.length}`}
+          aria-label={`${product.name} · ${isVideoUrl(activeImage) ? "video" : "image"} ${activeIndex + 1} of ${images.length}`}
           onClick={closeLightbox}
           style={{
             position: "fixed",
@@ -1314,26 +1650,53 @@ export function ProductPageClient({
 
           <div
             data-nex-product-lightbox-stage
+            data-nex-product-lightbox-kind={
+              isVideoUrl(activeImage) ? "video" : "image"
+            }
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%",
               maxWidth: 520,
-              aspectRatio: "1 / 1",
-              display: "grid",
-              placeItems: "center",
+              // Images are square photos · videos are landscape.
+              // Forcing a square stage around a landscape clip
+              // letterboxes it and hides native controls in the
+              // cream gap. Give video its natural aspect; keep
+              // images square.
+              aspectRatio: isVideoUrl(activeImage) ? "auto" : "1 / 1",
+              display: isVideoUrl(activeImage) ? "block" : "grid",
+              placeItems: isVideoUrl(activeImage) ? undefined : "center",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={activeImage}
-              alt={`${product.name} · image ${activeIndex + 1}`}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
+            {isVideoUrl(activeImage) ? (
+              <video
+                key={activeImage}
+                src={activeImage}
+                controls
+                controlsList="nodownload"
+                autoPlay
+                playsInline
+                data-nex-product-lightbox-video
+                aria-label={`${product.name} · enlarged video`}
+                style={{
+                  width: "100%",
+                  height: "auto",
+                  display: "block",
+                  background: "transparent",
+                }}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={activeImage}
+                alt={`${product.name} · image ${activeIndex + 1}`}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  display: "block",
+                }}
+              />
+            )}
           </div>
 
           {images.length > 1 ? (
@@ -1436,9 +1799,17 @@ function ChevronDown(): React.JSX.Element {
 // shows its own fields · each shop controls its own schema.
 // ──────────────────────────────────────────────────────────────────
 
+/**
+ * Owner directive 2026-11-29 (fourteenth pass) · "less text and bullet
+ * points and proper layout for specs". A spec entry now carries EITHER
+ * a single string (rendered inline next to the label) OR an array of
+ * strings (rendered as a true bulleted list under the label). Prior
+ * implementation flattened arrays to comma-joined strings which read
+ * as a wall of text on the product page.
+ */
 interface SpecEntry {
   readonly label: string;
-  readonly value: string;
+  readonly value: string | readonly string[];
 }
 
 const UNIVERSAL_LABELS: Record<string, string> = {
@@ -1526,9 +1897,12 @@ function extractSpecEntries(
           .map((v) => (typeof v === "string" ? v.trim() : String(v)))
           .filter((s) => s.length > 0);
         if (items.length > 0) {
+          // Owner directive 2026-11-29 (fourteenth pass) · keep arrays
+          // as arrays so the renderer can paint real bullets instead
+          // of smashing everything into one comma-joined string.
           out.push({
             label: UNIVERSAL_LABELS[key] ?? prettyKey(key),
-            value: items.join(", "),
+            value: items,
           });
         }
         continue;

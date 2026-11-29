@@ -262,7 +262,7 @@ export function WholesaleRequestForm(props: {
           {submitting ? "Sending…" : "Request wholesale access"}
         </button>
         <Link
-          href={`/nex-native/${businessSlug}`}
+          href={`/${businessSlug}`}
           style={{
             fontSize: 12,
             color: PALETTE.textMuted,
@@ -300,7 +300,7 @@ function SuccessPanel(props: {
       <strong style={{ fontSize: 14, fontWeight: 800 }}>{props.headline}</strong>
       <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>{props.body}</p>
       <Link
-        href={`/nex-native/${props.businessSlug}`}
+        href={`/${props.businessSlug}`}
         style={{
           fontSize: 12,
           color: PALETTE.accent,
@@ -344,7 +344,7 @@ function BlockedPanel(props: {
       <strong style={{ fontSize: 14, fontWeight: 800 }}>{props.headline}</strong>
       <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>{props.body}</p>
       <Link
-        href={`/nex-native/${props.businessSlug}`}
+        href={`/${props.businessSlug}`}
         style={{
           fontSize: 12,
           color: PALETTE.accent,

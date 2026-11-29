@@ -956,7 +956,7 @@ function TerminalShopCard({
   const priceLabel = formatMoney(product.currency, product.price_pence);
   return (
     <a
-      href={product.slug ? `/nex-native/${product.slug}` : "#"}
+      href={product.slug ? `/${product.slug}` : "#"}
       style={{
         display: "grid",
         gridTemplateRows: "84px auto auto auto",

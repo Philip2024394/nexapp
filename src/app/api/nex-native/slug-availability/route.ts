@@ -30,6 +30,10 @@ import { resolveNexAppSessionFromContext } from "@/lib/nex-native/app/session";
 import { getBusinessBySlug } from "@/lib/nex-native/business-service";
 import { effectiveTier } from "@/lib/nex-native/account-service";
 import type { NexAccountTier } from "@/lib/nex-native/types";
+// Owner directive 2026-11-28 (Option A · root-level shop URLs) · also
+// block exact-match top-level app route names so a seller cannot claim
+// a slug that would be masked by (or mask) a NEX application route.
+import { RESERVED_SHOP_SLUGS } from "@/lib/nex-native/reserved-slugs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,6 +109,21 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   if (RESERVED_PREFIXES.some((p) => raw.startsWith(p))) {
+    return NextResponse.json({
+      ok: false,
+      reason: "reserved",
+      tier,
+      normalized: raw,
+    });
+  }
+
+  // Option A root-level shop URLs · exact-match block against every
+  // top-level /src/app/ directory (api, chat, nexcorner, nex-generated,
+  // nex-native, well-known framework files). Duplicates with the prefix
+  // list on `nex-` / `admin` / `api` / `support` etc. are harmless · the
+  // SET lookup is cheap. Same `reason: "reserved"` shape so the UI
+  // doesn't need a new error branch.
+  if (RESERVED_SHOP_SLUGS.has(raw)) {
     return NextResponse.json({
       ok: false,
       reason: "reserved",

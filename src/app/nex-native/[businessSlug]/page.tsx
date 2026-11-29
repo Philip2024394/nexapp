@@ -143,7 +143,13 @@ export async function generateMetadata({
   if (!business) {
     return { title: "Shop · NEX" };
   }
-  const canonical = nexCanonicalUrl(`/nex-native/${business.slug}`);
+  // Owner directive 2026-11-28 (Option A · root-level shop URLs) · the
+  // canonical public shop URL is now `/<slug>` (served via middleware
+  // rewrite · see src/middleware.ts canonical-host block). The
+  // implementation still lives at `/nex-native/[businessSlug]/` so the
+  // nex-native layout wraps every shop render; only the user-visible /
+  // search-indexed URL changed.
+  const canonical = nexCanonicalUrl(`/${business.slug}`);
   const title = `${business.display_name} · NEX`;
   const descriptionRaw = business.description?.trim();
   const description =
@@ -160,7 +166,12 @@ export async function generateMetadata({
     // start_url). Scope stays `/nex-native/` so the single shared NEX
     // service worker continues to control every storefront — one app,
     // many branded shortcuts.
-    manifest: `/nex-native/${business.slug}/manifest.webmanifest`,
+    // Option A · manifest ref is under the canonical shop URL so the
+    // browser's install prompt binding matches the short URL the user
+    // sees in the address bar. Middleware rewrites `/<slug>/manifest.
+    // webmanifest` back to the implementation at `/nex-native/<slug>/
+    // manifest.webmanifest` so the route handler still responds.
+    manifest: `/${business.slug}/manifest.webmanifest`,
     openGraph: {
       type: "website",
       title,
@@ -230,21 +241,11 @@ export default async function PublicShopPage({
       "@/lib/nex-native/business-message-service"
     );
     const { redirect } = await import("next/navigation");
-    const conversationId = await getOrCreateBusinessConversation(
-      viewerSession.account.id,
-      business.id,
-      business.owner_account_id,
-    );
-    // Owner directive 2026-11-13 (iter 23) · draft stash migrated
-    // off the URL. No draft param carried through · client reads
-    // same-origin sessionStorage after mount.
-    //
     // Stage 3 · 2026-11-14 · when the visitor arrived via the Stage
     // 1 "More Details" → sign-up / sign-in round-trip, the open-
-    // chat URL also carries `?product=<id>`. Forward it to the
-    // conversation page so the Stage 1 chip paints with the
-    // originally-selected product. UUID-shape validated here so
-    // junk input never reaches the conversation page's resolver.
+    // chat URL also carries `?product=<id>`. UUID-shape validated
+    // here so junk input never reaches the conversation page's
+    // resolver OR the DB FK on nex_conversation.about_product_id.
     const PRODUCT_UUID_SHAPE =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const productIdRaw = typeof sp.product === "string" ? sp.product.trim() : "";
@@ -252,6 +253,19 @@ export default async function PublicShopPage({
       productIdRaw.length > 0 && PRODUCT_UUID_SHAPE.test(productIdRaw)
         ? productIdRaw
         : null;
+    // Owner directive 2026-11-29 · thread the selected product into
+    // the service so merchant HQ's `first_product_id` reflects the
+    // enquired-about product on fresh conversations. Only persisted
+    // on create · existing threads keep their first-contact product.
+    const conversationId = await getOrCreateBusinessConversation(
+      viewerSession.account.id,
+      business.id,
+      business.owner_account_id,
+      productId,
+    );
+    // Owner directive 2026-11-13 (iter 23) · draft stash migrated
+    // off the URL. No draft param carried through · client reads
+    // same-origin sessionStorage after mount.
     const dest = productId
       ? `/nex-native/conversations/${conversationId}?product=${encodeURIComponent(productId)}`
       : `/nex-native/conversations/${conversationId}`;
@@ -353,6 +367,11 @@ export default async function PublicShopPage({
     id: p.id,
     slug: null,
     name: p.name,
+    // Owner directive 2026-11-29 (eleventh pass) · thread the
+    // merchant SKU so the storefront card can stamp the yellow
+    // "#NNN" ref badge on every product image (CoverProductCard
+    // renders the pill via formatProductRefNumber).
+    sku: p.sku,
     price_pence: p.price_pence,
     currency: p.currency,
     image_url:
@@ -510,7 +529,7 @@ export default async function PublicShopPage({
     buildBreadcrumbList([
       { name: "NEX", path: "/nex-native" },
       { name: "Directory", path: "/nex-native/directory" },
-      { name: business.display_name, path: `/nex-native/${business.slug}` },
+      { name: business.display_name, path: `/${business.slug}` },
     ]),
   );
 
@@ -609,7 +628,7 @@ export default async function PublicShopPage({
           ownerHandle={business.slug}
           address={business.address ?? null}
           hours={null}
-          shopUrl={`/nex-native/${business.slug}`}
+          shopUrl={`/${business.slug}`}
           accentHex={accentHex}
           content={
             coverContent
@@ -641,6 +660,7 @@ export default async function PublicShopPage({
           shopSlug={business.slug}
           shopLogoUrl={business.logo_url}
           shopAddress={business.address}
+          heroBackgroundUrl={wallpaperUrl}
           isSignedIn={viewerSession !== null}
           accentHex={accentHex}
         />

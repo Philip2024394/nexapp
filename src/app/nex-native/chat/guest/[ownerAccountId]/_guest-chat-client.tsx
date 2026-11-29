@@ -105,7 +105,7 @@ function GuestChatInner(props: Props): React.JSX.Element {
   const router = useRouter();
   const businessLabel = businessDisplayName ?? ownerDisplayName;
   const shopHref = businessSlug
-    ? `/nex-native/${businessSlug}?commerce=1`
+    ? `/${businessSlug}?commerce=1`
     : "/nex-native/home";
   // 2026-11-25 · Cycle-14 F2 · retired `/nex-native/create-account` →
   // sealed signup on `/nex-native/sign-in?mode=signup`. `next` restores
@@ -913,7 +913,7 @@ function ProductSheet({
           ) : (
             products.map((p) => {
               const detailHref = businessSlug
-                ? `/nex-native/${businessSlug}/${p.id}?commerce=1`
+                ? `/${businessSlug}/${p.id}?commerce=1`
                 : null;
               return (
                 <div

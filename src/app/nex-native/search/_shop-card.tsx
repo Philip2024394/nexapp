@@ -72,7 +72,7 @@ export function ShopCard({ row, cardCtx }: ShopCardProps): React.JSX.Element {
   const ownerChatHref = hasChattableOwner
     ? `/nex-native/chat/peer/${row.owner_account_id}`
     : null;
-  const shopHref = `/nex-native/${row.slug}`;
+  const shopHref = `/${row.slug}`;
 
   // Handle tag · only for claimed shops with a human-readable slug.
   // Directory canonical rows use UUID slugs which would read as noise.

@@ -318,10 +318,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     (business as unknown as { slug?: string }).slug ?? body.businessId;
   const successUrl =
     body.successUrl ??
-    `${origin}/nex-native/${businessSlug}?checkout=success`;
+    `${origin}/${businessSlug}?checkout=success`;
   const cancelUrl =
     body.cancelUrl ??
-    `${origin}/nex-native/${businessSlug}?checkout=cancelled`;
+    `${origin}/${businessSlug}?checkout=cancelled`;
 
   // 7 · build Stripe line_items from SERVER-RESOLVED values (never client)
   const line_items = resolvedItems.map((it) => ({

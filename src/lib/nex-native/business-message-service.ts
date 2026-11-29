@@ -268,11 +268,24 @@ export async function listBusinessMessages(
 /** Find the existing conversation for (customer, business) · creates
  *  one if none exists · idempotent. Adds both participants with the
  *  correct `side` enum ('customer' / 'business') so the business-side
- *  participant is distinct from the customer's. */
+ *  participant is distinct from the customer's.
+ *
+ *  Owner directive 2026-11-29 · customer-enquiry integration. The
+ *  optional `aboutProductId` lets the "Ask about this product" flow
+ *  persist the originating product on the conversation row at
+ *  creation time. The merchant HQ inbox (listBusinessCustomerContacts)
+ *  reads this field as `first_product_id` so the shop owner can see
+ *  which product each customer first enquired about. It is set ONLY
+ *  on create · existing conversations keep their current
+ *  `about_product_id` (null OR a prior product) to avoid overwriting
+ *  the first-contact context of an established thread. The FK on
+ *  nex_conversation.about_product_id → nex_product(id) is the
+ *  safeguard against a bad id (sealed in mig 004). */
 export async function getOrCreateBusinessConversation(
   customerAccountId: NexUuid,
   businessId: NexUuid,
   businessOwnerAccountId: NexUuid,
+  aboutProductId?: NexUuid | null,
 ): Promise<NexUuid> {
   if (customerAccountId === businessOwnerAccountId) {
     throw new Error(
@@ -297,9 +310,15 @@ export async function getOrCreateBusinessConversation(
   if (rows.length > 0) return rows[0]!.id;
 
   // None exists · create the row + both participants.
+  const insertRow: { business_id: NexUuid; about_product_id?: NexUuid } = {
+    business_id: businessId,
+  };
+  if (aboutProductId) {
+    insertRow.about_product_id = aboutProductId;
+  }
   const created = await nexSupabaseAdmin
     .from("nex_conversation")
-    .insert({ business_id: businessId })
+    .insert(insertRow)
     .select("id")
     .single();
   if (created.error || !created.data) {

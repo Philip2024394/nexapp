@@ -106,7 +106,7 @@ export default async function ShopManagementCentre(): Promise<React.JSX.Element>
   const tierIndicator: "on" | "off" | "partial" =
     tier === "bisnis" ? "on" : "partial";
 
-  const publicShopHref = `/nex-native/${business.slug}`;
+  const publicShopHref = `/${business.slug}`;
 
   return (
     <main

@@ -323,7 +323,7 @@ function OrderRow({
         >
           {businessSlug ? (
             <Link
-              href={`/nex-native/${businessSlug}`}
+              href={`/${businessSlug}`}
               style={{ color: NEX.cyan, textDecoration: "none" }}
             >
               {businessSlug}.nex

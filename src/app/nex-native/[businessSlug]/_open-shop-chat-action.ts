@@ -84,10 +84,16 @@ export async function openShopChatAction(
     // customers overview instead of a self-chat.
     redirect("/nex-native/manage/orders");
   }
+  // Owner directive 2026-11-29 · thread the selected product id into
+  // create so merchant HQ's `first_product_id` reflects which product
+  // the customer enquired about. `getOrCreateBusinessConversation`
+  // only persists on fresh create · existing threads keep their first-
+  // contact product context.
   const conversationId = await getOrCreateBusinessConversation(
     session.account.id,
     business.id,
     business.owner_account_id,
+    productId,
   );
 
   const base = `/nex-native/conversations/${conversationId}`;

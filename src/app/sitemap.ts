@@ -183,7 +183,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const { url: base } of bases) {
     for (const shop of shops) {
-      const path = `/nex-native/${shop.slug}`;
+      const path = `/${shop.slug}`;
       const entry = emit(base, path, shop.lastModified, "weekly", 0.7);
       if (entry) entries.push(entry);
     }

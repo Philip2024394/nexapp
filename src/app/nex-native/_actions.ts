@@ -5897,7 +5897,7 @@ export async function createBusinessAction(formData: FormData): Promise<never> {
       const msg = e instanceof Error ? e.message : String(e);
       const qs = new URLSearchParams({ e: "product_create_failed", m: msg });
       revalidatePath(`/nex-native/${business.slug}`);
-      redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+      redirect(`/${business.slug}?${qs.toString()}`);
     }
   }
 
@@ -5911,7 +5911,7 @@ export async function createBusinessAction(formData: FormData): Promise<never> {
   // bypass this (they already have a product) and go straight to
   // the shop page.
   if (includeFirstProduct) {
-    redirect(`/nex-native/${business.slug}`);
+    redirect(`/${business.slug}`);
   }
   redirect(
     `/nex-native/onboarding/first-product?slug=${encodeURIComponent(business.slug)}`,
@@ -5942,7 +5942,7 @@ export async function createFirstProductAction(
     redirect("/nex-native/manage");
   }
   if (business.owner_account_id !== session.account.id) {
-    redirect(`/nex-native/${business.slug}`);
+    redirect(`/${business.slug}`);
   }
 
   const name = String(formData.get("product_name") ?? "").trim();
@@ -6107,7 +6107,7 @@ export async function createFirstProductAction(
   }
 
   revalidatePath(`/nex-native/${business.slug}`);
-  redirect(`/nex-native/${business.slug}`);
+  redirect(`/${business.slug}`);
 }
 
 /** Seller Central · upload a size-chart image for a product. Called
@@ -7791,7 +7791,7 @@ export async function shareBannerToChatAction(formData: FormData): Promise<never
       e: "own_banner",
       m: "you own this banner · buyers see the share button, not you",
     });
-    redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+    redirect(`/${business.slug}?${qs.toString()}`);
   }
 
   // Product context: banner may reference a product · thread scopes to it if so.
@@ -7839,7 +7839,7 @@ export async function shareBannerToChatAction(formData: FormData): Promise<never
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const qs = new URLSearchParams({ e: "share_failed", m: msg });
-    redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+    redirect(`/${business.slug}?${qs.toString()}`);
   }
 
   // NEX-022 · install-promotion engagement gate. Owner-sealed
@@ -8104,7 +8104,7 @@ export async function placeOrderAction(formData: FormData): Promise<never> {
       e: "own_business",
       m: "you own this business · manage orders from the queue",
     });
-    redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+    redirect(`/${business.slug}?${qs.toString()}`);
   }
 
   let conversation = await conversationService.findLatestCustomerConversation({
@@ -8135,7 +8135,7 @@ export async function placeOrderAction(formData: FormData): Promise<never> {
       e: "long_note",
       m: "note too long · max 500 characters",
     });
-    redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+    redirect(`/${business.slug}?${qs.toString()}`);
   }
 
   // Payment-gateway orchestration · owner-sealed 2026-11-10 ·
@@ -8160,7 +8160,7 @@ export async function placeOrderAction(formData: FormData): Promise<never> {
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const qs = new URLSearchParams({ e: "order_create_failed", m: msg });
-    redirect(`/nex-native/${business.slug}?${qs.toString()}`);
+    redirect(`/${business.slug}?${qs.toString()}`);
   }
 
   // Owner directive 2026-11-23 · no seller push at order create. The
@@ -9388,7 +9388,7 @@ export async function shareToFriendAction(formData: FormData): Promise<never> {
       e: "share_bad_product",
       m: "Product not found · try again from the product page",
     });
-    redirect(`/nex-native/${business?.slug ?? ""}?${qs.toString()}`);
+    redirect(`/${business?.slug ?? ""}?${qs.toString()}`);
   }
 
   const shareSvc = await import("@/lib/nex-native/share-service");
@@ -9414,7 +9414,7 @@ export async function shareToFriendAction(formData: FormData): Promise<never> {
         m: e.detail,
       });
       redirect(
-        `/nex-native/${business.slug}/${product.id}/direct?${qs.toString()}`,
+        `/${business.slug}/${product.id}/direct?${qs.toString()}`,
       );
     }
     const qs = new URLSearchParams({
@@ -9422,7 +9422,7 @@ export async function shareToFriendAction(formData: FormData): Promise<never> {
       m: e instanceof Error ? e.message.slice(0, 200) : "unknown",
     });
     redirect(
-      `/nex-native/${business.slug}/${product.id}/direct?${qs.toString()}`,
+      `/${business.slug}/${product.id}/direct?${qs.toString()}`,
     );
   }
 
@@ -9432,7 +9432,7 @@ export async function shareToFriendAction(formData: FormData): Promise<never> {
     m: "Shared · both of you get the discount",
   });
   redirect(
-    `/nex-native/${business.slug}/${product.id}/direct?${qs.toString()}`,
+    `/${business.slug}/${product.id}/direct?${qs.toString()}`,
   );
 }
 
@@ -9558,4 +9558,170 @@ export async function upsertLadderAction(
     "ladder_ok",
     "Direct Price ladder saved",
   );
+}
+
+// ---------------------------------------------------------------------------
+// Universal Chat-Based Order Submission · owner directive 2026-11-30.
+// ---------------------------------------------------------------------------
+// Supersedes the X-Rated Tool Belts chat-checkout wrapper authored
+// 2026-11-29. The product-direction change: EVERY NEX shop now uses the
+// same chat-first order flow (not just X-Rated). The order itself is
+// delivered CLIENT-SIDE via the end-to-end-encrypted peer-message
+// path (`sendEncryptedPeerMessage`). This server action does ONE thing:
+// mint the buyer's NEX account + session so the follow-up browser-side
+// encrypted send has a signed-in sender.
+//
+// Explicit non-goals (kept out of this action deliberately):
+//   · NO cart snapshot or order write to Supabase.
+//   · NO delivery address written to any server-visible column.
+//   · NO phone / country / buyer_notes written to user_metadata.
+//   · NO nex_order row insert.
+//   · NO plaintext `sendPeerMessage` call (the sealed NEX_CHAT_PLAINTEXT_
+//     FREEZE would refuse it anyway; we don't attempt it).
+//
+// Those travel exclusively inside the encrypted body that the browser
+// emits in `sendEncryptedCartOrder` (see
+// src/lib/nex-native/cart-checkout/encrypted-order-submit.ts).
+//
+// Return shape: this is a JSON-returning server action (not a redirect
+// action), because the browser needs the resulting account_id to run
+// the follow-up encryption + send. The caller is responsible for the
+// navigation after the encrypted send succeeds.
+export type ProvisionCartCheckoutActionResult =
+  | { readonly ok: true; readonly outcome: "created"; readonly account_id: string }
+  | { readonly ok: true; readonly outcome: "signed_in_existing"; readonly account_id: string }
+  | { readonly ok: false; readonly reason: "pre_existing_auth_user" }
+  | { readonly ok: false; readonly reason: "invalid_email" }
+  | { readonly ok: false; readonly reason: "missing_name" }
+  | { readonly ok: false; readonly reason: "server_error"; readonly message: string };
+
+export async function provisionCartCheckoutAccountAction(
+  input: { email: string; display_name: string },
+): Promise<ProvisionCartCheckoutActionResult> {
+  // 1. Already signed in? Return current account_id so the caller can
+  //    skip provisioning and go straight to the encrypted send.
+  const existing = await resolveNexAppSessionFromContext();
+  if (existing) {
+    return {
+      ok: true,
+      outcome: "signed_in_existing",
+      account_id: existing.account.id,
+    };
+  }
+
+  // 2. Shape validation · never trust client input.
+  const emailRaw = String(input.email ?? "").trim().toLowerCase();
+  const nameRaw = String(input.display_name ?? "").trim();
+  const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRaw || !EMAIL_SHAPE.test(emailRaw) || emailRaw.length > 254) {
+    return { ok: false, reason: "invalid_email" };
+  }
+  if (!nameRaw || nameRaw.length > 80) {
+    return { ok: false, reason: "missing_name" };
+  }
+
+  // 3. Provision. Dynamic import keeps the helper out of the hot-path
+  //    graph for the 100+ other server actions in this file.
+  const { provisionCartCheckoutAccount } = await import(
+    "@/lib/nex-native/cart-checkout/provision-and-sign-in"
+  );
+  const outcome = await provisionCartCheckoutAccount({
+    email: emailRaw,
+    displayName: nameRaw.slice(0, 80),
+  });
+
+  if (outcome.outcome === "pre_existing_auth_user") {
+    return { ok: false, reason: "pre_existing_auth_user" };
+  }
+  if (outcome.outcome === "error") {
+    console.warn(
+      "[provision-cart-checkout] provisioning failed",
+      outcome.message?.slice(0, 200),
+    );
+    return {
+      ok: false,
+      reason: "server_error",
+      message: "We could not set up your account. Please try again.",
+    };
+  }
+  return { ok: true, outcome: "created", account_id: outcome.accountId };
+}
+
+// Compatibility shim retained so any lingering form `action={registerAndSendCartOrderAction}`
+// does not blow up with a reference error. New callers should not use
+// this · it redirects back to the cart with a clear error so broken UI
+// never silently fakes a successful send.
+export async function registerAndSendCartOrderAction(
+  _formData: FormData,
+): Promise<never> {
+  redirect(
+    "/nex-native/cart?send_error=" +
+      encodeURIComponent(
+        "Checkout has moved to the universal chat-based flow. Reload the page.",
+      ),
+  );
+}
+
+// Universal Chat-Based Order Submission · ensure-conversation step.
+// The browser needs the peer-conversation id (and the signed-in buyer's
+// account id) before it can encrypt and POST the order. The `getOr
+// CreatePeerConversationAsSender` service enforces the recipient's
+// who_can_message policy · if the shop owner has set contacts-only and
+// has never spoken to this buyer before, this action returns a typed
+// refusal so the UI can show an honest message instead of a silent
+// drop.
+export type EnsureCartConversationResult =
+  | {
+      readonly ok: true;
+      readonly conversation_id: string;
+      readonly self_account_id: string;
+    }
+  | { readonly ok: false; readonly reason: "unauthenticated" }
+  | { readonly ok: false; readonly reason: "self_message_refused" }
+  | { readonly ok: false; readonly reason: "recipient_contacts_only" }
+  | { readonly ok: false; readonly reason: "server_error"; readonly message: string };
+
+export async function ensureCartConversationAction(
+  peerAccountId: string,
+): Promise<EnsureCartConversationResult> {
+  const session = await resolveNexAppSessionFromContext();
+  if (!session) return { ok: false, reason: "unauthenticated" };
+
+  const peerId = String(peerAccountId ?? "").trim();
+  if (!peerId) {
+    return {
+      ok: false,
+      reason: "server_error",
+      message: "Missing shop owner id",
+    };
+  }
+  if (peerId === session.account.id) {
+    return { ok: false, reason: "self_message_refused" };
+  }
+
+  try {
+    const conv = await peerConversationService.getOrCreatePeerConversationAsSender(
+      session.account.id,
+      peerId,
+    );
+    return {
+      ok: true,
+      conversation_id: conv.id,
+      self_account_id: session.account.id,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg.includes("recipient_contacts_only")) {
+      return { ok: false, reason: "recipient_contacts_only" };
+    }
+    console.warn(
+      "[ensure-cart-conversation] get-or-create failed",
+      msg.slice(0, 200),
+    );
+    return {
+      ok: false,
+      reason: "server_error",
+      message: "Could not open the shop's chat. Please try again.",
+    };
+  }
 }

@@ -1,0 +1,116 @@
+{
+  "project_ref": "kdstoyyeygcopkogqsyv",
+  "generated_at": "2026-11-29T09:43:10.529Z",
+  "mig_345_applied": {
+    "ok": true,
+    "row": {
+      "version": "345",
+      "applied_at": "2026-11-13T10:46:24.912639+00:00",
+      "description": "nex_message · E2E crypto columns + product attachment · brings business-scoped chat onto the sealed device-only E2E architecture",
+      "notes": null
+    },
+    "error": null
+  },
+  "nex_message_shape": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "attachment_meta",
+      "attachment_type",
+      "body",
+      "ciphertext",
+      "conversation_id",
+      "created_at",
+      "delivered_at",
+      "delivery_status",
+      "encrypted",
+      "id",
+      "message_group_id",
+      "nonce",
+      "recipient_device_id",
+      "reply_to_id",
+      "send_intent_id",
+      "sender_account_id",
+      "sender_device_id",
+      "sender_public_key"
+    ],
+    "sample": {
+      "id": "838da45c-45c4-49ce-9480-5cb1d39ade3e",
+      "conversation_id": "b1bc59d2-ba8c-41f3-869e-6f08bdf01a27",
+      "sender_account_id": "11111111-1111-4111-8111-111111111111",
+      "body": null,
+      "created_at": "2026-11-13T11:35:29.623555+00:00",
+      "encrypted": true,
+      "ciphertext": "\\x5948444242657a6e536a744a5a622b355543783064785751356552796237505146587377316c656d4942644b68786263635933584834342b6552783550626e3558483359397156526d37766d7a77483037654575647374577836675a476d7567376f5443617a776b3132784d356b4e556b44314d54354254374a2b566e7933775a42523144587a465279736747784730776f5075484d4456525972536d3768744c66775368736c6575492f7631505a445733454466773762675a6838383262334f4859544f35676b7a744871597663382b6f6474663779674e586c316b612f5038344d68334a474e6e3772696239324b33477265665874525070304e577962354168722b736741797a4a4e7a6f646a65546c345a4a717946366335676b484759454e784d5648554f4354616b664f5155635154585a53723349413d3d",
+      "nonce": "\\x5343364a5a505a47466d676170706263547850746b446362786b4d4d72496d34",
+      "sender_public_key": "QCPDyyAq2Sh7Im2IP4lZdNaum1u8dzfI0pX0wSQW0l0=",
+      "sender_device_id": "33f6fc80-e0de-44a6-b23c-b1e066fe2fde",
+      "recipient_device_id": "mock-persona-device-1",
+      "attachment_type": "product",
+      "attachment_meta": {
+        "product_id": "5ecbb971-d0ef-461b-8a76-c69e628ff7e4"
+      },
+      "message_group_id": "fc6f40ae-3f12-4be1-b18e-267597adc9b0",
+      "delivered_at": null,
+      "send_intent_id": null,
+      "reply_to_id": null,
+      "delivery_status": "pending"
+    }
+  },
+  "nex_message_total_rows": {
+    "ok": true,
+    "count": 129,
+    "error": null
+  },
+  "nex_message_encrypted_rows": {
+    "ok": true,
+    "count": 129,
+    "error": null
+  },
+  "nex_message_plaintext_rows": {
+    "ok": true,
+    "count": 0,
+    "error": null
+  },
+  "nex_conversation_total": {
+    "ok": true,
+    "count": 6,
+    "error": null
+  },
+  "x_rated_business": {
+    "id": "22222222-2222-4222-8222-222222299902",
+    "slug": "x-rated-tool-belts",
+    "display_name": "X-Rated Tool Belts",
+    "owner_account_id": "88888888-8888-4888-8888-888888888888"
+  },
+  "x_rated_owner": {
+    "id": "88888888-8888-4888-8888-888888888888",
+    "nex_handle": "nex-99908",
+    "display_name": "X-Rated Tool Belts",
+    "is_mock_persona": true
+  },
+  "x_rated_owner_device_keys": {
+    "count": 1,
+    "rows": [
+      {
+        "id": "68e86f41-635f-4857-a2f4-597b2cc894fa",
+        "account_id": "88888888-8888-4888-8888-888888888888",
+        "device_id": "mock-persona-device-1",
+        "created_at": "2026-11-29T09:19:25.686318+00:00",
+        "last_seen_at": "2026-11-29T09:19:25.686318+00:00"
+      }
+    ]
+  },
+  "x_rated_conversations": {
+    "ok": true,
+    "count": 1,
+    "error": null
+  },
+  "nex_business_customer_exists": false,
+  "nex_business_customer_error": "Could not find the table 'public.nex_business_customer' in the schema cache",
+  "nex_shop_enquiry_shape": {
+    "ok": false,
+    "error": "Could not find the table 'public.nex_shop_enquiry' in the schema cache",
+    "columns": []
+  }
+}

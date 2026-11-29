@@ -139,7 +139,7 @@ export async function shareProfileQrIntoChatAction(
     return { kind: "error", message: msg };
   }
 
-  const profileUrl = `${APP_BASE_URL}/nex-native/${slug}`;
+  const profileUrl = `${APP_BASE_URL}/${slug}`;
   const handle = handleLabel(session);
 
   try {
@@ -202,7 +202,7 @@ export async function shareBankDetailsIntoChatAction(
   }
 
   const handle = handleLabel(session);
-  const profileUrl = `${APP_BASE_URL}/nex-native/${slug}`;
+  const profileUrl = `${APP_BASE_URL}/${slug}`;
   const previewText = renderBankDetailsPreview(fields);
 
   // Build a readable multi-line filename within the 256-char budget

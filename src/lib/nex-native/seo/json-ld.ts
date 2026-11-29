@@ -100,7 +100,7 @@ export function buildLocalBusiness(
   const displayName = input.displayName?.trim();
   if (!slug || !displayName) return null;
 
-  const canonical = nexCanonicalUrl(`/nex-native/${slug}`);
+  const canonical = nexCanonicalUrl(`/${slug}`);
   const address = input.address?.trim();
   const country = input.country?.trim();
 
@@ -153,7 +153,7 @@ export function buildProduct(input: ProductInput): Schema<"Product"> | null {
   const name = input.name?.trim();
   if (!slug || !id || !name) return null;
 
-  const productUrl = nexCanonicalUrl(`/nex-native/${slug}#product-${id}`);
+  const productUrl = nexCanonicalUrl(`/${slug}#product-${id}`);
   const price =
     typeof input.priceMinor === "number" && Number.isFinite(input.priceMinor)
       ? (input.priceMinor / 100).toFixed(2)

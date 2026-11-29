@@ -70,6 +70,14 @@ interface Props {
    *  logo / set an address. */
   readonly shopLogoUrl?: string | null;
   readonly shopAddress?: string | null;
+  /** Owner directive 2026-11-29 · the enquiry popup hero used a
+   *  generic scaffold-workers placeholder for every shop. Shops with
+   *  their own cover image (`nex_business.shop_cover_image_url`) or
+   *  theme hero (`nex_chat_theme.hero_image_url`) now flow that URL
+   *  through to the popup so the hero reads as the shop's own
+   *  storefront image. Optional · when null the popup falls back to
+   *  its sealed default asset. */
+  readonly heroBackgroundUrl?: string | null;
   /** Server-resolved signed-in state. True = tap goes straight to
    *  peer chat. False = tap shows the enquiry popup. */
   readonly isSignedIn?: boolean;
@@ -94,6 +102,7 @@ export function ShopChatFab({
   shopSlug,
   shopLogoUrl,
   shopAddress,
+  heroBackgroundUrl,
   isSignedIn = false,
   accentHex,
 }: Props): React.JSX.Element {
@@ -119,7 +128,7 @@ export function ShopChatFab({
     // straight into the business-chat conversation as before.
     if (!shopSlug) return;
     if (isSignedIn) {
-      router.push(`/nex-native/${shopSlug}?open-chat=1`);
+      router.push(`/${shopSlug}?open-chat=1`);
       return;
     }
     // Owner-preview / legacy callers without a business id fall back
@@ -179,6 +188,7 @@ export function ShopChatFab({
           accent={accent}
           shopLogoUrl={shopLogoUrl ?? null}
           shopAddress={shopAddress ?? null}
+          heroBackgroundUrl={heroBackgroundUrl ?? null}
           onDismiss={() => setShowPopup(false)}
         />
       ) : null}

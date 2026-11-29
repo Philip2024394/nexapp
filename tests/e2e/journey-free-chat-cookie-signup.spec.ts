@@ -224,6 +224,12 @@ test("nex-free-chat-wallpaper · guest picks free library wallpaper then signs u
     // Step 3 · fill the signup form and submit.
     await page.locator("[data-nex-sign-up-input-name]").fill(fullName);
     await page.locator("[data-nex-sign-up-input-email]").fill(email);
+    // Owner directive 2026-11-29 · phone pair required on signup for
+    // enquiry contact capture · defaults the dial code already supplies
+    // +44 so we only fill the national number here.
+    await page
+      .locator("[data-nex-sign-up-input-phone-national-number]")
+      .fill("7700900000");
     await page.locator("[data-nex-sign-up-input-password]").fill(password);
     await page
       .locator('[data-nex-sign-up-form] button[type="submit"]')

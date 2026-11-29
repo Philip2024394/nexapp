@@ -48,9 +48,19 @@ import {
   waitForCachePrewarm,
 } from "@/lib/nex-native/navigation/prepare-destination";
 
+// The View Transitions API returns three promises · `ready`,
+// `updateCallbackDone`, and `finished`. All three reject with
+// AbortError when a transition is skipped (e.g. a second nav click
+// arrives before the first animation completes). If any of them is
+// left without a `.catch` the rejection bubbles to Next.js's dev
+// overlay as "Transition was skipped. New ViewTransition started".
 type StartViewTransitionFn = (
   callback: () => void | Promise<void>,
-) => { finished: Promise<void> };
+) => {
+  ready: Promise<void>;
+  updateCallbackDone: Promise<void>;
+  finished: Promise<void>;
+};
 
 const NAV_DIR_ATTR = "nexNavDir";
 const NAV_PENDING_ATTR = "nexNavPending";
@@ -256,11 +266,16 @@ export function NexNavigationTransitions(): null {
           return;
         }
 
-        // Phase 2 · animate from the warm cache.
+        // Phase 2 · animate from the warm cache. Attach swallow
+        // handlers to ALL three transition promises so the dev
+        // overlay never surfaces a benign AbortError when a second
+        // click interrupts the first animation.
         const transition = startViewTransition(async () => {
           router.push(path + destUrl.search + destUrl.hash);
           await prepareDestination({ maxWaitMs: 500 });
         });
+        transition.ready.catch(() => { /* skipped transitions are fine */ });
+        transition.updateCallbackDone.catch(() => { /* skipped transitions are fine */ });
         transition.finished
           .catch(() => { /* aborted transitions are fine */ })
           .finally(() => {

@@ -511,7 +511,7 @@ function Footer({
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
         <Link
-          href={`/nex-native/${business.slug}`}
+          href={`/${business.slug}`}
           data-nex-safe-trade-cta="view-shop"
           style={pillPrimary(NEX.orange, NEX.bg)}
         >

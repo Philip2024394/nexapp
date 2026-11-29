@@ -481,7 +481,7 @@ export default async function CoverLayoutPreview({
           ownerHandle={ownerHandle}
           address={shopContent?.address ?? null}
           hours={null}
-          shopUrl={shopContent?.slug ? `/nex-native/${shopContent.slug}` : null}
+          shopUrl={shopContent?.slug ? `/${shopContent.slug}` : null}
           accentHex={effectiveAccent}
           content={shopContent}
         />

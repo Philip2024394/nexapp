@@ -381,7 +381,7 @@ async function searchProductsSafe(q: string, pool: number): Promise<ProductSearc
 function adaptProductRowToSearchCard(row: ProductSearchRow): ListingCardViewModel {
   // Shop URL base for the product. Product tap routes to the sealed
   // detail page at /nex-native/{businessSlug}/{productId}.
-  const productHref = `/nex-native/${encodeURIComponent(row.business_slug)}/${encodeURIComponent(row.id)}`;
+  const productHref = `/${encodeURIComponent(row.business_slug)}/${encodeURIComponent(row.id)}`;
   // Visual · prefer a shop-attributed category visual if we have one.
   // Phase 1 fallback: generic product visuals via visualsForCategoryId
   // called with the business_category axis the business lives under.

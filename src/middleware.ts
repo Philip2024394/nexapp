@@ -59,6 +59,11 @@ import {
 // and the rewrite decision function.
 import { findVanityByHost, isWwwHost } from "@/lib/nex-native/vanity-domains/map";
 import { resolveVanityAction } from "@/lib/nex-native/vanity-domains/rewrite-path";
+// Owner directive 2026-11-28 (Option A · root-level shop URLs) · pure
+// data module (no I/O) lists every top-level app route name so the
+// canonical-host rewrite can tell `/<shop-slug>` apart from
+// `/nex-native`, `/nexcorner`, `/api` etc.
+import { isReservedShopSlug } from "@/lib/nex-native/reserved-slugs";
 // L-008 (2026-11-26) · the NEX-024 "account-active seen" cookie is
 // NOT written in middleware · see the comment block below where the
 // handler was removed. The write lives in the Route Handler
@@ -281,6 +286,54 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // passthrough · fall through to the rest of the pipeline. The
     // auth refresh + CID attach at the end of this function will
     // still run for passthrough responses.
+  }
+
+  // ── Canonical-host shop URL rewrite ───────────────────────────────
+  // Owner directive 2026-11-28 (Option A · root-level shop URLs) ·
+  // when a visitor hits `nexcorner.com/<shop-slug>` or
+  // `nexcorner.com/<shop-slug>/<sub>` and `<shop-slug>` is NOT one of
+  // the reserved top-level app directories, rewrite internally to
+  // `/nex-native/<shop-slug>/<sub>` so the shop renders under the full
+  // nex-native layout chain (i18n, incoming calls, visitor session,
+  // world stylesheet, navigation transitions, SW cache) while the
+  // browser URL stays short.
+  //
+  // Decisions:
+  //   · `/`                       → passthrough (handled by app root)
+  //   · `/nex-native[/...]`       → passthrough (already internal)
+  //   · `/<reserved>[/...]`       → passthrough (api/chat/nexcorner/…)
+  //   · `/<slug>[/...]`           → rewrite to `/nex-native/<slug>[/...]`
+  //
+  // If the slug doesn't match a real business, the destination page
+  // calls `notFound()` · identical 404 behaviour to before the rewrite.
+  //
+  // Vanity-domain rewrites above take precedence · this block only
+  // fires for non-vanity (canonical) hosts. The explicit `!vanity`
+  // guard keeps the two paths independent · the vanity rewrite has
+  // already handled its own hosts and either rewrote or passthrough'd.
+  if (!vanity && pathname.length > 1 && !pathname.startsWith("/nex-native")) {
+    // First path segment · everything between the leading "/" and the
+    // next "/" (or end of path). "/x-rated-tool-belts/our-story" →
+    // "x-rated-tool-belts".
+    const firstSlash = pathname.indexOf("/", 1);
+    const firstSegment =
+      firstSlash === -1 ? pathname.slice(1) : pathname.slice(1, firstSlash);
+    const rest = firstSlash === -1 ? "" : pathname.slice(firstSlash);
+
+    // Framework internals are already filtered by `config.matcher`,
+    // but `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, and
+    // every top-level app directory (`/api`, `/chat`, `/nexcorner`,
+    // `/nex-generated`, `/nex-native`) MUST never be treated as a
+    // shop slug · `isReservedShopSlug` is the authoritative check.
+    if (firstSegment.length > 0 && !isReservedShopSlug(firstSegment)) {
+      const target = req.nextUrl.clone();
+      target.pathname = `/nex-native/${firstSegment}${rest}`;
+      const rewrite = NextResponse.rewrite(target);
+      rewrite.headers.set("x-nex-canonical-shop-rewrite", "1");
+      // Auth refresh still runs so signed-in buyers stay signed in.
+      const refreshed = await refreshNexAuthSession(req, rewrite);
+      return attachCid(refreshed, cid);
+    }
   }
 
   // Flag OFF · path was not matched by the pre-prelaunch matcher ·

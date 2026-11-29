@@ -245,7 +245,7 @@ export default async function ShopSettingsPage({
   // never reaches the client bundle. Values flow to the Client
   // Component below. "Published" here = "has a non-empty slug".
   const publicShopUrl = business.slug
-    ? nexCanonicalUrl(`/nex-native/${business.slug}`)
+    ? nexCanonicalUrl(`/${business.slug}`)
     : null;
   const shopLinkQrDataUrl = publicShopUrl
     ? await QRCode.toDataURL(publicShopUrl, {
@@ -305,7 +305,7 @@ export default async function ShopSettingsPage({
           ← Manage
         </Link>
         <Link
-          href={`/nex-native/${business.slug}`}
+          href={`/${business.slug}`}
           style={{
             fontSize: 11,
             color: NEX.cyan,
@@ -1478,7 +1478,7 @@ export default async function ShopSettingsPage({
             go below. Everything below is what buyers see on your
             shop&apos;s{" "}
             <Link
-              href={`/nex-native/${business.slug}/returns`}
+              href={`/${business.slug}/returns`}
               style={{ color: NEX.cyan, textDecoration: "none" }}
             >
               Returns page

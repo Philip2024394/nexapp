@@ -187,8 +187,16 @@ export async function GET(
     name: displayName,
     short_name: shortName,
     description: `${displayName} · on NEX`,
-    start_url: `/nex-native/${businessSlug}`,
-    scope: "/nex-native/",
+    // Owner directive 2026-11-28 (Option A · root-level shop URLs) ·
+    // the installed PWA launches at the canonical `/<slug>` URL so the
+    // home-screen shortcut matches what the customer typed/bookmarked.
+    // `scope: "/"` keeps the service worker in control of every NEX
+    // navigation (sign-in / cart / chat / etc.) so the user stays in
+    // the installed app when they tap a cross-shop link · matches the
+    // "one app, many branded shortcuts" intent that the pre-Option-A
+    // scope `/nex-native/` encoded.
+    start_url: `/${businessSlug}`,
+    scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
     background_color: NEX_DEFAULT_BACKGROUND_COLOR,

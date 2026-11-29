@@ -305,7 +305,7 @@ export default async function HqMembersPage({
                   <Td>
                     {r.shopSlug ? (
                       <Link
-                        href={`/nex-native/${r.shopSlug}`}
+                        href={`/${r.shopSlug}`}
                         target="_blank"
                         rel="noreferrer"
                         style={{

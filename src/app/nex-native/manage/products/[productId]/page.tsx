@@ -145,7 +145,7 @@ export default async function ManageProductPage({
           ← Manage
         </Link>
         <Link
-          href={`/nex-native/${business.slug}/${product.id}`}
+          href={`/${business.slug}/${product.id}`}
           style={{
             fontSize: 11,
             color: NEX.cyan,

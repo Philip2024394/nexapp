@@ -182,7 +182,7 @@ export default async function ContactsPage({ searchParams }: PageProps) {
           clearErr,
         );
       }
-      redirect(`/nex-native/${autoOpenSlug}`);
+      redirect(`/${autoOpenSlug}`);
     }
   }
 
@@ -520,7 +520,7 @@ export default async function ContactsPage({ searchParams }: PageProps) {
       // start showing the gold 🏪 pill the moment a friend activates
       // a shop · no UI change required at the card layer.
       hasShop: Boolean(badge),
-      shopHref: badge ? `/nex-native/${badge.slug}` : null,
+      shopHref: badge ? `/${badge.slug}` : null,
       // Mock-persona enrichment · see block above · real accounts
       // leave these undefined and the card omits the city/presence
       // affordances entirely (honest absence).
@@ -583,7 +583,7 @@ export default async function ContactsPage({ searchParams }: PageProps) {
         avatarUrl: b.logoUrl,
         chatHref: `/nex-native/conversations/${b.conversationId}`,
         professionLine: "Shop · you follow",
-        profileHref: b.slug ? `/nex-native/${b.slug}` : null,
+        profileHref: b.slug ? `/${b.slug}` : null,
         unreadCount: b.unread,
       }),
     ),
@@ -639,7 +639,7 @@ export default async function ContactsPage({ searchParams }: PageProps) {
         professionLine: "Invited · waiting for them to accept",
         pending: true,
         hasShop: Boolean(badge),
-        shopHref: badge ? `/nex-native/${badge.slug}` : null,
+        shopHref: badge ? `/${badge.slug}` : null,
       };
     });
 

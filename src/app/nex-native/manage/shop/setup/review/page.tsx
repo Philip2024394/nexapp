@@ -69,7 +69,7 @@ export default async function ShopSetupReviewPage(): Promise<React.JSX.Element> 
     ),
     productCount: products.length,
     shopUrl: existing.slug
-      ? `/nex-native/${existing.slug}`
+      ? `/${existing.slug}`
       : null,
   };
 

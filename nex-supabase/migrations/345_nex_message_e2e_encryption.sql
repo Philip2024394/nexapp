@@ -4,8 +4,18 @@
 -- only E2E architecture so shop-scoped business conversations can run
 -- with the same encryption guarantees as nex_peer_message. Supersedes
 -- the plaintext-only shape sealed in mig 004.
--- DRAFTED · NOT AUTHORISED TO APPLY (owner must say "apply mig 345
--- sandbox" naming kdstoyyeygcopkogqsyv before this runs anywhere).
+--
+-- STATUS: APPLIED to sandbox kdstoyyeygcopkogqsyv on 2026-11-13
+--         10:46:24.912639 UTC. Verified 2026-11-29 via preflight
+--         inspection (see evidence/mig-345-preflight/
+--         inspection-2026-11-29T09-43-10-529Z.json). All 129 rows in
+--         nex_message satisfy the encrypted shape; 0 rows are plaintext.
+--         The CHECK constraint `nex_message_shape_plaintext_or_encrypted`
+--         is actively enforcing XOR.
+--
+--         DO NOT reapply. DO NOT run against production ijvqdvsvwtwxzcqmoqit.
+--         The original DRAFTED header (preserved in git history) was
+--         corrected 2026-11-29 after inspection revealed sandbox state.
 -- -----------------------------------------------------------------------------
 -- Context
 --   NEX has two parallel conversation systems:

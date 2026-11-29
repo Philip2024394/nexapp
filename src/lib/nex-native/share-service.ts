@@ -288,7 +288,7 @@ export async function createFriendShareGrant(
     receiver_bonus_pct: ladder.share_friend_bonus_pct,
     expires_at: expiresAt,
     personal_note: noteTrimmed,
-    open_href: `/nex-native/${input.business_slug}/${input.product_id}/direct`,
+    open_href: `/${input.business_slug}/${input.product_id}/direct`,
   };
 
   const conv = await getOrCreatePeerConversation(
