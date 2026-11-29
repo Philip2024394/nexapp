@@ -135,8 +135,30 @@ export function CoverCatalog({
     setPage(0);
   }, [activeId]);
 
+  // Owner directive 2026-11-29 (second pass) · when the Categories
+  // dropdown sits on its "" (All) option, collapse multi-product
+  // sections to ONE representative card (the first one encountered in
+  // the incoming `products` array — created_at DESC in the live
+  // listing, so this is the newest product per section). Products
+  // without a section_id ("uncategorised") pass through individually
+  // so stray items are never hidden. Tapping the collapsed card
+  // navigates to that product's detail page, which surfaces its
+  // sibling thumbnails under the main image. A specific section pick
+  // (activeId = section uuid) still returns every product in that
+  // section unchanged.
   const filtered = React.useMemo(() => {
-    if (activeId === "" || activeId === ALL_TAB_ID) return products;
+    if (activeId === "" || activeId === ALL_TAB_ID) {
+      const seenSectionIds = new Set<string>();
+      const collapsed: CoverProduct[] = [];
+      for (const p of products) {
+        if (p.section_id) {
+          if (seenSectionIds.has(p.section_id)) continue;
+          seenSectionIds.add(p.section_id);
+        }
+        collapsed.push(p);
+      }
+      return collapsed;
+    }
     return products.filter((p) => p.section_id === activeId);
   }, [activeId, products]);
 

@@ -63,6 +63,39 @@ export default async function Page({
   const business = await businessService.getBusinessById(product.business_id);
   if (!business) notFound();
 
+  // Owner directive 2026-11-29 (second pass) · the storefront
+  // Categories (All) view now collapses each section to one card.
+  // Siblings in the same section are surfaced on the product detail
+  // page as a thumbnail strip under the main image so the buyer can
+  // swap to any item in the category without going back.
+  //
+  // Scope: SAME business · SAME section_id · live only · exclude
+  // self. Products with a null section_id get no sibling strip (no
+  // category to pivot through). Fail-soft to [] so a Supabase blip
+  // never crashes the detail page.
+  const siblingProducts: Array<{
+    id: string;
+    name: string;
+    image_url: string | null;
+  }> = product.section_id
+    ? await productService
+        .listProductsByBusiness(business.id, "live")
+        .then((rows) =>
+          rows
+            .filter(
+              (p) =>
+                p.id !== product.id &&
+                p.section_id === product.section_id,
+            )
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              image_url: p.image_url,
+            })),
+        )
+        .catch(() => [])
+    : [];
+
   const viewer = await resolveSessionWithDevOverride();
   const viewerIsOwner =
     !!viewer && viewer.account.id === business.owner_account_id;
@@ -137,6 +170,7 @@ export default async function Page({
           viewerIsOwner={viewerIsOwner}
           isGuest={isGuest}
           outOfStock={outOfStock}
+          siblingProducts={siblingProducts}
         />
       </main>
     </div>

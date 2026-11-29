@@ -146,6 +146,20 @@ export interface ProductPageClientProps {
     readonly imageUrl: string;
     readonly label?: string | null;
   }> | null;
+  /** Owner directive 2026-11-29 (second pass) · the storefront
+   *  "Categories" (All) view collapses each product section to one
+   *  card. Siblings in the same section surface here as a thumbnail
+   *  strip under the main image so the buyer can pivot to any other
+   *  item in the category without going back to the catalog.
+   *  Each thumb navigates to that sibling's own detail page. Shape
+   *  stays minimal (id + name + image_url) since this strip only
+   *  renders a square image + alt text. Empty / absent → the strip
+   *  does not render. */
+  readonly siblingProducts?: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    readonly image_url: string | null;
+  }>;
 }
 
 export function ProductPageClient({
@@ -158,6 +172,7 @@ export function ProductPageClient({
   rating = null,
   isGuest = false,
   colorVariants = null,
+  siblingProducts = [],
 }: ProductPageClientProps): React.JSX.Element {
   const router = useRouter();
   const [demoNotice, setDemoNotice] = React.useState<string | null>(null);
@@ -878,6 +893,90 @@ export function ProductPageClient({
           </div>
         ) : null}
       </div>
+
+      {/* Owner directive 2026-11-29 (second pass) · sibling-product
+          thumbnail strip. Sits directly under the main gallery so the
+          buyer can pivot to another item in the same category without
+          going back to the catalog (the Categories "All" view now
+          collapses each section to a single lead card · siblings are
+          surfaced here instead of there). Only renders when the
+          server resolved at least one sibling with the SAME
+          section_id. Each thumb is a plain anchor (full-page nav) so
+          intent, scroll, cache and the product-page server render
+          stay predictable. No fabricated images — a sibling with a
+          null image_url shows a labelled placeholder tile. */}
+      {siblingProducts.length > 0 ? (
+        <div
+          data-nex-product-sibling-thumbs
+          role="list"
+          aria-label="More in this category"
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            gap: 8,
+            width: "100%",
+            overflowX: "auto",
+            marginTop: 10,
+            paddingBottom: 4,
+          }}
+        >
+          {siblingProducts.map((sib) => (
+            <a
+              key={`sibling-${sib.id}`}
+              href={`/nex-native/product/${encodeURIComponent(sib.id)}`}
+              role="listitem"
+              data-nex-product-sibling-thumb
+              aria-label={`View ${sib.name}`}
+              style={{
+                width: 72,
+                height: 72,
+                minWidth: 56,
+                minHeight: 56,
+                flexShrink: 0,
+                borderRadius: 12,
+                background: "#fff",
+                border: "1px solid rgba(0,0,0,0.08)",
+                padding: 2,
+                overflow: "hidden",
+                display: "block",
+                textDecoration: "none",
+              }}
+            >
+              {sib.image_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={sib.image_url}
+                  alt={sib.name}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    borderRadius: 10,
+                    display: "block",
+                  }}
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: 10,
+                    fontWeight: 700,
+                    color: "#7D9BC0",
+                    background: PLACEHOLDER_BG,
+                    borderRadius: 10,
+                  }}
+                >
+                  {sib.name.slice(0, 18)}
+                </span>
+              )}
+            </a>
+          ))}
+        </div>
+      ) : null}
 
       {/* ── Title · optional star row · price + stock pill ──────
           Star row is gated on a non-null `rating` prop · the live
