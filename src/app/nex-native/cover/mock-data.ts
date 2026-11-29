@@ -160,6 +160,15 @@ export interface MockCoverContent {
    *  `nex_business.header_logo_url` + a boolean toggle; until it lands
    *  this flows from a per-slug gate in [businessSlug]/page.tsx. */
   headerLogoUrl?: string | null;
+  /** Owner directive 2026-11-29 · optional PNG painted behind the
+   *  text/logo on the right side of the identity badge (opposite the
+   *  portrait circle). X-Rated Tool Belts uses this to stamp the DHL
+   *  cargo-jet cutout silhouette as a shipping-brand cue. Slug-gated
+   *  in `[businessSlug]/page.tsx` until a future owner-approved
+   *  migration adds `nex_business.header_background_url`. Null = no
+   *  background. Rendered as `background-image: contain`, no-repeat,
+   *  right-centered, behind the typed name/logo. */
+  headerBackgroundUrl?: string | null;
 }
 
 export const MARIA_MOCK: MockCoverContent = {

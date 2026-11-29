@@ -202,6 +202,16 @@ export interface CoverIdentityBadgeProps {
    *  city/country reads as plain text directly beneath the hero logo.
    *  Default false keeps the pin on every other template. */
   hideLocationPin?: boolean;
+  /** Owner directive 2026-11-29 · optional decorative image painted
+   *  BEHIND the right-side identity column (header logo / typed name
+   *  / location row). X-Rated Tool Belts uses the DHL Cargo Jet
+   *  cutout so the top-right of the hero header reads as a shipping
+   *  brand story without obscuring the wordmark. Rendered as a CSS
+   *  background on the right-side container · `background-size:
+   *  contain · background-position: right center · no-repeat` so the
+   *  child text/logo paints naturally above. Null / undefined skips
+   *  the layer. */
+  headerBackgroundUrl?: string | null;
 }
 
 /**
@@ -275,8 +285,45 @@ export function CoverIdentityBadge(
           display: "flex",
           alignItems: "center",
           gap: 10,
+          // Owner directive 2026-11-29 (second pass) · the DHL cargo
+          // jet cutout paints as an absolutely-positioned child
+          // anchored to the right edge of the identity row (so it can
+          // overflow the right-side flex column and read 5× larger
+          // than the earlier "contain" render). position:relative
+          // makes this row the positioning context.
+          position: "relative",
         }}
       >
+        {props.headerBackgroundUrl && (
+          <img
+            src={props.headerBackgroundUrl}
+            alt=""
+            aria-hidden
+            data-nex-cover-header-background
+            style={{
+              position: "absolute",
+              right: 0,
+              top: "50%",
+              transform: "translateY(-50%)",
+              // Owner directive 2026-11-29 (second pass) · "5 times
+              // bigger" ≈ the previous contain-fit maxed at ~58px
+              // tall; this scales to ~290px tall so the cargo-jet
+              // silhouette dominates the top-right of the hero
+              // header and overflows the right flex column toward
+              // the card's right edge.
+              height: 290,
+              width: "auto",
+              maxWidth: "none",
+              objectFit: "contain",
+              objectPosition: "right center",
+              pointerEvents: "none",
+              // Keep behind the portrait + name/logo. First child in
+              // paint order already draws under static siblings; the
+              // explicit zIndex:0 makes the intent unambiguous.
+              zIndex: 0,
+            }}
+          />
+        )}
         <div
           style={{
             position: "relative",
@@ -397,7 +444,21 @@ export function CoverIdentityBadge(
             );
           })()}
         </div>
-        <div style={{ minWidth: 0, flex: 1 }}>
+        <div
+          style={{
+            minWidth: 0,
+            flex: 1,
+            // Owner directive 2026-11-29 (second pass) · the DHL cargo
+            // jet cutout is now rendered as an absolute child of the
+            // outer row (see data-nex-cover-header-background above)
+            // so it can scale 5× larger than the identity row and
+            // anchor to the card's right edge. Keep the right column
+            // at zIndex:1 so the logo / name / location paint cleanly
+            // above the decorative layer.
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
           {props.headerLogoUrl ? (
             // Owner directive 2026-11-28 (second pass) · when shop
             // settings have an uploaded header logo, render it in

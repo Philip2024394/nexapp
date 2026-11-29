@@ -846,6 +846,7 @@ export function LayoutProductHeroLandscape({
           size="compact"
           location={content.location}
           headerLogoUrl={content.headerLogoUrl ?? null}
+          headerBackgroundUrl={content.headerBackgroundUrl ?? null}
           hideLocationPin
         />
         <div style={{ marginTop: 20 }}>

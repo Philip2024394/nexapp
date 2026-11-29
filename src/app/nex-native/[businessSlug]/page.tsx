@@ -501,6 +501,15 @@ export default async function PublicShopPage({
       business.slug === "x-rated-tool-belts"
         ? "/nex-native/brand/x-rated-tool-belts-header-logo.png"
         : null,
+    // Owner directive 2026-11-29 · DHL Cargo Jet cutout painted BEHIND
+    // the right-side identity column so the X-Rated Tool Belts header
+    // reads as a shipping brand story under the wordmark. Same slug-
+    // gated pattern as headerLogoUrl / brandStripUrl above · awaits a
+    // future `nex_business.header_background_url` column.
+    headerBackgroundUrl:
+      business.slug === "x-rated-tool-belts"
+        ? "/nex-native/brand/x-rated-tool-belts-header-background.png"
+        : null,
     themeEmojis: themeEmojis.map((row) => ({
       slug: row.slug,
       imageUrl: row.image_url,
