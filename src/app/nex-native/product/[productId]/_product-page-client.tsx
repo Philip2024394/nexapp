@@ -26,7 +26,6 @@
 // No new product system · no new chat system · no schema change.
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { NexProductSpec } from "@/lib/nex-native/types";
 import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-button";
@@ -1069,27 +1068,25 @@ export function ProductPageClient({
           }}
         >
           {siblingProducts.map((sib) => (
-            /* Owner directive 2026-11-30 (fifth pass) · two changes
-               on the sibling-thumbnail strip:
-                 1. drop the white padding/background inside the tile
-                    and switch `object-fit` to `cover` so a landscape
-                    image fills the square without white top/bottom
-                    bars.
-                 2. use next/link with `replace` instead of a plain
-                    <a> so navigating between sibling products does a
-                    clean client-side route swap AND reuses the same
-                    history entry (back always returns to the shop
-                    the buyer started on, not to a stack of sibling
-                    hops). */
-            <Link
+            /* Owner directive 2026-11-30 (sixth pass) · sibling
+               thumbnails no longer navigate to another product
+               page. Tapping one swaps the MAIN gallery image to
+               that sibling's image — same behaviour as tapping a
+               thumbnail from the current product's own gallery
+               strip. Keeps no-white, cover-fit, landscape-safe
+               tiles from the fifth pass. The sibling with no
+               image_url stays a disabled placeholder (nothing to
+               swap in). */
+            <button
               key={`sibling-${sib.id}`}
-              href={`/nex-native/product/${encodeURIComponent(sib.id)}`}
-              replace
-              scroll
-              prefetch={false}
+              type="button"
+              onClick={() => {
+                if (sib.image_url) setActiveImage(sib.image_url);
+              }}
+              disabled={!sib.image_url}
               role="listitem"
               data-nex-product-sibling-thumb
-              aria-label={`View ${sib.name}`}
+              aria-label={`Show ${sib.name} image`}
               style={{
                 width: 72,
                 height: 72,
@@ -1102,7 +1099,7 @@ export function ProductPageClient({
                 padding: 0,
                 overflow: "hidden",
                 display: "block",
-                textDecoration: "none",
+                cursor: sib.image_url ? "pointer" : "default",
               }}
             >
               {sib.image_url ? (
@@ -1136,7 +1133,7 @@ export function ProductPageClient({
                   {sib.name.slice(0, 18)}
                 </span>
               )}
-            </Link>
+            </button>
           ))}
         </div>
       ) : null}
@@ -1903,16 +1900,22 @@ export function ProductPageClient({
                   background:
                     colorCartState === "failed"
                       ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
-                      : colorCartState === "added"
-                        ? "linear-gradient(180deg, #22E37A 0%, #16D66B 100%)"
+                      : colorCartState === "pending" ||
+                          colorCartState === "added"
+                        ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
                         : "#FFFFFF",
                   color:
-                    colorCartState === "failed" ? "#fff" : INK,
+                    colorCartState === "failed" ||
+                    colorCartState === "pending" ||
+                    colorCartState === "added"
+                      ? "#fff"
+                      : INK,
                   border:
                     colorCartState === "failed"
                       ? "1px solid rgba(200,16,46,0.65)"
-                      : colorCartState === "added"
-                        ? "1px solid rgba(22,214,107,0.55)"
+                      : colorCartState === "pending" ||
+                          colorCartState === "added"
+                        ? "1px solid rgba(20,83,45,0.75)"
                         : "1px solid rgba(255,114,0,0.75)",
                   fontSize: 16,
                   fontWeight: 900,
