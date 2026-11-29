@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-11-29T15:32:50.862Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-1.png",
+  "object_path": "x-rated-tool-belts/products/lifting-bags-1.png",
+  "bytes": 817413,
+  "content_type": "image/png",
+  "steps": [
+    {
+      "step": "upsert_section",
+      "section": {
+        "id": "93152dfc-6b3a-4caa-a029-7096e9a3c9fc",
+        "name": "Lifting Bags",
+        "sort_order": 3
+      }
+    },
+    {
+      "step": "upsert_product",
+      "product": {
+        "id": "fe451e7c-9086-46c0-b0a2-b8b22e9b3344",
+        "sku": "XRTB-024",
+        "name": "Heavy-Duty Lifting Bag · PLACEHOLDER NAME",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-1.png",
+        "section_id": "93152dfc-6b3a-4caa-a029-7096e9a3c9fc",
+        "department_id": "tools_diy_construction",
+        "category_id": "access_equipment",
+        "status": "live"
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "id": "fe451e7c-9086-46c0-b0a2-b8b22e9b3344",
+      "sku": "XRTB-024",
+      "name": "Heavy-Duty Lifting Bag · PLACEHOLDER NAME",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-1.png",
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live"
+    }
+  ]
+}
