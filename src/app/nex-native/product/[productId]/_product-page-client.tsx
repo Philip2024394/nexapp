@@ -354,11 +354,28 @@ export function ProductPageClient({
   const descriptionText = (product.description ?? "").trim();
   const hasDescription = descriptionText.length > 0;
   const specEntries = React.useMemo(
-    () => extractSpecEntries(product.spec ?? null, {
-      dispatch_time: product.dispatch_time,
-      sample_request_time: product.sample_request_time,
-    }),
-    [product.spec, product.dispatch_time, product.sample_request_time],
+    () => {
+      // Owner directive 2026-11-30 (seventh pass) · every spec sheet
+      // starts with "Item Ref #<ref>" using the SAME ref-number
+      // formatter the storefront card uses, so the product page and
+      // the shop home page show the same ref. Replaces the removed
+      // yellow badge that used to sit on the hero image.
+      const entries = extractSpecEntries(product.spec ?? null, {
+        dispatch_time: product.dispatch_time,
+        sample_request_time: product.sample_request_time,
+      });
+      const ref = formatProductRefNumber(product.sku, product.id);
+      return ref
+        ? [{ label: "Item Ref #", value: ref }, ...entries]
+        : entries;
+    },
+    [
+      product.spec,
+      product.dispatch_time,
+      product.sample_request_time,
+      product.sku,
+      product.id,
+    ],
   );
   const hasSpecs = specEntries.length > 0;
   const hasExpandable =
@@ -525,6 +542,42 @@ export function ProductPageClient({
         fontFamily: "Inter, system-ui, sans-serif",
       }}
     >
+      {/* Owner directive 2026-11-30 (seventh pass) · heart-beat
+          keyframes for the specs drop-down toggle. Pulsing scale +
+          outer glow makes the orange pill breathe so buyers notice
+          it. Honour prefers-reduced-motion: the pulse disables and
+          the pill stays steady. */}
+      <style>
+        {`
+          @keyframes nex-product-specs-heartbeat {
+            0%, 100% {
+              transform: scale(1);
+              box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.55),
+                          0 2px 6px rgba(0, 0, 0, 0.18);
+            }
+            30% {
+              transform: scale(1.08);
+              box-shadow: 0 0 0 8px rgba(255, 122, 0, 0),
+                          0 2px 10px rgba(0, 0, 0, 0.22);
+            }
+            50% {
+              transform: scale(1.02);
+              box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.0),
+                          0 2px 6px rgba(0, 0, 0, 0.18);
+            }
+            70% {
+              transform: scale(1.05);
+              box-shadow: 0 0 0 5px rgba(255, 122, 0, 0),
+                          0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            [data-nex-product-read-toggle] {
+              animation: none !important;
+            }
+          }
+        `}
+      </style>
       {/* ── Header · shop logo + name (left) · cart + back (right)
           Owner directive 2026-11-16 · per sealed mock the page header
           identifies the seller on the left and keeps the cart popup
@@ -568,14 +621,18 @@ export function ProductPageClient({
               height: 36,
               borderRadius: 999,
               overflow: "hidden",
-              background: "#fff",
+              // Owner directive 2026-11-30 (seventh pass) · shop
+              // profile avatar sits on a black backdrop so a logo
+              // with transparent whitespace (or no logo at all)
+              // reads as a solid disc instead of a white circle.
+              background: "#000",
               border: "1px solid rgba(0,0,0,0.08)",
               display: "grid",
               placeItems: "center",
               flexShrink: 0,
               fontSize: 14,
               fontWeight: 900,
-              color: INK_DIM,
+              color: "#fff",
             }}
           >
             {business.logo_url ? (
@@ -667,7 +724,10 @@ export function ProductPageClient({
           display: "flex",
           flexDirection: "column",
           alignItems: "stretch",
-          gap: 10,
+          // Owner directive 2026-11-30 (seventh pass) · pull the
+          // thumb strip up tight under the main image (was 10px,
+          // now 4px) so the gallery reads as one grouped block.
+          gap: 4,
         }}
       >
         {/* Image branch keeps the owner-sealed <button> → tap-to-enlarge
@@ -773,7 +833,10 @@ export function ProductPageClient({
               aspectRatio: activeImage ? undefined : "4 / 5",
               background: "transparent",
               border: "none",
-              borderRadius: 0,
+              // Owner directive 2026-11-30 (seventh pass) · round the
+              // main hero image corners (16px). overflow:hidden crops
+              // the inner <img> into the rounded frame.
+              borderRadius: 16,
               overflow: "hidden",
               display: "grid",
               placeItems: "center",
@@ -811,38 +874,11 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* Owner directive 2026-11-29 (eleventh pass) · yellow
-                "#NNN" ref badge · pinned top-right of the hero image
-                frame · matches the storefront card badge rendered by
-                CoverProductCard so the merchant sees the same ref
-                number on both surfaces. */}
-            {(() => {
-              const ref = formatProductRefNumber(product.sku, product.id);
-              if (!ref) return null;
-              return (
-                <span
-                  aria-label={`Reference ${ref}`}
-                  data-nex-product-hero-ref-badge
-                  style={{
-                    position: "absolute",
-                    top: 10,
-                    right: 10,
-                    padding: "3px 10px",
-                    borderRadius: 999,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    letterSpacing: "0.04em",
-                    color: "#1A1200",
-                    background: "#FFD500",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
-                    lineHeight: 1.4,
-                    pointerEvents: "none",
-                  }}
-                >
-                  {ref}
-                </span>
-              );
-            })()}
+            {/* Owner directive 2026-11-30 (seventh pass) · hero ref
+                badge removed. The ref number now appears as the first
+                row of the spec sheet ("Item Ref #"). Storefront card
+                badge on the shop home page stays unchanged — same
+                number, two surfaces: card + spec row. */}
           </button>
         )}
 
@@ -1217,15 +1253,23 @@ export function ProductPageClient({
                     padding: 0,
                     marginTop: -2,
                     borderRadius: 999,
-                    background: "rgba(0,0,0,0.04)",
-                    border: "1px solid rgba(0,0,0,0.08)",
-                    color: INK,
+                    // Owner directive 2026-11-30 (seventh pass) ·
+                    // specs toggle is now a heart-beat orange pill
+                    // so buyers notice it. Pulses only while
+                    // collapsed (prompting the open gesture) and
+                    // goes solid once the sheet is expanded.
+                    background: ORANGE,
+                    border: "1px solid rgba(200,75,0,0.9)",
+                    color: "#fff",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
                     transition: "transform 160ms ease",
                     transform: descExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                    animation: descExpanded
+                      ? undefined
+                      : "nex-product-specs-heartbeat 1.6s ease-in-out infinite",
                   }}
                 >
                   <ChevronDown />
