@@ -135,37 +135,50 @@ export function CoverCatalog({
     setPage(0);
   }, [activeId]);
 
-  // Owner directive 2026-11-29 (third pass) · ALWAYS collapse each
-  // product section to ONE representative card in the catalog grid,
-  // regardless of whether the Categories dropdown sits on "" (All)
-  // or on a specific section uuid. The lead card is the first
-  // product encountered per section — since the live listing comes
-  // in `created_at DESC`, that is the newest product in the section
-  // (e.g. Lifting Bags → one card instead of XRTB-024 + XRTB-025).
+  // Owner directive 2026-11-29 (fourth pass) · collapse applies PER
+  // SECTION, not globally. Sections that hold multiple variants of
+  // the same product (e.g. Tool Safety Lanyards · Lifting Bags)
+  // render as ONE lead card in the catalog; the other variants
+  // surface as a thumbnail strip on the lead card's detail page.
+  // Sections that hold distinct products (e.g. Scaffolders Rig
+  // Belts) keep showing every product as its own card.
   //
-  // When a specific section is picked, only that section's lead
-  // card is shown. When "All" is active, one lead card per section
-  // is shown. Products without a section_id ("uncategorised") pass
-  // through individually so stray items are never hidden.
+  // Until a `collapse_to_lead boolean` column lands on
+  // `nex_product_section` (future owner-approved migration) the
+  // collapse list is a hardcoded set of section UUIDs, same slug-
+  // gated-override pattern already in use for product image /
+  // brand-strip / header-logo overrides in `[businessSlug]/page.tsx`.
   //
-  // The sibling thumbnail strip on the product detail page
-  // (`/nex-native/product/<id>`) surfaces every other live product
-  // in the same section so the buyer can still pivot to any item
-  // without going back to the catalog.
+  // To collapse a new section: add its uuid here. To uncollapse:
+  // remove it. Non-X-Rated shops are unaffected because their
+  // section ids are not in this set.
+  const COLLAPSE_SECTION_IDS: ReadonlySet<string> = React.useMemo(
+    () =>
+      new Set<string>([
+        // X-Rated Tool Belts · Tool Safety Lanyards
+        "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        // X-Rated Tool Belts · Lifting Bags
+        "93152dfc-6b3a-4caa-a029-7096e9a3c9fc",
+      ]),
+    [],
+  );
+
   const filtered = React.useMemo(() => {
     const isAllTab = activeId === "" || activeId === ALL_TAB_ID;
-    const sectionScope = isAllTab ? products : products.filter((p) => p.section_id === activeId);
-    const seenSectionIds = new Set<string>();
-    const collapsed: CoverProduct[] = [];
+    const sectionScope = isAllTab
+      ? products
+      : products.filter((p) => p.section_id === activeId);
+    const seenCollapsedSectionIds = new Set<string>();
+    const result: CoverProduct[] = [];
     for (const p of sectionScope) {
-      if (p.section_id) {
-        if (seenSectionIds.has(p.section_id)) continue;
-        seenSectionIds.add(p.section_id);
+      if (p.section_id && COLLAPSE_SECTION_IDS.has(p.section_id)) {
+        if (seenCollapsedSectionIds.has(p.section_id)) continue;
+        seenCollapsedSectionIds.add(p.section_id);
       }
-      collapsed.push(p);
+      result.push(p);
     }
-    return collapsed;
-  }, [activeId, products]);
+    return result;
+  }, [activeId, products, COLLAPSE_SECTION_IDS]);
 
   // Owner directive 2026-10-22 · Ask-Seller slice 4 · after the filter
   // resolves, advance the page to the one containing the highlighted
