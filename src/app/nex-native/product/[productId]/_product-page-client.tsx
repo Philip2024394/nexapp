@@ -664,7 +664,15 @@ export function ProductPageClient({
               maxWidth: 170,
             }}
           >
-            {business.display_name}
+            {/* Owner directive 2026-11-30 (eighth pass) · product page
+                header shows the short name "Rated Belts" for the
+                X-Rated Tool Belts shop. Other shops still render their
+                own display_name verbatim. The business.display_name
+                record itself is NOT edited — this is a product-page
+                header label only. */}
+            {business.slug === "x-rated-tool-belts"
+              ? "Rated Belts"
+              : business.display_name}
           </span>
         </a>
 
