@@ -27,6 +27,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import * as businessService from "@/lib/nex-native/business-service";
+import { extractColors } from "@/lib/nex-native/catalogue/colors-spec";
 // Owner directive 2026-11-13 · the public shop country flag was
 // hard-coded to "IE" so Indonesian shops (Rosa / Tri) rendered with
 // the 🇮🇪 flag. Load the owner account so we can read their
@@ -381,17 +382,24 @@ export default async function PublicShopPage({
     stock_status: p.stock_status,
     section_id: p.section_id ?? null,
     description: p.description,
-    // Owner directive 2026-11-28 (fortieth pass) · placeholder colour
-    // variants for the first X-Rated Tool Belts product · maroon /
-    // coffee / black / tanned leather tones · rendered as small round
-    // dots to the left of the price pill on Template 15. Same slug-
-    // gated pattern as the image override above · until a shop-settings
-    // "product colours" field lands, every X-Rated product gets the
-    // same four so the design reads as intended.
-    colors:
-      business.slug === "x-rated-tool-belts"
-        ? ["#6B1E2C", "#4B2E1F", "#0A0A0A", "#B48A5E"]
-        : undefined,
+    // Owner directive 2026-11-30 · the storefront card now reads each
+    // product's REAL `__colors` substrate first, so the 30 kg - 50 kg
+    // Lifting Bag renders Red / Orange / Blue and the Safety Elastic
+    // Lanyards render the seller-authored five. The 2026-11-28
+    // slug-gated placeholder (four leather tones) is kept only as a
+    // fall-back for X-Rated products that still have no `__colors`
+    // authored, so the design never reads as an empty strip.
+    colors: (() => {
+      const real = extractColors(p.spec ?? null)
+        ?.entries.slice()
+        .sort((a, b) => a.position - b.position)
+        .map((e) => e.hex);
+      if (real && real.length > 0) return real;
+      if (business.slug === "x-rated-tool-belts") {
+        return ["#6B1E2C", "#4B2E1F", "#0A0A0A", "#B48A5E"];
+      }
+      return undefined;
+    })(),
   }));
 
   // Owner directive 2026-11-28 (eleventh pass) · thread the real

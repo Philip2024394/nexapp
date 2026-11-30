@@ -399,6 +399,20 @@ const YOUR_NEX_ROWS: ReadonlyArray<MenuRow> = [
     href: "/nex-native/manage/orders",
     locked: false,
   },
+  // Owner directive 2026-11-30 · Shipment Center · cream-background
+  // landing with a cinematic DHL cargo-jet flyover. Sits next to My
+  // Orders because fulfilment / shipping is the natural next step
+  // after an order is confirmed. Route resolves to
+  // /nex-native/manage/shipment-center/page.tsx (created in same
+  // cycle). No entitlement gate at the drawer row · the page itself
+  // is the sealed enforcement point in follow-up cycles.
+  {
+    key: "shipment-center",
+    label: "Shipment Center",
+    subtitle: "Track parcels · freight · routes",
+    href: "/nex-native/manage/shipment-center",
+    locked: false,
+  },
   // Owner directive 2026-11-18 · Wholesale catalogue. Sellers with an
   // active Shop subscription can expose their existing products as a
   // trade-only view with quantity-based pricing and seller-approved

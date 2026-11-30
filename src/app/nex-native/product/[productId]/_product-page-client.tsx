@@ -36,6 +36,7 @@ import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-butt
 // writes one cart line per non-zero colour (dedupe key varies by
 // `variants: ["Colour: <name>"]` so each colour is its own line).
 import { extractColors } from "@/lib/nex-native/catalogue/colors-spec";
+import { extractSizes } from "@/lib/nex-native/catalogue/sizes-spec";
 import {
   NEX_CART_STORAGE_KEY,
   type NexCartItem,
@@ -53,6 +54,11 @@ import { formatProductRefNumber } from "@/app/nex-native/cover/primitives";
 // resumes the intended action after authentication.
 import { NexAuthGateBanner } from "@/components/nex-native/auth-gate/_nex-auth-gate-banner-client";
 import { buildSignedOutNextPath } from "@/lib/nex-native/business-chat/anon-next-path";
+// Owner directive 2026-11-30 · the inline <dl> that used to render the
+// spec entries is replaced by a reusable, professional specification
+// sheet component shared across NEX Shop. Same data (specEntries) ·
+// new presentation (two-column, grouped, premium catalogue look).
+import { ProductSpecificationSheet } from "@/lib/nex-native/catalogue/product-specification-sheet";
 // Owner-authorised 2026-11-16 · MOCK-ONLY review-demo integration.
 // Reviews state is read via a hook · when the explicit demo flag is
 // off the hook returns a zero-count summary and the rating row stays
@@ -325,9 +331,60 @@ export function ProductPageClient({
     [product.spec],
   );
   const hasColorPicker = colorEntries.length > 0;
+
+  // Owner directive 2026-11-30 · sealed `__sizes` substrate drives a
+  // segmented "which size?" control that lives ABOVE the colours block
+  // and overrides the unit price for every cart line a buyer builds.
+  // Default selection is the lowest-position entry (seller-controlled);
+  // the product base `price_pence` stays as the fall-back when no
+  // size substrate exists.
+  const sizeEntries = React.useMemo(
+    () =>
+      [...(extractSizes(product.spec ?? null)?.entries ?? [])].sort(
+        (a, b) => a.position - b.position,
+      ),
+    [product.spec],
+  );
+  const hasSizePicker = sizeEntries.length > 0;
+  const [selectedSizeName, setSelectedSizeName] = React.useState<string | null>(
+    () => sizeEntries[0]?.name ?? null,
+  );
+  const selectedSize = React.useMemo(
+    () =>
+      sizeEntries.find((s) => s.name === selectedSizeName) ??
+      sizeEntries[0] ??
+      null,
+    [sizeEntries, selectedSizeName],
+  );
+  const effectivePricePence =
+    selectedSize?.price_pence ?? product.price_pence;
+  const effectivePriceLabel = React.useMemo(() => {
+    // If there is no size substrate, keep the server-rendered priceLabel
+    // verbatim (preserves existing behaviour for every other product).
+    if (!hasSizePicker) return priceLabel;
+    try {
+      return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: product.currency,
+        maximumFractionDigits: 2,
+      }).format(effectivePricePence / 100);
+    } catch {
+      return `${product.currency} ${(effectivePricePence / 100).toFixed(2)}`;
+    }
+  }, [hasSizePicker, priceLabel, product.currency, effectivePricePence]);
   const [colorQuantities, setColorQuantities] = React.useState<
     Record<string, number>
   >({});
+  // Owner directive 2026-11-30 · for size-bearing products (30 kg -
+  // 50 kg Lifting Bag) the buyer must be able to build two separate
+  // shops: "30 kg in the three colours" OR "50 kg in the three
+  // colours". Clear per-colour quantities whenever the selected size
+  // changes so colours chosen for 30 kg never silently fold into the
+  // 50 kg Add-N-to-Cart press. Ignored when there is no size picker.
+  React.useEffect(() => {
+    if (!hasSizePicker) return;
+    setColorQuantities({});
+  }, [hasSizePicker, selectedSizeName]);
   const totalSelectedColorQty = React.useMemo(() => {
     let t = 0;
     for (const n of Object.values(colorQuantities)) t += n || 0;
@@ -336,7 +393,11 @@ export function ProductPageClient({
   const [colorCartState, setColorCartState] = React.useState<
     "idle" | "pending" | "added" | "failed"
   >("idle");
-  const specsRef = React.useRef<HTMLDListElement | null>(null);
+  // Owner directive 2026-11-30 · ref attaches to the
+  // ProductSpecificationSheet's outer <section> (HTMLElement) so the
+  // 2026-11-16 scroll-into-view behaviour still works after the spec
+  // block was reskinned.
+  const specsRef = React.useRef<HTMLElement | null>(null);
   // Owner directive 2026-11-16 · when the buyer taps the chevron the
   // newly-revealed spec table lives below the viewport fold. Scroll it
   // into view so the user doesn't have to hunt for it. Runs after the
@@ -453,7 +514,15 @@ export function ProductPageClient({
         }
       }
       for (const p of picked) {
-        const variants = [`Colour: ${p.name}`];
+        // Owner directive 2026-11-30 · when the product carries a
+        // `__sizes` substrate, every cart line also records the
+        // selected size. The cart dedupe key is
+        // `shop_id::id::sorted(variants)`, so lines with different
+        // sizes (e.g. 30 kg Red vs 50 kg Red) dedupe independently
+        // and each carries its own effective unit price.
+        const variants = selectedSize
+          ? [`Size: ${selectedSize.name}`, `Colour: ${p.name}`]
+          : [`Colour: ${p.name}`];
         const dedupeKey = `${business.id}::${product.id}::${variants
           .slice()
           .sort()
@@ -486,7 +555,7 @@ export function ProductPageClient({
             shop_lat: null,
             shop_lng: null,
             name: product.name,
-            price_pence: product.price_pence,
+            price_pence: effectivePricePence,
             currency: product.currency,
             image_url: product.image_url,
             quantity: p.qty,
@@ -519,13 +588,14 @@ export function ProductPageClient({
     colorCartState,
     colorEntries,
     colorQuantities,
+    selectedSize,
+    effectivePricePence,
     business.id,
     business.slug,
     business.owner_account_id,
     business.display_name,
     product.id,
     product.name,
-    product.price_pence,
     product.currency,
     product.image_url,
   ]);
@@ -1290,86 +1360,16 @@ export function ProductPageClient({
                 existing category/upload system persists). Nothing
                 hard-coded. */}
             {descExpanded && hasSpecs ? (
-              // Owner directive 2026-11-29 (fourteenth pass) · spec
-              // block redesigned for readability · each entry is now
-              // a vertical row (label stacked above the value) so a
-              // long list of bullets doesn't squeeze against a narrow
-              // label column. Arrays render as a real <ul> bullet
-              // list · scalar strings render as a single line. Spec
-              // entries are separated by a thin hairline so the eye
-              // can track rows on a dense product page.
-              <dl
-                ref={specsRef}
-                data-nex-product-specs
-                style={{
-                  margin: "12px 0 0",
-                  scrollMarginTop: 16,
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  background: "rgba(0,0,0,0.03)",
-                  border: "1px solid rgba(0,0,0,0.06)",
-                  display: "grid",
-                  gridTemplateColumns: "1fr",
-                  rowGap: 14,
-                  fontSize: 13,
-                  lineHeight: 1.5,
-                }}
-              >
-                {specEntries.map((entry, i) => {
-                  const isArr = Array.isArray(entry.value);
-                  return (
-                    <div
-                      key={entry.label}
-                      style={{
-                        display: "grid",
-                        gap: 6,
-                        paddingTop: i === 0 ? 0 : 10,
-                        borderTop:
-                          i === 0 ? "none" : "1px solid rgba(0,0,0,0.06)",
-                      }}
-                    >
-                      <dt
-                        style={{
-                          fontWeight: 800,
-                          fontSize: 11,
-                          letterSpacing: "0.08em",
-                          textTransform: "uppercase",
-                          color: INK,
-                        }}
-                      >
-                        {entry.label}
-                      </dt>
-                      {isArr ? (
-                        <dd style={{ margin: 0 }}>
-                          <ul
-                            style={{
-                              margin: 0,
-                              paddingLeft: 18,
-                              color: INK_DIM,
-                              display: "grid",
-                              rowGap: 4,
-                              listStyle: "disc",
-                            }}
-                          >
-                            {(entry.value as readonly string[]).map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                        </dd>
-                      ) : (
-                        <dd
-                          style={{
-                            margin: 0,
-                            color: INK_DIM,
-                          }}
-                        >
-                          {entry.value as string}
-                        </dd>
-                      )}
-                    </div>
-                  );
-                })}
-              </dl>
+              // Owner directive 2026-11-30 · the inline spec <dl> is
+              // replaced by `ProductSpecificationSheet` · a premium,
+              // grouped, two-column spec chart reused across NEX
+              // Shop. Same data (specEntries) · new presentation.
+              // Container still owns the scroll-into-view ref so the
+              // 2026-11-16 open-and-scroll behaviour is preserved.
+              <ProductSpecificationSheet
+                scrollRef={specsRef}
+                entries={specEntries}
+              />
             ) : null}
 
           </section>
@@ -1440,7 +1440,7 @@ export function ProductPageClient({
                 lineHeight: 1,
               }}
             >
-              {priceLabel}
+              {effectivePriceLabel}
             </div>
             <div
               data-nex-product-postage-note
@@ -1628,19 +1628,25 @@ export function ProductPageClient({
                 Ask Question
               </button>
             ) : isGuest ? (
+              /* Owner directive 2026-11-30 · COMPOSE-FIRST entry · F3
+                 supersedes the auth-gate modal on guest Ask Question.
+                 Route directly to the product-context anon chat preview
+                 so the composer is immediately usable. The registration
+                 popup fires only AFTER the customer writes their
+                 question and presses Send (inside _anon-preview.tsx),
+                 never at open-chat time. Preserves product context via
+                 the `product` query param consumed by the chat preview. */
               <button
                 type="button"
                 data-nex-product-ask-seller
                 data-nex-product-ask-seller-guest
-                aria-label="Ask question about this product · sign in required"
+                aria-label="Ask question about this product"
                 onClick={() =>
-                  setAuthGate({
-                    featureName: "Ask Question",
-                    returnTo: buildSignedOutNextPath(
-                      business.slug,
+                  router.push(
+                    `/nex-native/${business.slug}/chat?product=${encodeURIComponent(
                       product.id,
-                    ),
-                  })
+                    )}`,
+                  )
                 }
                 style={{
                   width: "100%",
@@ -1704,6 +1710,138 @@ export function ProductPageClient({
               </form>
             )}
 
+            {/* Owner directive 2026-11-30 · segmented size picker
+                for products carrying the sealed `__sizes` substrate
+                (30 kg - 50 kg Lifting Bag: 30 kg £10.99 / 50 kg
+                £12.99). Selecting a size swaps the displayed unit
+                price AND the unit price of every cart line the buyer
+                drops from the colour stepper below. Order -3 parks
+                this control at the very top of the primary-CTA
+                stack · above the colour block (-2) and the Add N to
+                Cart button (-1). Rendered only when live, not demo. */}
+            {hasSizePicker && !outOfStock && !demoMode ? (
+              <div
+                data-nex-product-sizes-block
+                style={{
+                  order: -3,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  padding: "14px 14px 12px",
+                  background: "#EEF1F4",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  borderRadius: 14,
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.04)",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 900,
+                      color: INK,
+                      letterSpacing: "0.01em",
+                    }}
+                  >
+                    Size
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: INK_DIM,
+                    }}
+                  >
+                    {selectedSize
+                      ? `${selectedSize.name} selected · price updates below`
+                      : "pick a size"}
+                  </span>
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label="Size"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: `repeat(${Math.min(
+                      sizeEntries.length,
+                      2,
+                    )}, minmax(0, 1fr))`,
+                    gap: 8,
+                  }}
+                >
+                  {sizeEntries.map((s) => {
+                    const active = selectedSize?.name === s.name;
+                    let sizeLabel: string;
+                    try {
+                      sizeLabel = new Intl.NumberFormat("en-IE", {
+                        style: "currency",
+                        currency: product.currency,
+                        maximumFractionDigits: 2,
+                      }).format(s.price_pence / 100);
+                    } catch {
+                      sizeLabel = `${product.currency} ${(
+                        s.price_pence / 100
+                      ).toFixed(2)}`;
+                    }
+                    return (
+                      <button
+                        key={`size-${s.name}`}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-nex-product-size
+                        data-nex-product-size-name={s.name}
+                        data-nex-product-size-active={active ? "1" : "0"}
+                        onClick={() => setSelectedSizeName(s.name)}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 2,
+                          minHeight: 56,
+                          padding: "10px 12px",
+                          borderRadius: 12,
+                          border: active
+                            ? `2px solid ${ORANGE}`
+                            : "1.5px solid rgba(0,0,0,0.14)",
+                          background: active ? "#FFFFFF" : "#F7F8FA",
+                          color: INK,
+                          fontWeight: 900,
+                          cursor: "pointer",
+                          boxShadow: active
+                            ? `0 4px 10px ${ORANGE}33`
+                            : "0 1px 2px rgba(0,0,0,0.04)",
+                          transition:
+                            "background 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
+                        }}
+                      >
+                        <span style={{ fontSize: 15, lineHeight: 1 }}>
+                          {s.name}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 800,
+                            color: active ? ORANGE : INK_DIM,
+                            lineHeight: 1.1,
+                          }}
+                        >
+                          {sizeLabel}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
             {/* Owner directive 2026-11-30 · per-colour quantity
                 stepper for products carrying the sealed `__colors`
                 substrate (Tool Safety Lanyards: Black / Yellow /
@@ -1755,7 +1893,9 @@ export function ProductPageClient({
                       letterSpacing: "0.01em",
                     }}
                   >
-                    Colors Available
+                    {hasSizePicker && selectedSize
+                      ? `Colors Available · ${selectedSize.name}`
+                      : "Colors Available"}
                   </span>
                   <span
                     style={{
@@ -1765,7 +1905,9 @@ export function ProductPageClient({
                     }}
                   >
                     {totalSelectedColorQty === 0
-                      ? "select quantity per color"
+                      ? hasSizePicker && selectedSize
+                        ? `select quantity per color at ${selectedSize.name}`
+                        : "select quantity per color"
                       : `${totalSelectedColorQty} selected`}
                   </span>
                 </div>

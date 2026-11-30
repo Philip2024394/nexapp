@@ -322,6 +322,78 @@ export default async function OurStoryPage({
         location={headerLocation}
       />
 
+      {/* Owner directive 2026-11-30 · hero avatar moved here from the
+          Shipment Center page. Circular "profile image" with the
+          rotating Earth globe as the inner texture + the X-Rated
+          brand logo as a static overlay in front. The globe spins;
+          the X logo stays still. Clipped via borderRadius +
+          overflow:hidden on the outer frame. */}
+      <style>{`
+        @keyframes nex-our-story-globe-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [data-nex-our-story-globe] { animation: none !important; }
+        }
+      `}</style>
+      <div
+        aria-hidden
+        style={{
+          margin: "24px auto 0",
+          width: 140,
+          height: 140,
+          position: "relative",
+          borderRadius: "50%",
+          overflow: "hidden",
+          border: `3px solid ${PALETTE.accent}`,
+          boxShadow: "0 10px 24px rgba(10, 20, 30, 0.28)",
+          background:
+            "radial-gradient(circle at 35% 30%, rgba(255,253,244,0.9), rgba(245,240,220,0.6) 60%, rgba(31,42,26,0.15) 100%)",
+          pointerEvents: "none",
+        }}
+      >
+        {/* Rotating globe · fills the circle, spins continuously. */}
+        <div
+          data-nex-our-story-globe
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: "url('/nex-native/shipment-center-globe.png')",
+            backgroundSize: "cover",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center center",
+            animation: "nex-our-story-globe-spin 60s linear infinite",
+            willChange: "transform",
+          }}
+        />
+        {/* Static X-Rated Tool Belts logo overlay · stays centred
+            while the globe rotates underneath. */}
+        {headerLogoUrl ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "grid",
+              placeItems: "center",
+              padding: 18,
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                backgroundImage: `url('${headerLogoUrl}')`,
+                backgroundSize: "contain",
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "center center",
+                filter: "drop-shadow(0 2px 4px rgba(10, 20, 30, 0.35))",
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+
       <div
         style={{
           maxWidth: 720,

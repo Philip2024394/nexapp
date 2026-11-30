@@ -610,17 +610,21 @@ export function ProductDetailSheet({
               action={openShopChatWithProduct}
               style={{ display: "contents" }}
               onSubmit={(e) => {
-                // Stage 4 · 2026-11-14 · anon viewers get the
-                // polished in-sheet popup instead of a full-page
-                // bounce to /sign-in. We preventDefault the form
-                // submit so the action never fires; the popup's
-                // Create / Sign-in links carry the Stage 3 `next=`
-                // shape (built fresh below) and complete the
-                // round-trip. Signed-in viewers skip the branch
-                // and submit through to openShopChatAction.
+                // Owner directive 2026-11-30 · F3 COMPOSE-FIRST entry.
+                // Anon viewers now route to the product-context anon
+                // chat preview so the composer is immediately usable.
+                // The inline registration popup fires only AFTER the
+                // customer writes their question and presses Send
+                // (inside _anon-preview.tsx), never at open-chat time.
+                // Signed-in viewers continue to submit through to
+                // openShopChatAction (unchanged).
                 if (!isSignedIn) {
                   e.preventDefault();
-                  setRegistrationPopupOpen(true);
+                  router.push(
+                    `/nex-native/${shopSlug}/chat?product=${encodeURIComponent(
+                      product.id,
+                    )}`,
+                  );
                 }
               }}
             >

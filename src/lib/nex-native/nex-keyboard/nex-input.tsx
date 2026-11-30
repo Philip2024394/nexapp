@@ -24,6 +24,7 @@
 // 0 ships the wrapper + the sandbox only.
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { JokerKeypad } from "@/app/nex-native/chat-standard/_joker-keypad";
 import { isNexKeypadSupported } from "./is-nex-keypad-supported";
 
@@ -205,37 +206,57 @@ export function NexInput({
           nativeProps.onClick?.(e);
         }}
       />
-      {keypadActive && keypadEverOpened ? (
-        <JokerKeypad
-          open={keypadOpen}
-          value={value}
-          onChange={(next) => {
-            if (maxLength !== undefined && next.length > maxLength) {
-              onChange(next.slice(0, maxLength));
-              return;
-            }
-            onChange(next);
-          }}
-          onSend={() => {
-            /* NexInput never uses chat mode · onSend is a no-op
-               fallback that should not be reached. Caller provides
-               onEnter for single-line Enter semantics. */
-          }}
-          onEnter={onEnter}
-          onClose={closeKeypad}
-          mode="single-line"
-          planes={planes}
-          initialPlane={initialPlane}
-          // Owner directive 2026-11-03 · do NOT fall back to #00AFFF here ·
-          // that inline override wins over the `:root` CSS vars emitted
-          // by _world-stylesheet.tsx so Ireland's `WORLD_KEYPAD_ACCENT`
-          // (Orange) was being masked by a hard-coded blue. Passing
-          // undefined lets the keypad's paletteVars=={} branch fire so
-          // the Ireland :root cascade applies.
-          accentColor={accentColor}
-          maxLength={maxLength}
-        />
-      ) : null}
+      {keypadActive && keypadEverOpened && typeof document !== "undefined"
+        ? createPortal(
+            /* Owner directive 2026-11-30 · ROOT CAUSE FIX for the
+               anon-chat composer "keypad does not open when I tap the
+               text field" defect. The JokerKeypad is `position:
+               absolute; bottom: 0`, so its render position is
+               anchored to the nearest positioned ancestor. When
+               NexInput is mounted inside a caller's `position: sticky`
+               composer (anon shop chat composer div), that sticky div
+               becomes the containing block and the keypad was being
+               anchored INSIDE a ~44 px high sticky row — effectively
+               invisible or clipped. Portalling into document.body
+               detaches the keypad from any caller-side positioning
+               context so it always anchors to the viewport (or the
+               phone silhouette frame on desktop, which itself is
+               positioned relative). No visual change for the
+               chat-standard composer (it mounts JokerKeypad directly,
+               not via NexInput). Safe on SSR via the
+               `typeof document !== "undefined"` guard. */
+            <JokerKeypad
+              open={keypadOpen}
+              value={value}
+              onChange={(next) => {
+                if (maxLength !== undefined && next.length > maxLength) {
+                  onChange(next.slice(0, maxLength));
+                  return;
+                }
+                onChange(next);
+              }}
+              onSend={() => {
+                /* NexInput never uses chat mode · onSend is a no-op
+                   fallback that should not be reached. Caller provides
+                   onEnter for single-line Enter semantics. */
+              }}
+              onEnter={onEnter}
+              onClose={closeKeypad}
+              mode="single-line"
+              planes={planes}
+              initialPlane={initialPlane}
+              // Owner directive 2026-11-03 · do NOT fall back to #00AFFF here ·
+              // that inline override wins over the `:root` CSS vars emitted
+              // by _world-stylesheet.tsx so Ireland's `WORLD_KEYPAD_ACCENT`
+              // (Orange) was being masked by a hard-coded blue. Passing
+              // undefined lets the keypad's paletteVars=={} branch fire so
+              // the Ireland :root cascade applies.
+              accentColor={accentColor}
+              maxLength={maxLength}
+            />,
+            document.body,
+          )
+        : null}
     </>
   );
 }

@@ -20,11 +20,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-// Stage 7 · item 5 · 2026-11-14 · shared polished Stage-4 modal ·
-// replaces the inline SignupPopup that used to live at the bottom
-// of this file. Same honesty copy as the Product Detail Sheet and
-// the shop cover FAB · one shape across every anon entry point.
-import { ShopChatRegistrationPopup } from "@/components/nex-native/business-chat/ShopChatRegistrationPopup";
+// Owner directive 2026-11-30 · supersedes the 2026-11-29 identity-
+// before-send seal. Compose-first popup collects name/email/country-
+// dial/phone/password INLINE and submits straight to
+// createNexAccountAction. The draft the customer just typed is
+// stashed in sessionStorage before the popup opens (see requestSignup
+// below) and auto-delivered by /conversations/<id> on arrival.
+import { ShopChatInlineRegistrationPopup } from "@/components/nex-native/business-chat/ShopChatInlineRegistrationPopup";
 // Owner directive 2026-11-29 · activate the sealed NEX keypad for
 // anonymous customers in every shop (including X-Rated Belts). The
 // NexInput wrapper decides automatically via isNexKeypadSupported()
@@ -213,7 +215,11 @@ export function AnonymousChatPreview({
               position: "absolute",
               inset: -2,
               borderRadius: "50%",
-              border: "2px solid #22C55E",
+              // Owner directive 2026-11-30 · ping + rim switched from
+              // online-green to orange so the header matches the shop's
+              // accent instead of signalling "online" (anon preview has
+              // no live presence signal to make honestly).
+              border: "2px solid #F97316",
               opacity: 0.85,
               animation:
                 "nex-anon-ping 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite",
@@ -232,7 +238,9 @@ export function AnonymousChatPreview({
                 width: 48,
                 height: 48,
                 borderRadius: "50%",
-                border: "2.5px solid #22C55E",
+                // Owner directive 2026-11-30 · logo rim orange to match
+                // the ping colour change above (no live presence signal).
+                border: "2.5px solid #F97316",
                 objectFit: "cover",
                 display: "block",
               }}
@@ -246,7 +254,9 @@ export function AnonymousChatPreview({
                 height: 48,
                 borderRadius: "50%",
                 background: "rgba(255,255,255,0.08)",
-                border: "2.5px solid #22C55E",
+                // Owner directive 2026-11-30 · placeholder rim orange
+                // to match the live logo path above.
+                border: "2.5px solid #F97316",
               }}
             />
           )}
@@ -289,7 +299,13 @@ export function AnonymousChatPreview({
               textShadow: "0 1px 3px rgba(0,0,0,0.6)",
             }}
           >
-            {businessDisplayName}
+            {/* Owner directive 2026-11-30 · slug-gated header label.
+                Owner asked the header for x-rated-tool-belts to read
+                "Ratedbelts" while the welcome panel below still greets
+                with the full display name. */}
+            {businessSlug === "x-rated-tool-belts"
+              ? "Ratedbelts"
+              : businessDisplayName}
           </div>
           <div
             style={{
@@ -404,9 +420,14 @@ export function AnonymousChatPreview({
             Ask about any product · the shop will reply right here.
           </div>
           <div style={{ fontSize: 11.5, color: "#3C4858" }}>
-            Tip · create your free NEX account so you can send your message
-            and receive the shop's reply. All messages are end-to-end
-            encrypted.
+            {/* Owner directive 2026-11-30 · tip emphasises continuity
+                (receive replies, pick the conversation back up next
+                visit) rather than "send your message", since the
+                anonymous-first flow now lets the question post before
+                account capture. */}
+            Tip · create your free NEX account so you can receive replies
+            and pick the conversation back up next time you visit. All
+            messages are end-to-end encrypted.
           </div>
         </div>
       </div>
@@ -545,7 +566,7 @@ export function AnonymousChatPreview({
       ) : null}
 
       {popupOpen ? (
-        <ShopChatRegistrationPopup
+        <ShopChatInlineRegistrationPopup
           shopName={businessDisplayName}
           shopSlug={businessSlug}
           productId={confirmedProductId}

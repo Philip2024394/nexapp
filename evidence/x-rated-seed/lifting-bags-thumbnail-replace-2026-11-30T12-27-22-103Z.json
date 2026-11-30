@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-11-30T12:27:20.068Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-3-2026-11-30.png",
+  "object_path": "x-rated-tool-belts/products/lifting-bags-3-2026-11-30.png",
+  "bytes": 868478,
+  "content_type": "image/png",
+  "target_sku": "XRTB-025",
+  "target_product_id": "b43fbd26-29f8-4803-a668-98cae9beb664",
+  "steps": [
+    {
+      "step": "before",
+      "row": {
+        "id": "b43fbd26-29f8-4803-a668-98cae9beb664",
+        "sku": "XRTB-025",
+        "name": "30 kg - 50 kg Lifting Bag",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-2-2026-11-30.png"
+      }
+    },
+    {
+      "step": "after",
+      "row": {
+        "id": "b43fbd26-29f8-4803-a668-98cae9beb664",
+        "sku": "XRTB-025",
+        "name": "30 kg - 50 kg Lifting Bag",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-3-2026-11-30.png",
+        "status": "live"
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "sku": "XRTB-025",
+      "name": "30 kg - 50 kg Lifting Bag",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-3-2026-11-30.png",
+      "created_at": "2026-11-29T15:58:58.999Z"
+    },
+    {
+      "sku": "XRTB-024",
+      "name": "50 kg Lifting Bag",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/lifting-bags-1.png",
+      "created_at": "2026-11-29T15:32:52.838Z"
+    }
+  ]
+}

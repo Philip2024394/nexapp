@@ -1050,7 +1050,12 @@ export function BusinessConversationClient({
            data-nex-biz-conv-pending-product-send
            aria-label={
              productShareLocked
-               ? "Waiting for shop reply before sharing another product"
+               ? // Owner directive 2026-11-30 · wording changed from
+                 // "Waiting for shop reply" to "Post your question
+                 // below" so the locked state invites the customer to
+                 // keep the conversation going instead of implying
+                 // they must wait passively.
+                 "Post your question below"
                : "Send this product as a message to the shop"
            }
            disabled={
@@ -1082,7 +1087,9 @@ export function BusinessConversationClient({
            {pendingProductSending
              ? "Sending…"
              : productShareLocked
-               ? "Waiting for shop reply"
+               ? /* Owner directive 2026-11-30 · copy change · see
+                    aria-label above for rationale. */
+                 "Post your question below"
                : "Send to shop"}
          </button>
          {pendingProductError ? (

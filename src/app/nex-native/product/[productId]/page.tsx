@@ -23,6 +23,10 @@ import * as productService from "@/lib/nex-native/product-service";
 import * as businessService from "@/lib/nex-native/business-service";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { stripWholesaleFromSpec } from "@/lib/nex-native/catalogue/strip-wholesale";
+import {
+  PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID,
+  resolveFamilyLeadId,
+} from "@/lib/nex-native/catalogue/product-family-overrides";
 import { ProductPageClient } from "./_product-page-client";
 
 export const runtime = "nodejs";
@@ -73,6 +77,15 @@ export default async function Page({
   // self. Products with a null section_id get no sibling strip (no
   // category to pivot through). Fail-soft to [] so a Supabase blip
   // never crashes the detail page.
+  // Owner directive 2026-11-30 · when the current product belongs to
+  // a declared product family (see
+  // `catalogue/product-family-overrides.ts`), scope sibling thumbnails
+  // to OTHER members of the same family — NOT every product in the
+  // section. Products in separate families inside the same section
+  // (e.g. Safety Elastic Lanyards vs Spiral Lanyards inside Tool
+  // Safety Lanyards) must not cross-reference each other. Products
+  // with no declared family keep the legacy per-section behaviour.
+  const currentFamilyLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(product.id);
   const siblingProducts: Array<{
     id: string;
     name: string;
@@ -82,11 +95,16 @@ export default async function Page({
         .listProductsByBusiness(business.id, "live")
         .then((rows) =>
           rows
-            .filter(
-              (p) =>
-                p.id !== product.id &&
-                p.section_id === product.section_id,
-            )
+            .filter((p) => {
+              if (p.id === product.id) return false;
+              if (p.section_id !== product.section_id) return false;
+              if (currentFamilyLead !== undefined) {
+                // Declared family · siblings must share the same lead
+                return resolveFamilyLeadId(p.id) === currentFamilyLead;
+              }
+              // No declared family · legacy per-section siblings
+              return true;
+            })
             .map((p) => ({
               id: p.id,
               name: p.name,

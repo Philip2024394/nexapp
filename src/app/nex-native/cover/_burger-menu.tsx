@@ -400,6 +400,19 @@ export function BurgerMenu({
                 Close
               </button>
             </div>
+            {/* Owner directive 2026-11-30 · Home row returns the user
+                to the shop cover (the first page where products are
+                displayed · e.g. scaffolding belts for X-Rated Tool
+                Belts). Routed via resolvedShopUrl so each storefront
+                lands on its own cover. */}
+            {resolvedShopUrl ? (
+              <MenuRow
+                icon="🏠"
+                label="Home"
+                sublabel="Back to shop · view products"
+                href={resolvedShopUrl}
+              />
+            ) : null}
             {/* Visit us · opens combined slider (address · hours · map
                 · directions). Hours was previously an inline expand;
                 merged into this single sheet 2026-11-06. */}
@@ -418,6 +431,19 @@ export function BurgerMenu({
               sublabel="Dispatch · delivery · returns"
               onClick={() => openSheet("shipping")}
             />
+            {/* Owner directive 2026-11-30 · dedicated Shipment Center
+                landing page (cinematic DHL flyover · cream background)
+                exposed from the X-Rated Tool Belts shop drawer. Slug-
+                gated so other storefronts don't surface a route that
+                has no shop-specific content for them yet. */}
+            {content?.slug === "x-rated-tool-belts" ? (
+              <MenuRow
+                icon="✈️"
+                label="Shipment Center"
+                sublabel="Track parcels · freight · routes"
+                href="/nex-native/manage/shipment-center"
+              />
+            ) : null}
             {/* Services · retail · wholesale · custom-made toggles
                 (owner-authorised 2026-11-06 · replaces Wholesale-only
                 row · owner can advertise direct sale OR make-to-suit). */}
@@ -645,6 +671,10 @@ const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: 12.5,
   fontWeight: 700,
+  // Owner directive 2026-11-30 · drawer row labels in NEX accent
+  // orange (was inheriting near-white INK which read as invisible
+  // against the dark surface at the top of the drawer).
+  color: "var(--nex-accent, #F97316)",
 };
 
 const sublabelStyle: React.CSSProperties = {

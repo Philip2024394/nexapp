@@ -29,6 +29,10 @@ import {
   type CoverProduct,
   type CoverSection,
 } from "./primitives";
+import {
+  PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID,
+  PRODUCT_FAMILY_LEAD_ORDER,
+} from "@/lib/nex-native/catalogue/product-family-overrides";
 
 export function CoverCatalog({
   sections,
@@ -168,15 +172,44 @@ export function CoverCatalog({
     const sectionScope = isAllTab
       ? products
       : products.filter((p) => p.section_id === activeId);
-    const seenCollapsedSectionIds = new Set<string>();
+    // Owner directive 2026-11-30 · within a collapsed section a
+    // product may belong to one of several families. The catalog
+    // shows one card per family (not per section):
+    //   · If the product has a declared family lead, emit ONLY the
+    //     lead itself; non-lead family members are hidden from the
+    //     catalog (they surface as sibling thumbnails on the lead's
+    //     product detail page).
+    //   · If the product has no declared family, fall back to the
+    //     original per-section collapse (one card per section).
+    const emittedGroupKeys = new Set<string>();
     const result: CoverProduct[] = [];
     for (const p of sectionScope) {
       if (p.section_id && COLLAPSE_SECTION_IDS.has(p.section_id)) {
-        if (seenCollapsedSectionIds.has(p.section_id)) continue;
-        seenCollapsedSectionIds.add(p.section_id);
+        const declaredLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(p.id);
+        if (declaredLead !== undefined) {
+          // Declared family · emit only the lead
+          if (p.id !== declaredLead) continue;
+          const key = `family:${declaredLead}`;
+          if (emittedGroupKeys.has(key)) continue;
+          emittedGroupKeys.add(key);
+        } else {
+          // Legacy per-section collapse · one card per section
+          const key = `section:${p.section_id}`;
+          if (emittedGroupKeys.has(key)) continue;
+          emittedGroupKeys.add(key);
+        }
       }
       result.push(p);
     }
+    // Owner directive 2026-11-30 · stable-sort declared family leads
+    // to the front of the list in the declared order. Non-declared
+    // cards keep their native `created_at DESC` order and render
+    // after declared leads.
+    const indexOf = (id: string) => {
+      const i = PRODUCT_FAMILY_LEAD_ORDER.indexOf(id);
+      return i === -1 ? Number.POSITIVE_INFINITY : i;
+    };
+    result.sort((a, b) => indexOf(a.id) - indexOf(b.id));
     return result;
   }, [activeId, products, COLLAPSE_SECTION_IDS]);
 
