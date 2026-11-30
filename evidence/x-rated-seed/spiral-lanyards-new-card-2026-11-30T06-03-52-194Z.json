@@ -1,0 +1,264 @@
+{
+  "timestamp": "2026-11-30T06:03:49.805Z",
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/spiral-lanyards-1.png",
+  "object_path": "x-rated-tool-belts/products/spiral-lanyards-1.png",
+  "bytes": 676059,
+  "content_type": "image/png",
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#000000",
+      "position": 0
+    },
+    {
+      "name": "Pink",
+      "hex": "#F7A1C2",
+      "position": 1
+    },
+    {
+      "name": "Red",
+      "hex": "#D01E2A",
+      "position": 2
+    },
+    {
+      "name": "Blue",
+      "hex": "#1E6FD9",
+      "position": 3
+    },
+    {
+      "name": "Yellow",
+      "hex": "#F4C92F",
+      "position": 4
+    },
+    {
+      "name": "Green",
+      "hex": "#1F9A4C",
+      "position": 5
+    },
+    {
+      "name": "Clear",
+      "hex": "#F2F6FB",
+      "position": 6
+    }
+  ],
+  "steps": [
+    {
+      "step": "reuse_section",
+      "section": {
+        "id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "name": "Tool Safety Lanyards",
+        "sort_order": 2
+      }
+    },
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "99de662f-d17e-472f-b12e-9486db62e847",
+        "sku": "XRTB-028",
+        "name": "Spiral Lanyards",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/spiral-lanyards-1.png",
+        "section_id": "bcfe269f-e387-4a53-a489-1c01ab5db9bc",
+        "price_pence": "250",
+        "currency": "GBP",
+        "status": "live",
+        "colors": [
+          {
+            "hex": "#000000",
+            "name": "Black",
+            "position": 0
+          },
+          {
+            "hex": "#F7A1C2",
+            "name": "Pink",
+            "position": 1
+          },
+          {
+            "hex": "#D01E2A",
+            "name": "Red",
+            "position": 2
+          },
+          {
+            "hex": "#1E6FD9",
+            "name": "Blue",
+            "position": 3
+          },
+          {
+            "hex": "#F4C92F",
+            "name": "Yellow",
+            "position": 4
+          },
+          {
+            "hex": "#1F9A4C",
+            "name": "Green",
+            "position": 5
+          },
+          {
+            "hex": "#F2F6FB",
+            "name": "Clear",
+            "position": 6
+          }
+        ]
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "id": "2c482a4f-9592-4839-98e6-328c835a7bd0",
+      "sku": "XRTB-021",
+      "name": "Tool Safety Lanyard",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-1.png",
+      "price_pence": "250",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T14:51:01.676Z",
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "Black",
+          "position": 0
+        },
+        {
+          "hex": "#F4C92F",
+          "name": "Yellow",
+          "position": 1
+        },
+        {
+          "hex": "#1F9A4C",
+          "name": "Green",
+          "position": 2
+        },
+        {
+          "hex": "#D01E2A",
+          "name": "Red",
+          "position": 3
+        },
+        {
+          "hex": "#FF7A1F",
+          "name": "Orange",
+          "position": 4
+        }
+      ]
+    },
+    {
+      "id": "1d825bd4-da48-4742-9280-23adef79099b",
+      "sku": "XRTB-022",
+      "name": "Heavy-Duty Adjustable Safety Lanyard",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-2.png",
+      "price_pence": "250",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T14:57:47.803Z",
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "Black",
+          "position": 0
+        },
+        {
+          "hex": "#F4C92F",
+          "name": "Yellow",
+          "position": 1
+        },
+        {
+          "hex": "#1F9A4C",
+          "name": "Green",
+          "position": 2
+        },
+        {
+          "hex": "#D01E2A",
+          "name": "Red",
+          "position": 3
+        },
+        {
+          "hex": "#FF7A1F",
+          "name": "Orange",
+          "position": 4
+        }
+      ]
+    },
+    {
+      "id": "0af41f0b-37d1-4efc-9c63-ef9be685a5cf",
+      "sku": "XRTB-023",
+      "name": "Reflective Safety Lanyard",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/tool-safety-lanyards-3.png",
+      "price_pence": "250",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-29T15:30:52.943Z",
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "Black",
+          "position": 0
+        },
+        {
+          "hex": "#F4C92F",
+          "name": "Yellow",
+          "position": 1
+        },
+        {
+          "hex": "#1F9A4C",
+          "name": "Green",
+          "position": 2
+        },
+        {
+          "hex": "#D01E2A",
+          "name": "Red",
+          "position": 3
+        },
+        {
+          "hex": "#FF7A1F",
+          "name": "Orange",
+          "position": 4
+        }
+      ]
+    },
+    {
+      "id": "99de662f-d17e-472f-b12e-9486db62e847",
+      "sku": "XRTB-028",
+      "name": "Spiral Lanyards",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/spiral-lanyards-1.png",
+      "price_pence": "250",
+      "currency": "GBP",
+      "status": "live",
+      "created_at": "2026-11-30T06:03:52.091Z",
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "Black",
+          "position": 0
+        },
+        {
+          "hex": "#F7A1C2",
+          "name": "Pink",
+          "position": 1
+        },
+        {
+          "hex": "#D01E2A",
+          "name": "Red",
+          "position": 2
+        },
+        {
+          "hex": "#1E6FD9",
+          "name": "Blue",
+          "position": 3
+        },
+        {
+          "hex": "#F4C92F",
+          "name": "Yellow",
+          "position": 4
+        },
+        {
+          "hex": "#1F9A4C",
+          "name": "Green",
+          "position": 5
+        },
+        {
+          "hex": "#F2F6FB",
+          "name": "Clear",
+          "position": 6
+        }
+      ]
+    }
+  ]
+}
