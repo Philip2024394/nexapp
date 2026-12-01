@@ -33,6 +33,233 @@ import {
   PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID,
   PRODUCT_FAMILY_LEAD_ORDER,
 } from "@/lib/nex-native/catalogue/product-family-overrides";
+import {
+  isSupportedCurrency,
+  type ShopCurrencyCode,
+} from "@/lib/nex-native/shop-locale/data";
+import { useShopLocale } from "@/lib/nex-native/shop-locale/locale-context";
+
+// Owner directive 2026-12-01 · landing overview helper · lowest minor
+// price across a section (null if the section has no priced products).
+function minPriceInSection(
+  products: CoverProduct[],
+  sectionId: string,
+): { pence: number; currency: string } | null {
+  let best: { pence: number; currency: string } | null = null;
+  for (const p of products) {
+    if (p.section_id !== sectionId) continue;
+    if (typeof p.price_pence !== "number") continue;
+    if (best === null || p.price_pence < best.pence) {
+      best = { pence: p.price_pence, currency: p.currency };
+    }
+  }
+  return best;
+}
+
+// Owner directive 2026-12-01 · landing overview helper · count of
+// DECLARED family leads within a section (what the owner called
+// "variants" · e.g. Tool Safety Lanyards has 2 declared families:
+// Safety Elastic + Spiral). Sections with no declared families → 0.
+function declaredVariantCount(
+  products: CoverProduct[],
+  sectionId: string,
+): number {
+  const leads = new Set<string>();
+  for (const p of products) {
+    if (p.section_id !== sectionId) continue;
+    const lead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(p.id);
+    if (lead !== undefined) leads.add(lead);
+  }
+  return leads.size;
+}
+
+function productCountInSection(
+  products: CoverProduct[],
+  sectionId: string,
+): number {
+  let n = 0;
+  for (const p of products) if (p.section_id === sectionId) n++;
+  return n;
+}
+
+// Inline currency formatter · parallels the private `formatMoney` in
+// primitives.tsx so this file does not reach across the primitive
+// boundary for one small helper. Shop locale context (when present)
+// takes precedence and converts to the buyer's preferred currency.
+function formatMoneyLocal(currency: string, minor: number): string {
+  const c = currency.toUpperCase();
+  if (c === "IDR") {
+    return `Rp ${Math.round(minor / 100).toLocaleString("id-ID")}`;
+  }
+  const sym = c === "GBP" ? "£" : c === "USD" ? "$" : c === "EUR" ? "€" : `${c} `;
+  return `${sym}${(minor / 100).toFixed(2)}`;
+}
+
+// ─── Landing category card · one per section · owner-authorised 2026-12-01 ──
+//
+// Visual intent: reuse the Template 15 editorial look (large square
+// image on the LEFT · text column on the RIGHT) so the landing feels
+// native to the same catalog it drills into. Content differs from the
+// product-card analogue:
+//   · title  = category name (section name), not product name
+//   · sub    = "N variants · from £X" (owner shorthand for how much
+//               range sits behind this one card)
+//   · CTA    = consistent "View range →" so every card reads the same
+//   · whole card is a button → calls onOpen(sectionId) which sets the
+//     parent layout's categoryId and flips to the per-section grid.
+function CoverCategoryLandingCard({
+  section,
+  representative,
+  allProducts,
+  onOpen,
+}: {
+  section: CoverSection;
+  representative: CoverProduct;
+  allProducts: CoverProduct[];
+  onOpen: (sectionId: string) => void;
+}): React.JSX.Element {
+  const locale = useShopLocale();
+  const variants = declaredVariantCount(allProducts, section.id);
+  const products = productCountInSection(allProducts, section.id);
+  const best = minPriceInSection(allProducts, section.id);
+  const fromCode: ShopCurrencyCode | null =
+    best && isSupportedCurrency(best.currency)
+      ? (best.currency.toUpperCase() as ShopCurrencyCode)
+      : null;
+  const minPriceLabel =
+    best !== null
+      ? locale && fromCode
+        ? locale.formatPrice(best.pence, fromCode).display
+        : formatMoneyLocal(best.currency, best.pence)
+      : null;
+
+  const subtitleParts: string[] = [];
+  if (variants >= 2) {
+    subtitleParts.push(`${variants} variants`);
+  } else if (products >= 2) {
+    subtitleParts.push(`${products} products`);
+  }
+  if (minPriceLabel) subtitleParts.push(`from ${minPriceLabel}`);
+  const subtitle = subtitleParts.join(" · ");
+
+  // Owner directive 2026-12-01 (third pass) · "revert to original
+  // appearance listing but for category can have header name above
+  // image and smaller under". Match the Template 15 editorial product
+  // card (CoverProductCard · variant=landscape + textOnly) exactly:
+  //   · no card chrome (transparent background, no border)
+  //   · full-width <img> with natural aspect ratio + 16px rounded corners
+  //   · 16px bottom padding + hairline divider between stacked cards
+  //
+  // Differences vs product card:
+  //   · category NAME sits ABOVE the image (header, bold, slightly
+  //     bigger than the product-card name that sits under the image)
+  //   · smaller meta line UNDER the image: "N variants · from £X ·
+  //     View range →" in muted text (no product name, no description,
+  //     no price pill)
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(section.id)}
+      aria-label={`Open ${section.name} range`}
+      data-nex-cover-category-landing-card
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "0 0 16px 0",
+        marginBottom: 16,
+        background: "transparent",
+        border: "none",
+        borderBottom: "1px solid rgba(255,255,255,0.14)",
+        borderRadius: 0,
+        cursor: "pointer",
+        textAlign: "left",
+        color: "#000000",
+        fontFamily: "inherit",
+      }}
+    >
+      {/* Header · category name above the image */}
+      <div
+        style={{
+          padding: "0 2px 8px 2px",
+          fontSize: 17,
+          fontWeight: 900,
+          lineHeight: 1.2,
+          color: "#000000",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {section.name}
+      </div>
+      {/* Image · same natural-aspect behaviour as the product card */}
+      {representative.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={representative.image_url}
+          alt=""
+          style={{
+            display: "block",
+            width: "100%",
+            height: "auto",
+            borderRadius: 16,
+          }}
+        />
+      ) : (
+        <div
+          aria-hidden
+          style={{
+            width: "100%",
+            aspectRatio: "1 / 1",
+            borderRadius: 16,
+            background:
+              "linear-gradient(135deg, var(--nex-accent-faint), var(--nex-panel))",
+          }}
+        />
+      )}
+      {/* Smaller text under the image */}
+      <div
+        style={{
+          padding: "8px 2px 0 2px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+        }}
+      >
+        {subtitle ? (
+          <div
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: "rgba(0,0,0,0.65)",
+              lineHeight: 1.3,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {subtitle}
+          </div>
+        ) : (
+          <span aria-hidden style={{ flex: 1 }} />
+        )}
+        <span
+          style={{
+            fontSize: 11,
+            fontWeight: 900,
+            letterSpacing: "0.04em",
+            textTransform: "uppercase",
+            color: "#FF7A00",
+            whiteSpace: "nowrap",
+          }}
+        >
+          View range →
+        </span>
+      </div>
+    </button>
+  );
+}
 
 export function CoverCatalog({
   sections,
@@ -46,6 +273,7 @@ export function CoverCatalog({
   hideTabs = false,
   controlledActiveId,
   onActiveIdChange,
+  collapseAllSections = false,
 }: {
   sections: CoverSection[];
   products: CoverProduct[];
@@ -81,6 +309,14 @@ export function CoverCatalog({
    *  onActiveIdChange so tab + pagination state stay in sync. */
   controlledActiveId?: string;
   onActiveIdChange?: (id: string) => void;
+  /** Owner directive 2026-12-01 · when true AND no category filter is
+   *  active (activeId is empty / "all"), every section is treated as
+   *  collapsible so the catalog emits ONE representative card per
+   *  section (the first product in that section). Picking a category
+   *  via the dropdown/tabs restores the full per-product grid for
+   *  that section. Used by X-Rated Tool Belts's landing-overview
+   *  behaviour. Off by default so other shops are unaffected. */
+  collapseAllSections?: boolean;
 }): React.JSX.Element {
   const effectivePageSize =
     pageSize ??
@@ -169,9 +405,30 @@ export function CoverCatalog({
 
   const filtered = React.useMemo(() => {
     const isAllTab = activeId === "" || activeId === ALL_TAB_ID;
-    const sectionScope = isAllTab
+    let sectionScope = isAllTab
       ? products
       : products.filter((p) => p.section_id === activeId);
+    // Owner directive 2026-12-01 · on the landing overview (one card
+    // per section), prefer the DECLARED family lead over whichever
+    // product happens to come first in `created_at DESC` order. For
+    // Tool Safety Lanyards this guarantees "Safety Elastic Lanyards"
+    // (XRTB-021) wins the single-card slot instead of the other family
+    // (Spiral) or a non-lead variant that may happen to be newer.
+    if (collapseAllSections && isAllTab) {
+      sectionScope = sectionScope.slice().sort((a, b) => {
+        const aLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(a.id);
+        const bLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(b.id);
+        const aIsLead = aLead !== undefined && aLead === a.id;
+        const bIsLead = bLead !== undefined && bLead === b.id;
+        if (aIsLead && !bIsLead) return -1;
+        if (!aIsLead && bIsLead) return 1;
+        const aIdx = PRODUCT_FAMILY_LEAD_ORDER.indexOf(a.id);
+        const bIdx = PRODUCT_FAMILY_LEAD_ORDER.indexOf(b.id);
+        const aRank = aIdx === -1 ? Number.POSITIVE_INFINITY : aIdx;
+        const bRank = bIdx === -1 ? Number.POSITIVE_INFINITY : bIdx;
+        return aRank - bRank;
+      });
+    }
     // Owner directive 2026-11-30 · within a collapsed section a
     // product may belong to one of several families. The catalog
     // shows one card per family (not per section):
@@ -181,10 +438,31 @@ export function CoverCatalog({
     //     product detail page).
     //   · If the product has no declared family, fall back to the
     //     original per-section collapse (one card per section).
+    //
+    // Owner directive 2026-12-01 · when `collapseAllSections` is on
+    // AND the buyer is on the landing (no category active), treat
+    // EVERY section as collapsible so the home page shows one
+    // representative card per section (e.g. X-Rated Tool Belts).
+    // Section-specific filter selections still render the full set.
+    const shouldCollapseSection = (sectionId: string | null | undefined): boolean => {
+      if (!sectionId) return false;
+      if (COLLAPSE_SECTION_IDS.has(sectionId)) return true;
+      if (collapseAllSections && isAllTab) return true;
+      return false;
+    };
     const emittedGroupKeys = new Set<string>();
     const result: CoverProduct[] = [];
     for (const p of sectionScope) {
-      if (p.section_id && COLLAPSE_SECTION_IDS.has(p.section_id)) {
+      if (collapseAllSections && isAllTab && p.section_id) {
+        // Owner directive 2026-12-01 · landing overview takes
+        // precedence over family collapse · strictly one card per
+        // section regardless of declared family leads. Prevents two
+        // lanyard cards (Safety Elastic + Spiral) appearing on the
+        // landing just because the section carries two families.
+        const key = `section:${p.section_id}`;
+        if (emittedGroupKeys.has(key)) continue;
+        emittedGroupKeys.add(key);
+      } else if (p.section_id && shouldCollapseSection(p.section_id)) {
         const declaredLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(p.id);
         if (declaredLead !== undefined) {
           // Declared family · emit only the lead
@@ -201,6 +479,25 @@ export function CoverCatalog({
       }
       result.push(p);
     }
+    // Owner directive 2026-12-01 · landing overview (one card per
+    // section) sorts cards by SECTION sort_order so the categories
+    // appear in the owner-authored order (Scaffolders Rig Belts →
+    // Tool Safety Lanyards → Lifting Bags → Tool Rig Bag → …). This
+    // takes precedence over the family-lead sort below because on
+    // landing we only have one card per section and we want section
+    // order, not family order.
+    if (collapseAllSections && isAllTab) {
+      const sectionSortOrder = new Map<string, number>();
+      sections.forEach((s, i) => {
+        sectionSortOrder.set(s.id, s.sort_order ?? i);
+      });
+      const sectionRank = (p: CoverProduct) =>
+        p.section_id !== null && p.section_id !== undefined
+          ? (sectionSortOrder.get(p.section_id) ?? Number.POSITIVE_INFINITY)
+          : Number.POSITIVE_INFINITY;
+      result.sort((a, b) => sectionRank(a) - sectionRank(b));
+      return result;
+    }
     // Owner directive 2026-11-30 · stable-sort declared family leads
     // to the front of the list in the declared order. Non-declared
     // cards keep their native `created_at DESC` order and render
@@ -211,7 +508,7 @@ export function CoverCatalog({
     };
     result.sort((a, b) => indexOf(a.id) - indexOf(b.id));
     return result;
-  }, [activeId, products, COLLAPSE_SECTION_IDS]);
+  }, [activeId, products, sections, COLLAPSE_SECTION_IDS, collapseAllSections]);
 
   // Owner directive 2026-10-22 · Ask-Seller slice 4 · after the filter
   // resolves, advance the page to the one containing the highlighted
@@ -230,6 +527,32 @@ export function CoverCatalog({
   const safePage = Math.min(page, totalPages - 1);
   const start = safePage * effectivePageSize;
   const visible = filtered.slice(start, start + effectivePageSize);
+
+  // Owner directive 2026-12-01 · landing-overview render mode. When the
+  // flagship landing is active (one representative row per section),
+  // switch the grid for a stack of CoverCategoryLandingCard buttons so
+  // each row reads as a category tile ("Scaffolders Rig Belts · 2
+  // variants · from £24.99 · View range →") instead of a single
+  // product's name/description/price. Tapping a card forwards the
+  // section id via onActiveIdChange so the parent flips the catalog
+  // into the per-section grid using the existing landscape card.
+  const isAllTabForRender = activeId === "" || activeId === ALL_TAB_ID;
+  const landingMode = collapseAllSections && isAllTabForRender;
+  const sectionById = React.useMemo(() => {
+    const m = new Map<string, CoverSection>();
+    for (const s of sections) m.set(s.id, s);
+    return m;
+  }, [sections]);
+  const openSection = React.useCallback(
+    (sectionId: string) => {
+      if (isControlled) {
+        onActiveIdChange?.(sectionId);
+      } else {
+        setUncontrolledActiveId(sectionId);
+      }
+    },
+    [isControlled, onActiveIdChange],
+  );
 
   const handleTabSelect = React.useCallback(
     (nextId: string) => {
@@ -254,15 +577,40 @@ export function CoverCatalog({
           onSelect={handleTabSelect}
         />
       )}
-      <CoverProductGrid
-        products={visible}
-        peerAccountId={peerAccountId}
-        columns={columns}
-        activeSectionId={ALL_TAB_ID}
-        variant={variant}
-        brandStripUrl={brandStripUrl}
-        textOnly={textOnly}
-      />
+      {landingMode ? (
+        <div
+          data-nex-cover-category-landing
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr)",
+            gap: 0,
+          }}
+        >
+          {visible.map((p) => {
+            const section = p.section_id ? sectionById.get(p.section_id) : null;
+            if (!section) return null;
+            return (
+              <CoverCategoryLandingCard
+                key={section.id}
+                section={section}
+                representative={p}
+                allProducts={products}
+                onOpen={openSection}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <CoverProductGrid
+          products={visible}
+          peerAccountId={peerAccountId}
+          columns={columns}
+          activeSectionId={ALL_TAB_ID}
+          variant={variant}
+          brandStripUrl={brandStripUrl}
+          textOnly={textOnly}
+        />
+      )}
       {totalPages > 1 && (
         <Pagination
           page={safePage}

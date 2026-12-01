@@ -68,6 +68,20 @@ import {
   isShopFilterActive,
   type ShopFilterState,
 } from "./_shop-filter-panel";
+// Owner directive 2026-12-01 (revised) · X-Rated Tool Belts landing
+// redesign · instead of a bespoke hero-strip component, reuse the
+// EXISTING landscape product card and emit one card PER CATEGORY on
+// the landing. CoverCatalog's `collapseAllSections` flag (added in
+// the same cycle) collapses every section to its first product when
+// no category is active, so the buyer lands on a compact category
+// overview and the Categories dropdown drills into a specific
+// section's full product list.
+//
+// Slug-gated opt-in so every other shop using Template 15 keeps the
+// current "first category active on arrival" behaviour.
+const FLAGSHIP_LANDING_SLUGS: ReadonlySet<string> = new Set<string>([
+  "x-rated-tool-belts",
+]);
 
 /**
  * Small helper that renders the translated shop UI chrome string
@@ -775,9 +789,24 @@ export function LayoutProductHeroLandscape({
   // home page lands on the owner's intended primary category
   // (e.g. X-Rated → "Scaffolders Rig Belts"). Shops with no sections
   // still default to "" (All) · unchanged.
+  //
+  // Owner directive 2026-12-01 · shops opted into the flagship landing
+  // (hero strip + category tiles) start with NO category active so the
+  // landing renders instead of the per-section catalog. Tapping a tile
+  // or the hero's "View all →" sets categoryId and flips the view to
+  // the existing CoverCatalog for that section.
+  const shopSlug = content.handle?.replace(/^@/, "") ?? "";
+  const flagshipLandingEnabled = FLAGSHIP_LANDING_SLUGS.has(shopSlug);
   const [categoryId, setCategoryId] = React.useState<string>(
-    content.sections[0]?.id ?? "",
+    flagshipLandingEnabled ? "" : (content.sections[0]?.id ?? ""),
   );
+  // Owner directive 2026-12-01 (revised) · when a shop opts into the
+  // flagship-landing behaviour AND no category is currently selected,
+  // collapse every section to its first product so the landing shows
+  // one existing landscape card per category · tapping into a card
+  // opens the product · switching the Categories dropdown drills into
+  // a specific section's full product list.
+  const collapseAllSections = flagshipLandingEnabled && categoryId === "";
   // Owner directive 2026-11-28 (ninth pass) · filter icon beside the
   // Categories header opens a panel offering Price / Color / Material
   // / Thread color / Buckle type dimensions. State lives at the layout
@@ -1020,6 +1049,31 @@ export function LayoutProductHeroLandscape({
                 this row · lives inside the side drawer now (see
                 `_burger-menu.tsx`). */}
           </div>
+          {flagshipLandingEnabled && categoryId !== "" ? (
+            <div style={{ marginBottom: 10 }}>
+              <button
+                type="button"
+                onClick={() => setCategoryId("")}
+                aria-label="Back to all categories"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  color: "#FF7A00",
+                  fontSize: 11,
+                  fontWeight: 900,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                }}
+              >
+                ← All categories
+              </button>
+            </div>
+          ) : null}
           <CoverCatalog
             sections={content.sections}
             products={filteredProducts}
@@ -1029,6 +1083,7 @@ export function LayoutProductHeroLandscape({
             hideTabs
             controlledActiveId={categoryId}
             onActiveIdChange={setCategoryId}
+            collapseAllSections={collapseAllSections}
           />
           {filterOpen ? (
             <ShopFilterPanel
