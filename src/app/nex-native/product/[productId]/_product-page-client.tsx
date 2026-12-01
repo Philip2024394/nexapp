@@ -47,8 +47,6 @@ import { CartHeaderButton } from "@/components/nex-native/cart-header-button/car
 // number formatter the storefront card uses so the hero image badge
 // here reads identically to the badge on /x-rated-tool-belts.
 import { formatProductRefNumber } from "@/app/nex-native/cover/primitives";
-// Owner directive 2026-12-01 · synthetic stock pill for the hero image.
-import { formatDisplayStockLabel } from "@/lib/nex-native/catalogue/display-stock";
 // Cycle 7 2026-11-24 · Launch Gap A · signed-out click-time gate on
 // the product purchase affordances. Reuses the sealed 2026-11-21
 // NexAuthGateBanner visual so a guest tapping Ask Seller / Add to Cart
@@ -79,7 +77,6 @@ const INK_SOFT = "#8A939E";
 const PLACEHOLDER_BG = "#F2F3F5";
 const STAR_GOLD = "#F6A51A";
 const STOCK_GREEN = "#1E8E3E";
-const STOCK_GREEN_BG = "rgba(30,142,62,0.12)";
 
 const MAX_THUMBS = 3;
 const DESC_PREVIEW_CLAMP = 4; // lines · matches sealed 2026-11-16 mock
@@ -986,37 +983,33 @@ export function ProductPageClient({
                 </span>
               );
             })()}
-            {(() => {
-              const stockLabel = formatDisplayStockLabel({
-                id: product.id,
-                sku: product.sku,
-                name: product.name,
-              });
-              if (!stockLabel) return null;
-              return (
-                <span
-                  aria-label={`Stock ${stockLabel}`}
-                  data-nex-product-hero-stock-badge
-                  style={{
-                    position: "absolute",
-                    top: 8,
-                    right: 8,
-                    padding: "2px 8px",
-                    borderRadius: 999,
-                    fontSize: 10,
-                    fontWeight: 800,
-                    letterSpacing: "0.04em",
-                    color: "#02131F",
-                    background: "#7BE0FF",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
-                    lineHeight: 1.4,
-                    pointerEvents: "none",
-                  }}
-                >
-                  {stockLabel}
-                </span>
-              );
-            })()}
+            {outOfStock ? null : (
+              <span
+                aria-label="In stock"
+                data-nex-product-hero-stock-badge
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: "0.04em",
+                  color: "#FFFFFF",
+                  background: STOCK_GREEN,
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                  lineHeight: 1.4,
+                  pointerEvents: "none",
+                }}
+              >
+                <span aria-hidden>✓</span>
+                In Stock
+              </span>
+            )}
           </button>
         )}
 
@@ -1597,27 +1590,6 @@ export function ProductPageClient({
                 >
                   +
                 </button>
-              </div>
-            )}
-            {outOfStock ? null : (
-              <div
-                data-nex-product-stock-pill
-                aria-label="In stock"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "6px 12px",
-                  borderRadius: 999,
-                  background: STOCK_GREEN_BG,
-                  color: STOCK_GREEN,
-                  fontSize: 12,
-                  fontWeight: 800,
-                  letterSpacing: "0.01em",
-                }}
-              >
-                <span aria-hidden>✓</span>
-                In Stock
               </div>
             )}
           </div>
