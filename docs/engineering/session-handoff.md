@@ -17,7 +17,29 @@ Owner approved Option 1 to resolve the CLAUDE.md-vs-MEMORY.md conflict on commit
 - Production deployment, prod DB, migrations, live Stripe/PayPal, sensitive dashboard actions, force-push, history rewrite, and pushes to `main` ALL remain separately gated.
 - The standing authorisation covers routine source control only — every commit still requires full-working-tree inspection and must stage only files belonging to the current approved engineering task per Safety Constitution §3.
 
-This policy-document change is itself **not** yet committed — owner instruction was to first report the resolution and wait for the next engineering task before staging/pushing.
+This policy-document change was pushed in commit `43104b41` on 2026-12-01 as part of the three-commit sequence below.
+
+---
+
+## HEAD update · 2026-12-01 product-page presentation layer + video-lightbox close fix + policy ratification · pushed `74157a61` on `release-audit-v1-2026-11-14`
+
+Three focused commits pushed together per Safety Constitution §3 (no mixing unrelated features) and the 2026-11-27 standing policy.
+
+- **Remote HEAD after push:** `74157a61` (branch `release-audit-v1-2026-11-14`, remote `Philip2024394/nexapp`).
+- **Commits this cycle (3, scoped):**
+  - `43104b41` docs(governance): ratify NEX Source-Control Standing Policy — CLAUDE.md § Rule 7.1 + § Rule 7.1.1 added; Rule 7 "In force" list carves out routine commit+push to `release-audit-v1-2026-11-14`. `[founder]` tag. `docs/engineering/session-handoff.md` policy-resolution block.
+  - `60336df6` feat(product-page): shared presentation layer + video lightbox close fix — new `src/lib/nex-native/product-ui/` module (tokens · ProductRefBadge · ProductStockBadge), hero/thumb borderRadius via token, `_product-page-client.tsx` `closeLightbox` now pauses video + resets `activeImage` when the active media is a video, RSC loader passes `sku`/`stock_status`, preview page and cover primitives consume shared layer, `docs/engineering/NEX-DELIVERY-RULES.md § 10a` records the rule, sandbox audit + backfill scripts, two new Playwright specs wired into `stage-a-pixel7`.
+  - `74157a61` chore(xrated): 2026-11-30 / 2026-12-01 X-Rated seeding + patching scripts + evidence — 12 sandbox utility scripts and 4 evidence JSONs from prior shop-seeding cycles. All read env from `.env.local`; no hard-coded credentials; sandbox-guarded.
+- **Verification:**
+  - Playwright `tests/e2e/product-page-global-rules-2026-12-01.spec.ts` · 3/3 pass against local dev server (Pixel 7).
+  - Playwright `tests/e2e/product-page-video-lightbox-close-2026-12-01.spec.ts` · 4/4 pass against local dev server (Pixel 7).
+  - Sandbox backfill applied once — 1 live X-Rated product now has `stock_status='in_stock'` (XRTB-031 Walkie-Talkie Belt Pouch · `09135975-1574-4edc-aadc-b9039c508719`). Post-run audit shows 0 live rows missing stock_status.
+  - Secret scan clean on all 32 staged files; pre-commit and pre-push hooks both passed.
+- **Deliberately excluded from the push:**
+  - `next-env.d.ts` — Next.js auto-regenerated dev/prod path toggle noise.
+  - `.tmp-signin-response.html`, `.tmp-signup.html` — diagnostic captures that may carry session cookies; retained locally only.
+- **Rule 7 posture:** commits + push authorised under § Rule 7.1 (standing policy for `release-audit-v1-2026-11-14`). No production deploy, no migration applied, no live Stripe/PayPal, no sensitive dashboard action, no force-push, no push to `main`. HEAD now `74157a61`.
+- **Still queued (not this cycle):** owner's follow-up directive "size should be circle and when selected it will turn black color with green tick mark" — size chip visual redesign on the product page.
 
 ---
 
