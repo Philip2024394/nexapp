@@ -45,6 +45,12 @@ export const SizeEntry = z.object({
   /** Position-based ordering · same convention as `__colors`. The
    *  first-position entry is the default selection in the UI. */
   position: z.number().int().nonnegative(),
+  /** Owner directive 2026-12-01 · optional landscape pack image. When
+   *  present, the product-page unit-selector renders this image in
+   *  a 16:9 frame on top of the entry's name + price (XRTB-030 Site
+   *  Walkie-Talkie: one image per pack size — solo / pair / crew).
+   *  Absent → the card shows a "pack image" placeholder. */
+  image_url: z.string().url().optional(),
 });
 
 export const SizesSpec = z.object({

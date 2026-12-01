@@ -86,6 +86,28 @@ export default async function Page({
   // Safety Lanyards) must not cross-reference each other. Products
   // with no declared family keep the legacy per-section behaviour.
   const currentFamilyLead = PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID.get(product.id);
+  // Owner directive 2026-12-01 · when the current product declares an
+  // accessory via `spec.related.accessory_product_id` (e.g. the Site
+  // Walkie-Talkie XRTB-030 → belt pouch XRTB-031), that accessory is
+  // already surfaced further down the detail page via the dedicated
+  // cross-sell card. Keep it out of the sibling "More in this
+  // category" strip so the pouch image does not appear twice on the
+  // same page (owner's "pouch image under the thumbnails" complaint).
+  const currentAccessoryId: string | null = (() => {
+    const specObj =
+      product.spec && typeof product.spec === "object" && !Array.isArray(product.spec)
+        ? (product.spec as Record<string, unknown>)
+        : null;
+    const relatedRaw = specObj?.related;
+    const related =
+      relatedRaw && typeof relatedRaw === "object" && !Array.isArray(relatedRaw)
+        ? (relatedRaw as Record<string, unknown>)
+        : null;
+    const accessoryId = related?.accessory_product_id;
+    return typeof accessoryId === "string" && UUID_REGEX.test(accessoryId)
+      ? accessoryId
+      : null;
+  })();
   const siblingProducts: Array<{
     id: string;
     name: string;
@@ -98,6 +120,7 @@ export default async function Page({
             .filter((p) => {
               if (p.id === product.id) return false;
               if (p.section_id !== product.section_id) return false;
+              if (currentAccessoryId && p.id === currentAccessoryId) return false;
               if (currentFamilyLead !== undefined) {
                 // Declared family · siblings must share the same lead
                 return resolveFamilyLeadId(p.id) === currentFamilyLead;
@@ -113,6 +136,53 @@ export default async function Page({
         )
         .catch(() => [])
     : [];
+
+  // Owner directive 2026-12-01 · Option 2 cross-sell · if the current
+  // product declares an accessory via `spec.related.accessory_product_id`
+  // (e.g. the Site Walkie-Talkie XRTB-030 → belt pouch XRTB-031),
+  // resolve the accessory server-side so the client can render the
+  // "add matching pouch" checkbox + View link. Guard-rails: UUID
+  // sanity-check, live-only, SAME business (never cross-shop
+  // accessories), and fail-soft to null so a Supabase blip or a
+  // stale/orphan relation never crashes the detail page.
+  let accessoryProduct: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    price_pence: number;
+    currency: string;
+  } | null = null;
+  try {
+    const specObj =
+      product.spec && typeof product.spec === "object" && !Array.isArray(product.spec)
+        ? (product.spec as Record<string, unknown>)
+        : null;
+    const relatedRaw = specObj?.related;
+    const related =
+      relatedRaw && typeof relatedRaw === "object" && !Array.isArray(relatedRaw)
+        ? (relatedRaw as Record<string, unknown>)
+        : null;
+    const accessoryId = related?.accessory_product_id;
+    if (typeof accessoryId === "string" && UUID_REGEX.test(accessoryId)) {
+      const acc = await productService.getProductById(accessoryId);
+      if (
+        acc &&
+        acc.status === "live" &&
+        acc.business_id === business.id
+      ) {
+        accessoryProduct = {
+          id: acc.id,
+          name: acc.name,
+          image_url: acc.image_url,
+          price_pence: acc.price_pence,
+          currency: acc.currency,
+        };
+      }
+    }
+  } catch {
+    // fail-soft · a lookup failure never breaks the primary product page
+    accessoryProduct = null;
+  }
 
   const viewer = await resolveSessionWithDevOverride();
   const viewerIsOwner =
@@ -189,6 +259,7 @@ export default async function Page({
           isGuest={isGuest}
           outOfStock={outOfStock}
           siblingProducts={siblingProducts}
+          accessoryProduct={accessoryProduct}
         />
       </main>
     </div>

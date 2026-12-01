@@ -43,11 +43,20 @@ export interface AddToCartItemInit {
 
 export function AddToCartButton({
   item,
+  extras = [],
   label = "Add to cart",
   tone = "primary",
   compact = false,
 }: {
   item: AddToCartItemInit;
+  // Owner directive 2026-12-01 · optional extra cart lines written in
+  // the same operation as `item` (one localStorage write, one dedupe
+  // pass per entry). Powers the walkie-talkie / belt-pouch cross-sell
+  // (Option 2) where ticking the "add matching pouch" checkbox on the
+  // radio product page adds BOTH the radio pack AND the pouch to the
+  // cart as separate line items in a single tap. Backward-compatible:
+  // existing callers pass no `extras` and behave exactly as before.
+  extras?: AddToCartItemInit[];
   label?: string;
   // Owner directive 2026-11-29 · added "white" tone for the product
   // detail page CTA · solid white body, dark ink, orange hairline
@@ -115,48 +124,57 @@ export function AddToCartButton({
           );
         }
       }
-      const variants = item.variants ?? [];
-      const qtyToAdd = item.qty ?? 1;
-      const dedupeKey = `${item.shop_id}::${item.id}::${variants
-        .slice()
-        .sort()
-        .join("|")}`;
-      const existingIdx = arr.findIndex(
-        (x) => x && `${x.shop_id}::${x.id}::${(x.variants ?? [])
+      // Owner directive 2026-12-01 · when `extras` is supplied the
+      // button writes the primary `item` AND each extra as its own
+      // line in a single localStorage update. Each entry goes through
+      // the same dedupe pass so repeat taps bump the existing line
+      // rather than creating duplicates. One write = one event dispatch
+      // = the header cart pill updates once.
+      const targets: AddToCartItemInit[] = [item, ...extras];
+      for (const t of targets) {
+        const tVariants = t.variants ?? [];
+        const tQtyToAdd = t.qty ?? 1;
+        const tDedupeKey = `${t.shop_id}::${t.id}::${tVariants
           .slice()
           .sort()
-          .join("|")}` === dedupeKey,
-      );
-      if (existingIdx >= 0) {
-        arr[existingIdx] = {
-          ...arr[existingIdx]!,
-          quantity: (arr[existingIdx]!.quantity || 1) + qtyToAdd,
-        };
-      } else {
-        arr.push({
-          key:
-            typeof crypto !== "undefined" && "randomUUID" in crypto
-              ? crypto.randomUUID()
-              : `${dedupeKey}::${Date.now()}`,
-          kind: item.kind,
-          id: item.id,
-          shop_id: item.shop_id,
-          shop_slug: item.shop_slug,
-          shop_owner_account_id: item.shop_owner_account_id,
-          shop_display_name: item.shop_display_name,
-          shop_lat: item.shop_lat ?? null,
-          shop_lng: item.shop_lng ?? null,
-          name: item.name,
-          price_pence: item.price_pence,
-          currency: item.currency,
-          image_url: item.image_url,
-          quantity: qtyToAdd,
-          variants,
-          perks: item.perks ?? [],
-          perks_note: item.perks_note ?? null,
-          note: null,
-          added_at: Date.now(),
-        });
+          .join("|")}`;
+        const tExistingIdx = arr.findIndex(
+          (x) => x && `${x.shop_id}::${x.id}::${(x.variants ?? [])
+            .slice()
+            .sort()
+            .join("|")}` === tDedupeKey,
+        );
+        if (tExistingIdx >= 0) {
+          arr[tExistingIdx] = {
+            ...arr[tExistingIdx]!,
+            quantity: (arr[tExistingIdx]!.quantity || 1) + tQtyToAdd,
+          };
+        } else {
+          arr.push({
+            key:
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `${tDedupeKey}::${Date.now()}`,
+            kind: t.kind,
+            id: t.id,
+            shop_id: t.shop_id,
+            shop_slug: t.shop_slug,
+            shop_owner_account_id: t.shop_owner_account_id,
+            shop_display_name: t.shop_display_name,
+            shop_lat: t.shop_lat ?? null,
+            shop_lng: t.shop_lng ?? null,
+            name: t.name,
+            price_pence: t.price_pence,
+            currency: t.currency,
+            image_url: t.image_url,
+            quantity: tQtyToAdd,
+            variants: tVariants,
+            perks: t.perks ?? [],
+            perks_note: t.perks_note ?? null,
+            note: null,
+            added_at: Date.now(),
+          });
+        }
       }
       // The write is the authoritative success boundary. If this
       // throws (quota exceeded, SecurityError, disk full) we fall

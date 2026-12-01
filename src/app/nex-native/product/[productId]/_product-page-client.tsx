@@ -78,7 +78,12 @@ const PLACEHOLDER_BG = "#F2F3F5";
 const STAR_GOLD = "#F6A51A";
 const STOCK_GREEN = "#1E8E3E";
 
-const MAX_THUMBS = 3;
+// Owner directive 2026-12-01 · thumbnail strip no longer caps at
+// three · every image the founder has uploaded for a product
+// surfaces as its own thumb. The strip is `overflowX: auto` so the
+// extras scroll horizontally. The single-video-slot rule (first
+// video only) is unchanged.
+const MAX_THUMBS = Infinity;
 const DESC_PREVIEW_CLAMP = 4; // lines · matches sealed 2026-11-16 mock
 
 // Owner directive 2026-11-28 · video must play inside the same main
@@ -176,6 +181,22 @@ export interface ProductPageClientProps {
     readonly name: string;
     readonly image_url: string | null;
   }>;
+  /** Owner directive 2026-12-01 · Option 2 cross-sell (walkie-talkie
+   *  belt pouch). When the product's `spec.related.accessory_product_id`
+   *  resolves to a live sibling product the server hydrates this prop
+   *  and the client renders a one-click "add matching accessory"
+   *  checkbox between the pack picker and the Add to Cart button. When
+   *  ticked the accessory joins the radio in the SAME Add to Cart
+   *  write as a separate cart line via `AddToCartButton`'s `extras`
+   *  prop. Null / absent → the checkbox row does not render and the
+   *  product page behaves exactly as before. */
+  readonly accessoryProduct?: {
+    readonly id: string;
+    readonly name: string;
+    readonly image_url: string | null;
+    readonly price_pence: number;
+    readonly currency: string;
+  } | null;
 }
 
 export function ProductPageClient({
@@ -189,6 +210,7 @@ export function ProductPageClient({
   isGuest = false,
   colorVariants = null,
   siblingProducts = [],
+  accessoryProduct = null,
 }: ProductPageClientProps): React.JSX.Element {
   const router = useRouter();
   const [demoNotice, setDemoNotice] = React.useState<string | null>(null);
@@ -278,6 +300,19 @@ export function ProductPageClient({
   // in a larger centered container with left/right arrows to step
   // through the other real gallery images. No fabricated images ·
   // the lightbox walks the same `images` array that seeds the thumbs.
+  // Owner directive 2026-12-01 · when the founder uploads more than
+  // three thumbnails, the strip under the main image gains left /
+  // right arrow controls so the buyer can scroll one page at a time
+  // instead of relying on touch/trackpad drag alone. The arrows
+  // scroll this ref programmatically; native overflow scroll still
+  // works too.
+  const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
+  const scrollThumbs = React.useCallback((delta: number) => {
+    const el = thumbsScrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  }, []);
+
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const activeIndex = React.useMemo(() => {
     if (!activeImage) return 0;
@@ -469,19 +504,161 @@ export function ProductPageClient({
   );
 
   // ---- Add to Cart item shape -------------------------------------
-  const cartItem: AddToCartItemInit = {
-    kind: "product",
-    id: product.id,
-    shop_id: business.id,
-    shop_slug: business.slug,
-    shop_owner_account_id: business.owner_account_id,
-    shop_display_name: business.display_name,
-    name: product.name,
-    price_pence: product.price_pence,
-    currency: product.currency,
-    image_url: product.image_url,
-    qty: quantity,
-  };
+  // Owner directive 2026-12-01 · when the product carries the sealed
+  // `__sizes` substrate the SELECTED size must flow into the single-
+  // line cart write (previously only the multi-colour writer at
+  // `addSelectedColorsToCart` honoured it, so a buyer who picked
+  // "2 units · pair pack" on a size-only product got the base
+  // price_pence written into the cart). `effectivePricePence` already
+  // tracks the selected entry's price, and a `Size: <name>` variant
+  // is added so the dedupe key separates different packs cleanly —
+  // matching the convention established in the colour writer at
+  // L517-525. Memoised so the identity stays stable across renders
+  // and the AddToCartButton does not re-derive its state.
+  const cartItem = React.useMemo<AddToCartItemInit>(
+    () => ({
+      kind: "product",
+      id: product.id,
+      shop_id: business.id,
+      shop_slug: business.slug,
+      shop_owner_account_id: business.owner_account_id,
+      shop_display_name: business.display_name,
+      name: product.name,
+      price_pence: effectivePricePence,
+      currency: product.currency,
+      image_url: product.image_url,
+      variants: selectedSize ? [`Size: ${selectedSize.name}`] : [],
+      qty: quantity,
+    }),
+    [
+      product.id,
+      product.name,
+      product.currency,
+      product.image_url,
+      business.id,
+      business.slug,
+      business.owner_account_id,
+      business.display_name,
+      effectivePricePence,
+      selectedSize,
+      quantity,
+    ],
+  );
+
+  // ---- Option 2 cross-sell · matching accessory checkbox ----------
+  // Owner directive 2026-12-01 · when the product has a related
+  // accessory (e.g. the walkie-talkie's matching belt pouch) render an
+  // optional checkbox between the pack picker and Add to Cart. When
+  // ticked, the accessory joins the main item in the SAME cart write
+  // via `AddToCartButton`'s `extras` prop so one tap adds both lines.
+  // State defaults to unchecked (never force an accessory onto the
+  // buyer). No-op when `accessoryProduct` is null.
+  // Owner directive 2026-12-01 (seventh pass) · the pouch cross-sell
+  // is now an independent collapsible card. Default state shows only
+  // the image + product name; tapping the header slides the detail
+  // panel (description / price / quantity / Add to Cart / View
+  // Listing) down. The accessory writes to the cart on its own
+  // dedicated Add-to-Cart button rather than piggybacking on the
+  // main product via `extras`, so buyers can take either CTA (or
+  // both) independently.
+  const [accessoryExpanded, setAccessoryExpanded] = React.useState(false);
+  const [accessoryQty, setAccessoryQty] = React.useState(1);
+  const [accessoryCartState, setAccessoryCartState] = React.useState<
+    "idle" | "pending" | "added" | "failed"
+  >("idle");
+  const addAccessoryToCart = React.useCallback(() => {
+    if (!accessoryProduct) return;
+    if (
+      accessoryCartState === "pending" ||
+      accessoryCartState === "added"
+    ) {
+      return;
+    }
+    const qty = Math.max(1, Math.min(99, accessoryQty));
+    setAccessoryCartState("pending");
+    try {
+      if (typeof window === "undefined" || !window.localStorage) {
+        throw new Error("storage-unavailable");
+      }
+      const raw = window.localStorage.getItem(NEX_CART_STORAGE_KEY);
+      let arr: NexCartItem[] = [];
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) arr = parsed as NexCartItem[];
+        } catch {
+          /* corrupt blob · reset */
+        }
+      }
+      const variants: string[] = [];
+      const dedupeKey = `${business.id}::${accessoryProduct.id}::${variants
+        .slice()
+        .sort()
+        .join("|")}`;
+      const existingIdx = arr.findIndex(
+        (x) =>
+          x &&
+          `${x.shop_id}::${x.id}::${(x.variants ?? [])
+            .slice()
+            .sort()
+            .join("|")}` === dedupeKey,
+      );
+      if (existingIdx >= 0) {
+        arr[existingIdx] = {
+          ...arr[existingIdx]!,
+          quantity: (arr[existingIdx]!.quantity || 1) + qty,
+        };
+      } else {
+        arr.push({
+          key:
+            typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : `${dedupeKey}::${Date.now()}`,
+          kind: "product",
+          id: accessoryProduct.id,
+          shop_id: business.id,
+          shop_slug: business.slug,
+          shop_owner_account_id: business.owner_account_id,
+          shop_display_name: business.display_name,
+          shop_lat: null,
+          shop_lng: null,
+          name: accessoryProduct.name,
+          price_pence: accessoryProduct.price_pence,
+          currency: accessoryProduct.currency,
+          image_url: accessoryProduct.image_url,
+          quantity: qty,
+          variants,
+          perks: [],
+          perks_note: null,
+          note: null,
+          added_at: Date.now(),
+        });
+      }
+      window.localStorage.setItem(
+        NEX_CART_STORAGE_KEY,
+        JSON.stringify(arr),
+      );
+      try {
+        window.dispatchEvent(new CustomEvent("nex-cart-changed"));
+      } catch {
+        /* non-fatal · storage write stands */
+      }
+      setAccessoryCartState("added");
+      window.setTimeout(() => setAccessoryCartState("idle"), 1800);
+    } catch (err) {
+      console.error("[nex-cart] accessory add failed", err);
+      setAccessoryCartState("failed");
+      window.setTimeout(() => setAccessoryCartState("idle"), 2400);
+    }
+  }, [
+    accessoryProduct,
+    accessoryCartState,
+    accessoryQty,
+    business.id,
+    business.slug,
+    business.owner_account_id,
+    business.display_name,
+  ]);
 
   // ---- Multi-colour Add to Cart (per-colour quantity) -------------
   // Owner directive 2026-11-30 · when the product carries the
@@ -683,44 +860,94 @@ export function ProductPageClient({
             borderRadius: 999,
           }}
         >
+          {/* Owner directive 2026-12-01 · the shop profile avatar in
+              the product-page header now pings an orange halo, same
+              motion primitive as the sealed NexPingBadge (blue
+              version lives in lib/nex-native/nex-ping-badge-client).
+              Orange chosen to match the X-Rated / shop accent. The
+              keyframe `nex-product-profile-ping` is scoped locally
+              so multiple instances on the page share one animation
+              and the reduced-motion media rule turns it off. */}
+          <style>{`
+            @keyframes nex-product-profile-ping {
+              0%   { transform: scale(1);   opacity: 0.85; }
+              80%  { transform: scale(1.6); opacity: 0;    }
+              100% { transform: scale(1.6); opacity: 0;    }
+            }
+            .nex-product-profile-ping-ring {
+              animation: nex-product-profile-ping 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .nex-product-profile-ping-ring { animation: none !important; }
+            }
+          `}</style>
           <span
             aria-hidden
+            data-nex-product-shop-badge-avatar-wrap
             style={{
+              position: "relative",
               width: 36,
               height: 36,
-              borderRadius: 999,
-              overflow: "hidden",
-              // Owner directive 2026-11-30 (seventh pass) · shop
-              // profile avatar sits on a black backdrop so a logo
-              // with transparent whitespace (or no logo at all)
-              // reads as a solid disc instead of a white circle.
-              background: "#000",
-              border: "1px solid rgba(0,0,0,0.08)",
-              display: "grid",
-              placeItems: "center",
               flexShrink: 0,
-              fontSize: 14,
-              fontWeight: 900,
-              color: "#fff",
+              display: "inline-block",
             }}
           >
-            {business.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={business.logo_url}
-                alt=""
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                }}
-              />
-            ) : (
-              <span>
-                {(business.display_name || "?").trim().charAt(0).toUpperCase()}
-              </span>
-            )}
+            <span
+              aria-hidden
+              className="nex-product-profile-ping-ring"
+              data-nex-product-shop-badge-ping
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: 999,
+                border: `2px solid ${ORANGE}`,
+                pointerEvents: "none",
+              }}
+            />
+            <span
+              aria-hidden
+              style={{
+                position: "relative",
+                width: 36,
+                height: 36,
+                borderRadius: 999,
+                overflow: "hidden",
+                // Owner directive 2026-11-30 (seventh pass) · shop
+                // profile avatar sits on a black backdrop so a logo
+                // with transparent whitespace (or no logo at all)
+                // reads as a solid disc instead of a white circle.
+                background: "#000",
+                // Owner directive 2026-12-01 · solid orange ring
+                // around the avatar (the pulsing halo sits on top
+                // and radiates outward) so the identity surface
+                // reads as active brand even with reduced motion.
+                border: `2px solid ${ORANGE}`,
+                display: "grid",
+                placeItems: "center",
+                fontSize: 14,
+                fontWeight: 900,
+                color: "#fff",
+                boxSizing: "border-box",
+              }}
+            >
+              {business.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={business.logo_url}
+                  alt=""
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                  }}
+                />
+              ) : (
+                <span>
+                  {(business.display_name || "?").trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+            </span>
           </span>
           <span
             style={{
@@ -805,6 +1032,11 @@ export function ProductPageClient({
           // thumb strip up tight under the main image (was 10px,
           // now 4px) so the gallery reads as one grouped block.
           gap: 4,
+          // Owner directive 2026-12-01 · lift the main image + thumb
+          // strip 50px closer to the page header so the gallery sits
+          // higher inside the phone frame and the above-the-fold view
+          // leads with product photography.
+          marginTop: -50,
         }}
       >
         {/* Image branch keeps the owner-sealed <button> → tap-to-enlarge
@@ -831,7 +1063,12 @@ export function ProductPageClient({
               position: "relative",
               width: "100%",
               background: "transparent",
-              borderRadius: 0,
+              // Owner directive 2026-12-01 · round the main video
+              // wrapper (and the <video> inside) so the hero area
+              // reads with the same 16px rounded frame as the main
+              // product image.
+              borderRadius: 16,
+              overflow: "hidden",
               display: "block",
             }}
           >
@@ -849,6 +1086,7 @@ export function ProductPageClient({
                 height: "auto",
                 display: "block",
                 background: "transparent",
+                borderRadius: 16,
               }}
             />
             <button
@@ -899,15 +1137,17 @@ export function ProductPageClient({
             onClick={openLightbox}
             style={{
               width: "100%",
-              // Owner directive 2026-11-29 (fifteenth pass) · drop the
-              // forced 1:1 frame when a real image is loaded so the
-              // button height matches the image's natural aspect
-              // ratio. This stops the yellow "#NNN" ref badge from
-              // floating in the empty letterbox space above/beside a
-              // non-square photo — the badge now pins to the actual
-              // top-right corner of the image. When no image exists
-              // yet, keep a 4:5 placeholder frame.
-              aspectRatio: activeImage ? undefined : "4 / 5",
+              // Owner directive 2026-12-01 · the hero container holds
+              // a FIXED aspect ratio (1:1) so the main image area is
+              // the same height on every product page, and tapping a
+              // different thumbnail no longer resizes the container
+              // (previous pass let the image drive the container
+              // height · a portrait thumb would make it taller, a
+              // landscape thumb shorter). The image itself is sized
+              // `object-fit: contain` inside the square so no
+              // cropping happens — tall or wide uploads just
+              // letterbox with the shop backdrop reading through.
+              aspectRatio: "1 / 1",
               background: "transparent",
               border: "none",
               // Owner directive 2026-11-30 (seventh pass) · round the
@@ -933,9 +1173,22 @@ export function ProductPageClient({
                 src={activeImage}
                 alt={product.name}
                 style={{
+                  // Owner directive 2026-12-01 · image fits inside
+                  // the fixed-ratio hero via `contain` so no crop and
+                  // no container-size change when the buyer swaps
+                  // thumbnails to a differently-proportioned shot.
                   width: "100%",
-                  height: "auto",
+                  height: "100%",
+                  maxWidth: "100%",
+                  maxHeight: "100%",
+                  objectFit: "contain",
                   display: "block",
+                  // Owner directive 2026-12-01 · round the main
+                  // image's own corners so the visible image
+                  // rectangle reads rounded even when `contain`
+                  // letterboxes a non-square photo inside the
+                  // fixed 1:1 hero container.
+                  borderRadius: 16,
                 }}
               />
             ) : (
@@ -1030,6 +1283,61 @@ export function ProductPageClient({
             uploaded. */}
         {imageMedia.length > 1 || videoMediaUrl ? (
           <div
+            data-nex-product-gallery-thumbs-row
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              // Owner directive 2026-12-01 · center the thumb-row
+              // (arrows + strip) horizontally so the strip can cap
+              // its visible width to 3-tiles worth (see inner div)
+              // and still read balanced on wider screens.
+              justifyContent: "center",
+              gap: 6,
+              width: "100%",
+              // Owner directive 2026-12-01 · pull the thumbnail
+              // strip 45px higher so it sits even tighter under the
+              // main image (first pass -30, second pass -15 more =
+              // -45 total · supersedes the gallery-column `gap: 4`
+              // for this child only · hero container keeps its own
+              // marginTop: -50 lift).
+              marginTop: -45,
+            }}
+          >
+            {/* Owner directive 2026-12-01 · left-arrow button appears
+                only when the thumb strip has more than three tiles
+                (image thumbs + optional video). Scrolls the strip
+                one tile-page at a time. */}
+            {imageMedia.length + (videoMediaUrl ? 1 : 0) > 3 ? (
+              <button
+                type="button"
+                data-nex-product-gallery-thumbs-arrow="left"
+                aria-label="Scroll thumbnails left"
+                onClick={() => scrollThumbs(-192)}
+                style={{
+                  // Owner directive 2026-12-01 · thumb-scroll arrow
+                  // buttons rendered solid black with white glyph.
+                  width: 28,
+                  height: 56,
+                  flexShrink: 0,
+                  borderRadius: 10,
+                  background: "#000000",
+                  border: "1px solid #000000",
+                  color: "#FFFFFF",
+                  cursor: "pointer",
+                  display: "grid",
+                  placeItems: "center",
+                  padding: 0,
+                  fontSize: 18,
+                  lineHeight: 1,
+                  fontWeight: 700,
+                }}
+              >
+                <span aria-hidden>‹</span>
+              </button>
+            ) : null}
+          <div
+            ref={thumbsScrollerRef}
             data-nex-product-gallery-thumbs
             data-nex-product-gallery-thumbs-orientation="horizontal"
             role="list"
@@ -1038,8 +1346,18 @@ export function ProductPageClient({
               display: "flex",
               flexDirection: "row",
               gap: 8,
-              width: "100%",
+              // Owner directive 2026-12-01 · cap the visible strip
+              // at ~three tile widths (3 × 56 + 2 × 8 = 184px) so a
+              // 4th / 5th thumbnail always overflows and the arrow
+              // buttons have a real scroll range (previously the
+              // strip stretched to fill the row, content fit, and
+              // scrollBy() had nothing to move). Native touch /
+              // trackpad scroll still works.
+              width: 184,
+              maxWidth: "100%",
+              flex: "0 0 auto",
               overflowX: "auto",
+              scrollBehavior: "smooth",
             }}
           >
             {imageMedia.map((src, i) => {
@@ -1155,6 +1473,37 @@ export function ProductPageClient({
                 >
                   <path d="M8 5v14l11-7z" />
                 </svg>
+              </button>
+            ) : null}
+          </div>
+            {/* Owner directive 2026-12-01 · right-arrow button, same
+                reveal rule as the left arrow. */}
+            {imageMedia.length + (videoMediaUrl ? 1 : 0) > 3 ? (
+              <button
+                type="button"
+                data-nex-product-gallery-thumbs-arrow="right"
+                aria-label="Scroll thumbnails right"
+                onClick={() => scrollThumbs(192)}
+                style={{
+                  // Owner directive 2026-12-01 · thumb-scroll arrow
+                  // buttons rendered solid black with white glyph.
+                  width: 28,
+                  height: 56,
+                  flexShrink: 0,
+                  borderRadius: 10,
+                  background: "#000000",
+                  border: "1px solid #000000",
+                  color: "#FFFFFF",
+                  cursor: "pointer",
+                  display: "grid",
+                  placeItems: "center",
+                  padding: 0,
+                  fontSize: 18,
+                  lineHeight: 1,
+                  fontWeight: 700,
+                }}
+              >
+                <span aria-hidden>›</span>
               </button>
             ) : null}
           </div>
@@ -1547,9 +1896,9 @@ export function ProductPageClient({
                     width: 32,
                     height: 32,
                     borderRadius: 999,
-                    border: "1.5px solid rgba(0,0,0,0.12)",
-                    background: "#FFFFFF",
-                    color: INK,
+                    border: "1.5px solid #000000",
+                    background: "#000000",
+                    color: "#FFFFFF",
                     fontSize: 18,
                     fontWeight: 900,
                     lineHeight: 1,
@@ -1584,9 +1933,9 @@ export function ProductPageClient({
                     width: 32,
                     height: 32,
                     borderRadius: 999,
-                    border: "1.5px solid rgba(0,0,0,0.12)",
-                    background: "#FFFFFF",
-                    color: INK,
+                    border: "1.5px solid #000000",
+                    background: "#000000",
+                    color: "#FFFFFF",
                     fontSize: 18,
                     fontWeight: 900,
                     lineHeight: 1,
@@ -1636,6 +1985,19 @@ export function ProductPageClient({
           </p>
         ) : (
           <>
+            {/* Owner directive 2026-12-01 (fifth pass) · the Ask
+                Question button drops to the bottom of the CTA stack
+                (below the pack picker, pouch cross-sell, running
+                total and Add to Cart). Wrapper `order: 1` is enough
+                because every other item in the flex-column uses the
+                default order 0 or a lower negative order. The three
+                mutually-exclusive Ask Question variants
+                (demo/guest/signed-in form) share the same wrapper so
+                the ordering is identical across audiences. */}
+            <div
+              data-nex-product-ask-seller-wrapper
+              style={{ order: 1, width: "100%" }}
+            >
             {demoMode ? (
               <button
                 type="button"
@@ -1749,6 +2111,7 @@ export function ProductPageClient({
                 </button>
               </form>
             )}
+            </div>
 
             {/* Owner directive 2026-11-30 · segmented size picker
                 for products carrying the sealed `__sizes` substrate
@@ -1774,49 +2137,118 @@ export function ProductPageClient({
                   boxShadow: "0 4px 10px rgba(0,0,0,0.04)",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 900,
-                      color: INK,
-                      letterSpacing: "0.01em",
-                    }}
-                  >
-                    Size
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: INK_DIM,
-                    }}
-                  >
-                    {selectedSize
-                      ? `${selectedSize.name} selected · price updates below`
-                      : "pick a size"}
-                  </span>
-                </div>
+                {/* Owner directive 2026-12-01 (fourth pass) · the
+                    "Selected" chip now heart-beats (two quick scale
+                    pulses then a rest) and shows a looping running-
+                    text ticker instead of a static "Selected". The
+                    marquee uses two duplicate tracks offset by -50%
+                    so the loop is seamless with no visible jump.
+                    prefers-reduced-motion stops both animations. */}
+                <style>{`
+                  @keyframes nex-product-size-select-heartbeat {
+                    0%   { transform: scale(1); }
+                    14%  { transform: scale(1.06); }
+                    28%  { transform: scale(1); }
+                    42%  { transform: scale(1.06); }
+                    70%  { transform: scale(1); }
+                    100% { transform: scale(1); }
+                  }
+                  @keyframes nex-product-size-select-marquee {
+                    0%   { transform: translateX(0); }
+                    100% { transform: translateX(-50%); }
+                  }
+                  .nex-product-size-select-chip-heartbeat {
+                    animation: nex-product-size-select-heartbeat 1.2s ease-in-out infinite;
+                    transform-origin: 50% 50%;
+                    will-change: transform;
+                  }
+                  .nex-product-size-select-marquee-track {
+                    animation: nex-product-size-select-marquee 9s linear infinite;
+                    will-change: transform;
+                  }
+                  @media (prefers-reduced-motion: reduce) {
+                    .nex-product-size-select-chip-heartbeat { animation: none !important; }
+                    .nex-product-size-select-marquee-track { animation: none !important; }
+                  }
+                `}</style>
+                {(() => {
+                  // Owner directive 2026-12-01 (fourteenth pass) · the
+                  // same size-picker block now serves two distinct
+                  // product classes: accessory PACKS (names like "1
+                  // unit · solo pack", "2 unit · duo pack") and
+                  // clothing SIZES (S, M, L, XL, XXL, XXXL). When every
+                  // entry name starts with a digit we stay in pack
+                  // mode (heading "Quantity", "free hands-free headset"
+                  // subline, landscape pack-image card with marquee).
+                  // When no entry starts with a digit we flip into
+                  // clothing mode (heading "Size", "Choose your size"
+                  // subline, compact chip row · no pack image · no
+                  // marquee), matching the founder's "this should be
+                  // simple choose size and then color · we dont need
+                  // images" directive for the Hi-Vis Vest.
+                  const isClothingSizeMode = sizeEntries.every(
+                    (e) => !/^\s*\d/.test(e.name),
+                  );
+                  return (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                      }}
+                      data-nex-product-size-mode={
+                        isClothingSizeMode ? "clothing" : "pack"
+                      }
+                    >
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 800,
+                          color: INK,
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {isClothingSizeMode ? "Size" : "Quantity"}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: INK_DIM,
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {isClothingSizeMode
+                          ? "Choose your size"
+                          : "Units sold with each accessory pack with free hands-free headset"}
+                      </span>
+                    </div>
+                  );
+                })()}
                 <div
                   role="radiogroup"
-                  aria-label="Size"
+                  aria-label="Unit"
                   style={{
+                    // Owner directive 2026-12-01 · pack-selection
+                    // cards now render as landscape cards stacked in
+                    // a single column so each card can show a
+                    // landscape product photo on top with the name +
+                    // price below. Each card is the full width of
+                    // the selector so the image frame is a true
+                    // landscape rectangle, not two squashed columns.
                     display: "grid",
-                    gridTemplateColumns: `repeat(${Math.min(
-                      sizeEntries.length,
-                      2,
-                    )}, minmax(0, 1fr))`,
-                    gap: 8,
+                    gridTemplateColumns: "minmax(0, 1fr)",
+                    gap: 10,
                   }}
                 >
                   {sizeEntries.map((s) => {
                     const active = selectedSize?.name === s.name;
+                    const packImageUrl: string | null =
+                      typeof (s as { image_url?: unknown }).image_url ===
+                      "string"
+                        ? ((s as { image_url?: string }).image_url ?? null)
+                        : null;
                     let sizeLabel: string;
                     try {
                       sizeLabel = new Intl.NumberFormat("en-IE", {
@@ -1829,12 +2261,114 @@ export function ProductPageClient({
                         s.price_pence / 100
                       ).toFixed(2)}`;
                     }
+                    // Owner directive 2026-12-01 (fourteenth pass) ·
+                    // when every entry is a clothing size (no digit
+                    // prefix anywhere in the list) the row renders as
+                    // a compact chip: size label on the left, price on
+                    // the right, orange "Select" / green "Selected"
+                    // pill underneath. No pack image, no marquee, no
+                    // "N Unit" relabelling.
+                    const isClothingSize = !/^\s*\d/.test(s.name);
+                    const unitMatch = s.name.match(/^\s*(\d+)/);
+                    const unitLabel = unitMatch
+                      ? `${unitMatch[1]} Unit`
+                      : s.name;
+
+                    if (isClothingSize) {
+                      return (
+                        <button
+                          key={`size-${s.name}`}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          aria-label={`${s.name} · ${sizeLabel}${active ? " · selected" : ""}`}
+                          data-nex-product-size
+                          data-nex-product-size-name={s.name}
+                          data-nex-product-size-active={active ? "1" : "0"}
+                          onClick={() => setSelectedSizeName(s.name)}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "stretch",
+                            gap: 8,
+                            padding: "10px 12px",
+                            borderRadius: 12,
+                            border: active
+                              ? `2px solid ${ORANGE}`
+                              : "1.5px solid rgba(0,0,0,0.14)",
+                            background: active ? "#FFFFFF" : "#F7F8FA",
+                            color: INK,
+                            fontWeight: 900,
+                            cursor: "pointer",
+                            textAlign: "left",
+                            boxShadow: active
+                              ? `0 4px 10px ${ORANGE}33`
+                              : "0 1px 2px rgba(0,0,0,0.04)",
+                            transition:
+                              "background 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: "flex",
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: 8,
+                            }}
+                          >
+                            <span style={{ fontSize: 16, lineHeight: 1.1 }}>
+                              {s.name}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 13,
+                                fontWeight: 900,
+                                color: active ? ORANGE : INK_DIM,
+                                lineHeight: 1.1,
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {sizeLabel}
+                            </span>
+                          </span>
+                          <span
+                            aria-hidden
+                            data-nex-product-size-select-chip
+                            style={{
+                              display: "block",
+                              padding: "8px 12px",
+                              borderRadius: 999,
+                              background: active
+                                ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
+                                : ORANGE,
+                              border: active
+                                ? "1px solid rgba(20,83,45,0.75)"
+                                : "1px solid transparent",
+                              color: "#FFFFFF",
+                              fontSize: 11,
+                              fontWeight: 900,
+                              letterSpacing: "0.08em",
+                              textTransform: "uppercase",
+                              textAlign: "center",
+                              lineHeight: 1,
+                            }}
+                          >
+                            {active ? "✓ Selected" : "Select"}
+                          </span>
+                        </button>
+                      );
+                    }
+                    // Pack mode (walkie-talkie, lifting bag, etc)
+                    // continues to render the landscape card with
+                    // image + marquee below.
                     return (
                       <button
                         key={`size-${s.name}`}
                         type="button"
                         role="radio"
                         aria-checked={active}
+                        aria-label={`${s.name} · ${sizeLabel}${active ? " · selected" : ""}`}
                         data-nex-product-size
                         data-nex-product-size-name={s.name}
                         data-nex-product-size-active={active ? "1" : "0"}
@@ -1842,12 +2376,11 @@ export function ProductPageClient({
                         style={{
                           display: "flex",
                           flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 2,
-                          minHeight: 56,
-                          padding: "10px 12px",
-                          borderRadius: 12,
+                          alignItems: "stretch",
+                          justifyContent: "flex-start",
+                          gap: 8,
+                          padding: 10,
+                          borderRadius: 14,
                           border: active
                             ? `2px solid ${ORANGE}`
                             : "1.5px solid rgba(0,0,0,0.14)",
@@ -1855,6 +2388,7 @@ export function ProductPageClient({
                           color: INK,
                           fontWeight: 900,
                           cursor: "pointer",
+                          textAlign: "left",
                           boxShadow: active
                             ? `0 4px 10px ${ORANGE}33`
                             : "0 1px 2px rgba(0,0,0,0.04)",
@@ -1862,18 +2396,184 @@ export function ProductPageClient({
                             "background 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
                         }}
                       >
-                        <span style={{ fontSize: 15, lineHeight: 1 }}>
-                          {s.name}
-                        </span>
-                        <span
+                        {/* Landscape pack image · 16:9 frame with a
+                            selection indicator overlaid in the top-
+                            right corner: a round black circle that
+                            renders a green ✓ tick when the card is
+                            selected. Uses the entry's `image_url`
+                            when the owner has supplied it; otherwise
+                            a light placeholder box reserves the
+                            space. */}
+                        <div
                           style={{
-                            fontSize: 12,
-                            fontWeight: 800,
-                            color: active ? ORANGE : INK_DIM,
-                            lineHeight: 1.1,
+                            position: "relative",
+                            width: "100%",
                           }}
                         >
-                          {sizeLabel}
+                          {packImageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={packImageUrl}
+                              alt=""
+                              style={{
+                                width: "100%",
+                                aspectRatio: "16 / 9",
+                                objectFit: "cover",
+                                borderRadius: 10,
+                                background: PLACEHOLDER_BG,
+                                display: "block",
+                              }}
+                            />
+                          ) : (
+                            <div
+                              aria-hidden
+                              style={{
+                                width: "100%",
+                                aspectRatio: "16 / 9",
+                                borderRadius: 10,
+                                background: PLACEHOLDER_BG,
+                                display: "grid",
+                                placeItems: "center",
+                                color: INK_SOFT,
+                                fontSize: 10,
+                                fontWeight: 800,
+                                letterSpacing: "0.1em",
+                                textTransform: "uppercase",
+                              }}
+                            >
+                              Pack image
+                            </div>
+                          )}
+                          <span
+                            aria-hidden
+                            data-nex-product-size-indicator
+                            data-nex-product-size-indicator-active={
+                              active ? "1" : "0"
+                            }
+                            style={{
+                              position: "absolute",
+                              top: 8,
+                              right: 8,
+                              width: 28,
+                              height: 28,
+                              borderRadius: "50%",
+                              background: "#000000",
+                              border: "2px solid #FFFFFF",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: "#22C55E",
+                              fontSize: 16,
+                              fontWeight: 900,
+                              lineHeight: 1,
+                              boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
+                            }}
+                          >
+                            {active ? "✓" : ""}
+                          </span>
+                        </div>
+                        <span
+                          style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 8,
+                            padding: "2px 2px 0 2px",
+                          }}
+                        >
+                          <span style={{ fontSize: 15, lineHeight: 1.1 }}>
+                            {unitLabel}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 13,
+                              fontWeight: 900,
+                              color: active ? ORANGE : INK_DIM,
+                              lineHeight: 1.1,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {sizeLabel}
+                          </span>
+                        </span>
+                        {/* Select / Selected chip · the outer element
+                            is the click target so this is a styled
+                            <span> (nested <button> is invalid HTML).
+                            Orange when the card is unselected, black
+                            when selected · matches the merchant copy
+                            ("select orange button"). */}
+                        {/* Owner directive 2026-12-01 (fourth pass) ·
+                            when the card is selected the chip
+                            heart-beats (scale 1 → 1.06 double-pulse)
+                            AND runs a continuous marquee of the
+                            "Selected" message. Unselected stays a
+                            static orange "Select" pill. */}
+                        <span
+                          aria-hidden
+                          data-nex-product-size-select-chip
+                          className={
+                            active
+                              ? "nex-product-size-select-chip-heartbeat"
+                              : undefined
+                          }
+                          style={{
+                            display: "block",
+                            marginTop: 2,
+                            padding: active ? "9px 0" : "9px 12px",
+                            borderRadius: 999,
+                            background: active
+                              ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
+                              : ORANGE,
+                            border: active
+                              ? "1px solid rgba(20,83,45,0.75)"
+                              : "1px solid transparent",
+                            color: "#FFFFFF",
+                            fontSize: 11,
+                            fontWeight: 900,
+                            letterSpacing: "0.08em",
+                            textTransform: "uppercase",
+                            textAlign: "center",
+                            lineHeight: 1,
+                            boxShadow: "none",
+                            overflow: "hidden",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {active ? (
+                            <span
+                              className="nex-product-size-select-marquee-track"
+                              style={{
+                                display: "inline-flex",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {/* Two identical halves · the keyframe
+                                  translates the track by -50% so the
+                                  second half seamlessly takes over
+                                  before the first wraps. */}
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  paddingRight: 32,
+                                }}
+                              >
+                                ✓ Selected · tap a different pack to
+                                change
+                              </span>
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  paddingRight: 32,
+                                }}
+                              >
+                                ✓ Selected · tap a different pack to
+                                change
+                              </span>
+                            </span>
+                          ) : (
+                            "Select"
+                          )}
                         </span>
                       </button>
                     );
@@ -2248,11 +2948,489 @@ export function ProductPageClient({
               // single-line Add-to-Cart button here so there is one
               // unambiguous call-to-action.
               hasColorPicker ? null : (
-                <AddToCartButton
-                  item={cartItem}
-                  label="Add to Cart"
-                  tone="white"
-                />
+                <>
+                  {/* Owner directive 2026-12-01 · Option 2 cross-sell
+                      · matching accessory checkbox (walkie-talkie belt
+                      pouch). Renders ONLY when the server hydrated a
+                      live `accessoryProduct` from
+                      `spec.related.accessory_product_id`. Unchecked by
+                      default · tap the row OR the checkbox to toggle
+                      · tap the "View" chip to open the accessory's
+                      product page in-tab so the buyer can inspect
+                      details + full description before deciding. When
+                      ticked, the accessory joins the radio in the same
+                      Add-to-Cart write via `extras`. When unticked,
+                      only the radio line is written. */}
+                  {accessoryProduct ? (
+                    <>
+                    {/* Owner directive 2026-12-01 (sixth pass) ·
+                        "Add Ons" section heading sits directly above
+                        the pouch cross-sell container so the card
+                        reads as an optional add-on, not a required
+                        choice. Rendered inside the same conditional
+                        so it never orphans when no accessory is
+                        wired. */}
+                    <div
+                      data-nex-product-add-ons-heading
+                      style={{
+                        marginTop: 4,
+                        marginBottom: -2,
+                        padding: "0 2px",
+                        fontSize: 13,
+                        fontWeight: 900,
+                        color: INK,
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      Purchased with above
+                    </div>
+                    {/* Owner directive 2026-12-01 (seventh pass) ·
+                        collapsible add-on card. Default state shows
+                        only the thumbnail + product name; tapping
+                        the header toggles a slide-down panel with
+                        the description, price, quantity stepper and
+                        two orange CTAs (Add to Cart writes the pouch
+                        directly to the cart on its own · View Listing
+                        navigates to the pouch's product page). The
+                        slide uses the `grid-template-rows: 0fr ↔ 1fr`
+                        trick so height animates to actual content
+                        size without a magic max-height. */}
+                    <div
+                      data-nex-product-accessory-crosssell
+                      data-nex-product-accessory-crosssell-layout="collapsible"
+                      data-nex-product-accessory-expanded={
+                        accessoryExpanded ? "1" : "0"
+                      }
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "stretch",
+                        padding: 10,
+                        marginTop: 2,
+                        borderRadius: 14,
+                        border: `1.5px solid ${
+                          accessoryExpanded ? ORANGE : "rgba(26,31,43,0.14)"
+                        }`,
+                        background: accessoryExpanded
+                          ? "rgba(255,122,0,0.04)"
+                          : "#FFFFFF",
+                        boxShadow: accessoryExpanded
+                          ? "0 4px 10px rgba(255,122,0,0.12)"
+                          : "0 2px 6px rgba(0,0,0,0.04)",
+                        transition:
+                          "border-color 180ms ease, background 180ms ease, box-shadow 180ms ease",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {/* Header row · always visible · image + name
+                          + rotating chevron. Entire row is the click
+                          target that toggles the expansion. */}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAccessoryExpanded((v) => !v)
+                        }
+                        aria-expanded={accessoryExpanded}
+                        aria-controls="nex-product-accessory-details"
+                        data-nex-product-accessory-toggle
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 12,
+                          padding: 0,
+                          background: "transparent",
+                          border: "none",
+                          cursor: "pointer",
+                          width: "100%",
+                          textAlign: "left",
+                          fontFamily:
+                            "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+                          color: INK,
+                        }}
+                      >
+                        {accessoryProduct.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={accessoryProduct.image_url}
+                            alt=""
+                            style={{
+                              width: 96,
+                              aspectRatio: "16 / 9",
+                              objectFit: "cover",
+                              borderRadius: 10,
+                              background: PLACEHOLDER_BG,
+                              display: "block",
+                              flex: "0 0 auto",
+                            }}
+                          />
+                        ) : (
+                          <div
+                            aria-hidden
+                            style={{
+                              width: 96,
+                              aspectRatio: "16 / 9",
+                              borderRadius: 10,
+                              background: PLACEHOLDER_BG,
+                              flex: "0 0 auto",
+                            }}
+                          />
+                        )}
+                        <span
+                          style={{
+                            flex: 1,
+                            fontSize: 14,
+                            fontWeight: 900,
+                            color: INK,
+                            lineHeight: 1.25,
+                            minWidth: 0,
+                          }}
+                        >
+                          {accessoryProduct.name}
+                        </span>
+                        <span
+                          aria-hidden
+                          style={{
+                            flex: "0 0 auto",
+                            width: 22,
+                            height: 22,
+                            borderRadius: 999,
+                            background: accessoryExpanded
+                              ? ORANGE
+                              : "rgba(26,31,43,0.08)",
+                            color: accessoryExpanded ? "#FFFFFF" : INK_DIM,
+                            fontSize: 14,
+                            fontWeight: 900,
+                            lineHeight: 1,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            transition:
+                              "transform 240ms ease, background 180ms ease, color 180ms ease",
+                            transform: accessoryExpanded
+                              ? "rotate(180deg)"
+                              : "rotate(0deg)",
+                          }}
+                        >
+                          ⌄
+                        </span>
+                      </button>
+
+                      {/* Slide-down panel · grid-rows 0fr ↔ 1fr
+                          animates the height to the real content
+                          size. The inner div owns `overflow: hidden`
+                          and `min-height: 0` so content is clipped
+                          during the transition without pre-rendering
+                          at zero height. */}
+                      <div
+                        id="nex-product-accessory-details"
+                        data-nex-product-accessory-details
+                        style={{
+                          display: "grid",
+                          gridTemplateRows: accessoryExpanded
+                            ? "1fr"
+                            : "0fr",
+                          transition:
+                            "grid-template-rows 280ms ease",
+                        }}
+                      >
+                        <div
+                          style={{
+                            overflow: "hidden",
+                            minHeight: 0,
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 10,
+                              paddingTop: 12,
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: 13,
+                                fontWeight: 800,
+                                color: INK,
+                                lineHeight: 1.25,
+                              }}
+                            >
+                              Add matching{" "}
+                              {accessoryProduct.name
+                                .split("·")[0]
+                                ?.trim() ?? "accessory"}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color: INK_DIM,
+                                lineHeight: 1.4,
+                              }}
+                            >
+                              Securely carry your radio on your belt ·
+                              fits all belts up to 7 cm
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 13,
+                                fontWeight: 900,
+                                color: ORANGE_DARK,
+                              }}
+                            >
+                              {(() => {
+                                const qty = Math.max(
+                                  1,
+                                  Math.min(99, accessoryQty),
+                                );
+                                const unit =
+                                  accessoryProduct.price_pence;
+                                const total = unit * qty;
+                                const fmt = (pence: number) => {
+                                  try {
+                                    return new Intl.NumberFormat(
+                                      "en-IE",
+                                      {
+                                        style: "currency",
+                                        currency:
+                                          accessoryProduct.currency,
+                                        maximumFractionDigits: 2,
+                                      },
+                                    ).format(pence / 100);
+                                  } catch {
+                                    return `${accessoryProduct.currency} ${(pence / 100).toFixed(2)}`;
+                                  }
+                                };
+                                return qty > 1
+                                  ? `+ ${fmt(unit)} × ${qty} = ${fmt(total)}`
+                                  : `+ ${fmt(unit)}`;
+                              })()}
+                            </span>
+
+                            {/* Quantity stepper · black circular
+                                buttons match the sealed main-product
+                                stepper styling. */}
+                            <div
+                              data-nex-product-accessory-qty
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 10,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: 12,
+                                  fontWeight: 800,
+                                  color: INK_DIM,
+                                  letterSpacing: "0.04em",
+                                  textTransform: "uppercase",
+                                }}
+                              >
+                                Quantity
+                              </span>
+                              <div
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 10,
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  aria-label="Decrease accessory quantity"
+                                  disabled={accessoryQty <= 1}
+                                  onClick={() =>
+                                    setAccessoryQty((q) =>
+                                      Math.max(1, q - 1),
+                                    )
+                                  }
+                                  style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 999,
+                                    border: "1.5px solid #000000",
+                                    background: "#000000",
+                                    color: "#FFFFFF",
+                                    fontSize: 18,
+                                    fontWeight: 900,
+                                    lineHeight: 1,
+                                    cursor:
+                                      accessoryQty > 1
+                                        ? "pointer"
+                                        : "not-allowed",
+                                    opacity:
+                                      accessoryQty > 1 ? 1 : 0.45,
+                                    padding: 0,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                  }}
+                                >
+                                  −
+                                </button>
+                                <span
+                                  aria-live="polite"
+                                  data-nex-product-accessory-qty-value
+                                  style={{
+                                    minWidth: 22,
+                                    textAlign: "center",
+                                    fontSize: 15,
+                                    fontWeight: 900,
+                                    color: INK,
+                                    lineHeight: 1,
+                                  }}
+                                >
+                                  {accessoryQty}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label="Increase accessory quantity"
+                                  disabled={accessoryQty >= 99}
+                                  onClick={() =>
+                                    setAccessoryQty((q) =>
+                                      Math.min(99, q + 1),
+                                    )
+                                  }
+                                  style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 999,
+                                    border: "1.5px solid #000000",
+                                    background: "#000000",
+                                    color: "#FFFFFF",
+                                    fontSize: 18,
+                                    fontWeight: 900,
+                                    lineHeight: 1,
+                                    cursor:
+                                      accessoryQty < 99
+                                        ? "pointer"
+                                        : "not-allowed",
+                                    padding: 0,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                  }}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Two orange CTAs side-by-side · Add
+                                to Cart writes the accessory as its
+                                own cart line (independent of the
+                                main product), View Listing opens
+                                the accessory's detail page. */}
+                            <div
+                              style={{
+                                display: "flex",
+                                gap: 8,
+                              }}
+                            >
+                              <button
+                                type="button"
+                                data-nex-product-accessory-add
+                                disabled={
+                                  accessoryCartState === "pending" ||
+                                  accessoryCartState === "added"
+                                }
+                                onClick={addAccessoryToCart}
+                                style={{
+                                  flex: "1 1 60%",
+                                  minHeight: 44,
+                                  padding: "12px 14px",
+                                  borderRadius: 999,
+                                  background:
+                                    accessoryCartState === "failed"
+                                      ? "linear-gradient(180deg, #FF4B5C 0%, #C8102E 100%)"
+                                      : accessoryCartState === "added"
+                                        ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
+                                        : ORANGE,
+                                  color: "#FFFFFF",
+                                  border: "none",
+                                  fontSize: 14,
+                                  fontWeight: 900,
+                                  letterSpacing: "0.01em",
+                                  cursor:
+                                    accessoryCartState === "pending"
+                                      ? "not-allowed"
+                                      : "pointer",
+                                  boxShadow: `0 6px 14px ${ORANGE}55`,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: 6,
+                                  fontFamily:
+                                    "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+                                }}
+                              >
+                                <span aria-hidden>🛒</span>
+                                {accessoryCartState === "failed"
+                                  ? "Not added · retry"
+                                  : accessoryCartState === "pending"
+                                    ? "Adding…"
+                                    : accessoryCartState === "added"
+                                      ? "✓ Added"
+                                      : "Add to Cart"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  router.push(
+                                    `/nex-native/product/${accessoryProduct.id}`,
+                                  )
+                                }
+                                aria-label={`View ${accessoryProduct.name} listing`}
+                                data-nex-product-accessory-view
+                                style={{
+                                  flex: "1 1 40%",
+                                  minHeight: 44,
+                                  padding: "12px 14px",
+                                  borderRadius: 999,
+                                  background: ORANGE,
+                                  color: "#FFFFFF",
+                                  border: "none",
+                                  fontSize: 13,
+                                  fontWeight: 900,
+                                  letterSpacing: "0.01em",
+                                  cursor: "pointer",
+                                  boxShadow: `0 6px 14px ${ORANGE}55`,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: 6,
+                                  fontFamily:
+                                    "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+                                }}
+                              >
+                                View Listing
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    </>
+                  ) : null}
+
+                  {/* Owner directive 2026-12-01 (seventh pass) · the
+                      accessory running-total block and the
+                      `extras={accessoryExtras}` wiring are both gone.
+                      The pouch now adds to the cart from its own
+                      dedicated orange Add-to-Cart button inside the
+                      slide-down panel of the cross-sell card, so the
+                      combined-total preview is no longer meaningful
+                      here (each line is added on its own tap). */}
+                  <AddToCartButton
+                    item={cartItem}
+                    label="Add to Cart"
+                    tone="white"
+                  />
+                </>
               )
             )}
           </>
@@ -2361,11 +3539,12 @@ export function ProductPageClient({
             padding: 12,
           }}
         >
-          {/* Owner directive 2026-12-01 (twelfth pass) · when the
-              lightbox is holding a video the close button turns the
-              X-Rated brand orange so it reads clearly against the
-              dark faded-out page behind the video. Image mode keeps
-              the neutral translucent pill it has always had. */}
+          {/* Owner directive 2026-12-01 (fourteenth pass) · reduce the
+              orange video-close pill back toward the standard close-
+              button size (32px) and lift it above the video element
+              with a strong z-index + pointerEvents:auto so the native
+              <video controls> layer can never swallow the tap. Image
+              mode keeps the translucent black pill, same size. */}
           <button
             type="button"
             data-nex-product-lightbox-close
@@ -2381,169 +3560,188 @@ export function ProductPageClient({
               e.stopPropagation();
               closeLightbox();
             }}
+            onPointerDown={(e) => {
+              // Stop the pointerdown too so the <video> element
+              // underneath never gets a chance to react before the
+              // click fires.
+              e.stopPropagation();
+            }}
             style={{
               position: "absolute",
               top: 12,
               right: 12,
-              width: isVideoUrl(activeImage) ? 44 : 36,
-              height: isVideoUrl(activeImage) ? 44 : 36,
+              width: 32,
+              height: 32,
               borderRadius: 999,
               background: isVideoUrl(activeImage)
                 ? "#FF7A1F"
                 : "rgba(0,0,0,0.6)",
               color: "#fff",
               border: "none",
-              fontSize: isVideoUrl(activeImage) ? 22 : 18,
+              fontSize: 18,
               fontWeight: 900,
               cursor: "pointer",
               display: "grid",
               placeItems: "center",
               lineHeight: 1,
               boxShadow: isVideoUrl(activeImage)
-                ? "0 6px 18px rgba(0,0,0,0.45)"
+                ? "0 4px 12px rgba(0,0,0,0.45)"
                 : "none",
-              zIndex: 1,
+              zIndex: 20,
+              pointerEvents: "auto",
             }}
           >
             <span aria-hidden>×</span>
           </button>
 
-          {images.length > 1 ? (
-            <button
-              type="button"
-              data-nex-product-lightbox-prev
-              aria-label="Previous image"
-              onClick={(e) => {
-                e.stopPropagation();
-                stepLightbox(-1);
-              }}
-              style={{
-                position: "absolute",
-                left: 6,
-                top: "50%",
-                transform: "translateY(-50%)",
-                width: 40,
-                height: 40,
-                borderRadius: 999,
-                background: "rgba(0,0,0,0.6)",
-                color: "#fff",
-                border: "none",
-                fontSize: 22,
-                fontWeight: 900,
-                cursor: "pointer",
-                display: "grid",
-                placeItems: "center",
-                lineHeight: 1,
-              }}
-            >
-              <span aria-hidden>‹</span>
-            </button>
-          ) : null}
-
-          {images.length > 1 ? (
-            <button
-              type="button"
-              data-nex-product-lightbox-next
-              aria-label="Next image"
-              onClick={(e) => {
-                e.stopPropagation();
-                stepLightbox(+1);
-              }}
-              style={{
-                position: "absolute",
-                right: 6,
-                top: "50%",
-                transform: "translateY(-50%)",
-                width: 40,
-                height: 40,
-                borderRadius: 999,
-                background: "rgba(0,0,0,0.6)",
-                color: "#fff",
-                border: "none",
-                fontSize: 22,
-                fontWeight: 900,
-                cursor: "pointer",
-                display: "grid",
-                placeItems: "center",
-                lineHeight: 1,
-              }}
-            >
-              <span aria-hidden>›</span>
-            </button>
-          ) : null}
-
+          {/* Owner directive 2026-12-01 (fourteenth pass) · stage +
+              controls stack: image or video on top, arrows+counter
+              row directly beneath (only when images.length > 1 and
+              the active media is an image · video mode hides nav).
+              Replaces the previous side-mounted absolute arrows and
+              bottom-floating counter · the controls are now visibly
+              bound to the image, not drifting off the backdrop. */}
           <div
-            data-nex-product-lightbox-stage
-            data-nex-product-lightbox-kind={
-              isVideoUrl(activeImage) ? "video" : "image"
-            }
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%",
               maxWidth: 520,
-              // Images are square photos · videos are landscape.
-              // Forcing a square stage around a landscape clip
-              // letterboxes it and hides native controls in the
-              // cream gap. Give video its natural aspect; keep
-              // images square.
-              aspectRatio: isVideoUrl(activeImage) ? "auto" : "1 / 1",
-              display: isVideoUrl(activeImage) ? "block" : "grid",
-              placeItems: isVideoUrl(activeImage) ? undefined : "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 10,
             }}
           >
-            {isVideoUrl(activeImage) ? (
-              <video
-                key={activeImage}
-                src={activeImage}
-                controls
-                controlsList="nodownload"
-                autoPlay
-                playsInline
-                data-nex-product-lightbox-video
-                aria-label={`${product.name} · enlarged video`}
-                style={{
-                  width: "100%",
-                  height: "auto",
-                  display: "block",
-                  background: "transparent",
-                }}
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={activeImage}
-                alt={`${product.name} · image ${activeIndex + 1}`}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                  display: "block",
-                }}
-              />
-            )}
-          </div>
-
-          {images.length > 1 ? (
             <div
-              data-nex-product-lightbox-counter
-              onClick={(e) => e.stopPropagation()}
+              data-nex-product-lightbox-stage
+              data-nex-product-lightbox-kind={
+                isVideoUrl(activeImage) ? "video" : "image"
+              }
               style={{
-                position: "absolute",
-                bottom: 14,
-                left: "50%",
-                transform: "translateX(-50%)",
-                color: "#fff",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                background: "rgba(0,0,0,0.5)",
-                padding: "4px 10px",
-                borderRadius: 999,
+                width: "100%",
+                // Images are square photos · videos use their natural
+                // aspect ratio but are clamped to the viewport height
+                // so the close button at top:12 stays reachable even
+                // for tall portrait clips.
+                aspectRatio: isVideoUrl(activeImage) ? "auto" : "1 / 1",
+                maxHeight: isVideoUrl(activeImage) ? "78vh" : undefined,
+                display: isVideoUrl(activeImage) ? "block" : "grid",
+                placeItems: isVideoUrl(activeImage) ? undefined : "center",
               }}
             >
-              {activeIndex + 1} / {images.length}
+              {isVideoUrl(activeImage) ? (
+                <video
+                  key={activeImage}
+                  src={activeImage}
+                  controls
+                  controlsList="nodownload"
+                  autoPlay
+                  playsInline
+                  data-nex-product-lightbox-video
+                  aria-label={`${product.name} · enlarged video`}
+                  style={{
+                    width: "100%",
+                    maxHeight: "78vh",
+                    height: "auto",
+                    display: "block",
+                    background: "transparent",
+                  }}
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeImage}
+                  alt={`${product.name} · image ${activeIndex + 1}`}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    display: "block",
+                    borderRadius: 16,
+                  }}
+                />
+              )}
             </div>
-          ) : null}
+
+            {images.length > 1 && !isVideoUrl(activeImage) ? (
+              <div
+                data-nex-product-lightbox-nav
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 14,
+                }}
+              >
+                <button
+                  type="button"
+                  data-nex-product-lightbox-prev
+                  aria-label="Previous image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(-1);
+                  }}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 999,
+                    background: "rgba(0,0,0,0.6)",
+                    color: "#fff",
+                    border: "none",
+                    fontSize: 22,
+                    fontWeight: 900,
+                    cursor: "pointer",
+                    display: "grid",
+                    placeItems: "center",
+                    lineHeight: 1,
+                  }}
+                >
+                  <span aria-hidden>‹</span>
+                </button>
+                <span
+                  data-nex-product-lightbox-counter
+                  style={{
+                    color: "#fff",
+                    fontSize: 13,
+                    fontWeight: 800,
+                    letterSpacing: "0.04em",
+                    background: "rgba(0,0,0,0.55)",
+                    padding: "6px 14px",
+                    borderRadius: 999,
+                    minWidth: 60,
+                    textAlign: "center",
+                  }}
+                >
+                  {activeIndex + 1} / {images.length}
+                </span>
+                <button
+                  type="button"
+                  data-nex-product-lightbox-next
+                  aria-label="Next image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(+1);
+                  }}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 999,
+                    background: "rgba(0,0,0,0.6)",
+                    color: "#fff",
+                    border: "none",
+                    fontSize: 22,
+                    fontWeight: 900,
+                    cursor: "pointer",
+                    display: "grid",
+                    placeItems: "center",
+                    lineHeight: 1,
+                  }}
+                >
+                  <span aria-hidden>›</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>
