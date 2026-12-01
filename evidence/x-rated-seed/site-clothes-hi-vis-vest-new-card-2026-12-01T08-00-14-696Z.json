@@ -1,0 +1,320 @@
+{
+  "timestamp": "2026-12-01T08:00:11.711Z",
+  "image": {
+    "url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/site-clothes-hi-vis-vest-2026-12-01.png",
+    "object_path": "x-rated-tool-belts/products/site-clothes-hi-vis-vest-2026-12-01.png",
+    "bytes": 523486,
+    "content_type": "image/png"
+  },
+  "section_name": "Site Clothes",
+  "sku": "XRTB-032",
+  "pricing": {
+    "displayed_gbp": 3.68,
+    "displayed_pence": 368,
+    "currency": "GBP",
+    "pricing_note": {
+      "rule": "X Rated Tool Belts · double the Indonesian rupiah retail price then convert to GBP",
+      "supplier_price_idr": 40500,
+      "doubled_price_idr": 81000,
+      "exchange_rate_assumed": "IDR 22,000 = GBP 1.00",
+      "computed_gbp": 3.68,
+      "displayed_price_pence": 368,
+      "review_note": "Exchange rate is an estimate · review when prices are updated.",
+      "customer_visible": false,
+      "sealed_on": "2026-12-01"
+    }
+  },
+  "colors": [
+    {
+      "name": "Green",
+      "hex": "#1F9A4C",
+      "position": 0
+    },
+    {
+      "name": "Blue",
+      "hex": "#1E6FD9",
+      "position": 1
+    },
+    {
+      "name": "Orange",
+      "hex": "#FF7A1F",
+      "position": 2
+    },
+    {
+      "name": "Red",
+      "hex": "#D01E2A",
+      "position": 3
+    },
+    {
+      "name": "Light Blue",
+      "hex": "#7FC4F0",
+      "position": 4
+    },
+    {
+      "name": "Dark Green",
+      "hex": "#0E5B2E",
+      "position": 5
+    },
+    {
+      "name": "Yellow",
+      "hex": "#F4C92F",
+      "position": 6
+    },
+    {
+      "name": "Black",
+      "hex": "#000000",
+      "position": 7
+    },
+    {
+      "name": "Pink",
+      "hex": "#F7A1C2",
+      "position": 8
+    }
+  ],
+  "sizes": [
+    {
+      "name": "S",
+      "price_pence": 368,
+      "position": 0
+    },
+    {
+      "name": "M",
+      "price_pence": 368,
+      "position": 1
+    },
+    {
+      "name": "L",
+      "price_pence": 368,
+      "position": 2
+    },
+    {
+      "name": "XL",
+      "price_pence": 368,
+      "position": 3
+    },
+    {
+      "name": "XXL",
+      "price_pence": 368,
+      "position": 4
+    },
+    {
+      "name": "XXXL",
+      "price_pence": 368,
+      "position": 5
+    }
+  ],
+  "steps": [
+    {
+      "step": "upsert_section",
+      "section": {
+        "id": "49274c8a-eebd-455a-818e-b9b5a6b596ca",
+        "name": "Site Clothes",
+        "sort_order": 8
+      }
+    },
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "f8b1bc9e-d070-4012-8792-4a00f2b3942f",
+        "sku": "XRTB-032",
+        "name": "Hi-Vis Executive Safety Vest — Five Pockets, Zip Fastening",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/site-clothes-hi-vis-vest-2026-12-01.png",
+        "price_pence": "368",
+        "currency": "GBP",
+        "section_id": "49274c8a-eebd-455a-818e-b9b5a6b596ca",
+        "status": "live",
+        "colors": [
+          {
+            "hex": "#1F9A4C",
+            "name": "Green",
+            "position": 0
+          },
+          {
+            "hex": "#1E6FD9",
+            "name": "Blue",
+            "position": 1
+          },
+          {
+            "hex": "#FF7A1F",
+            "name": "Orange",
+            "position": 2
+          },
+          {
+            "hex": "#D01E2A",
+            "name": "Red",
+            "position": 3
+          },
+          {
+            "hex": "#7FC4F0",
+            "name": "Light Blue",
+            "position": 4
+          },
+          {
+            "hex": "#0E5B2E",
+            "name": "Dark Green",
+            "position": 5
+          },
+          {
+            "hex": "#F4C92F",
+            "name": "Yellow",
+            "position": 6
+          },
+          {
+            "hex": "#000000",
+            "name": "Black",
+            "position": 7
+          },
+          {
+            "hex": "#F7A1C2",
+            "name": "Pink",
+            "position": 8
+          }
+        ],
+        "sizes": [
+          {
+            "name": "S",
+            "position": 0,
+            "price_pence": 368
+          },
+          {
+            "name": "M",
+            "position": 1,
+            "price_pence": 368
+          },
+          {
+            "name": "L",
+            "position": 2,
+            "price_pence": 368
+          },
+          {
+            "name": "XL",
+            "position": 3,
+            "price_pence": 368
+          },
+          {
+            "name": "XXL",
+            "position": 4,
+            "price_pence": 368
+          },
+          {
+            "name": "XXXL",
+            "position": 5,
+            "price_pence": 368
+          }
+        ],
+        "pricing_note": {
+          "rule": "X Rated Tool Belts · double the Indonesian rupiah retail price then convert to GBP",
+          "sealed_on": "2026-12-01",
+          "review_note": "Exchange rate is an estimate · review when prices are updated.",
+          "computed_gbp": 3.68,
+          "customer_visible": false,
+          "doubled_price_idr": 81000,
+          "supplier_price_idr": 40500,
+          "displayed_price_pence": 368,
+          "exchange_rate_assumed": "IDR 22,000 = GBP 1.00"
+        }
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "sku": "XRTB-032",
+      "name": "Hi-Vis Executive Safety Vest — Five Pockets, Zip Fastening",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/site-clothes-hi-vis-vest-2026-12-01.png",
+      "price_pence": "368",
+      "currency": "GBP",
+      "status": "live",
+      "colors": [
+        {
+          "hex": "#1F9A4C",
+          "name": "Green",
+          "position": 0
+        },
+        {
+          "hex": "#1E6FD9",
+          "name": "Blue",
+          "position": 1
+        },
+        {
+          "hex": "#FF7A1F",
+          "name": "Orange",
+          "position": 2
+        },
+        {
+          "hex": "#D01E2A",
+          "name": "Red",
+          "position": 3
+        },
+        {
+          "hex": "#7FC4F0",
+          "name": "Light Blue",
+          "position": 4
+        },
+        {
+          "hex": "#0E5B2E",
+          "name": "Dark Green",
+          "position": 5
+        },
+        {
+          "hex": "#F4C92F",
+          "name": "Yellow",
+          "position": 6
+        },
+        {
+          "hex": "#000000",
+          "name": "Black",
+          "position": 7
+        },
+        {
+          "hex": "#F7A1C2",
+          "name": "Pink",
+          "position": 8
+        }
+      ],
+      "sizes": [
+        {
+          "name": "S",
+          "position": 0,
+          "price_pence": 368
+        },
+        {
+          "name": "M",
+          "position": 1,
+          "price_pence": 368
+        },
+        {
+          "name": "L",
+          "position": 2,
+          "price_pence": 368
+        },
+        {
+          "name": "XL",
+          "position": 3,
+          "price_pence": 368
+        },
+        {
+          "name": "XXL",
+          "position": 4,
+          "price_pence": 368
+        },
+        {
+          "name": "XXXL",
+          "position": 5,
+          "price_pence": 368
+        }
+      ],
+      "pricing_note": {
+        "rule": "X Rated Tool Belts · double the Indonesian rupiah retail price then convert to GBP",
+        "sealed_on": "2026-12-01",
+        "review_note": "Exchange rate is an estimate · review when prices are updated.",
+        "computed_gbp": 3.68,
+        "customer_visible": false,
+        "doubled_price_idr": 81000,
+        "supplier_price_idr": 40500,
+        "displayed_price_pence": 368,
+        "exchange_rate_assumed": "IDR 22,000 = GBP 1.00"
+      },
+      "created_at": "2026-12-01T08:00:12.419Z"
+    }
+  ]
+}
