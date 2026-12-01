@@ -30,6 +30,7 @@ import {
   type ShopCurrencyCode,
 } from "@/lib/nex-native/shop-locale/data";
 import { useShopLocale } from "@/lib/nex-native/shop-locale/locale-context";
+import { formatDisplayStockLabel } from "@/lib/nex-native/catalogue/display-stock";
 
 // ─── Charm glyph registry ────────────────────────────────────────────
 // One SVG per theme "family." Themes without a bespoke charm get a
@@ -1576,14 +1577,13 @@ export function CoverProductCard({
               {eyebrow}
             </span>
           )}
-          {/* Owner directive 2026-11-29 (eleventh pass) · "each image
-              on the main category page and product spec must carry
-              belt ref number · example #143 and this can be small
-              yellow badge on image top right side of the image".
-              Rendered for every card that resolves a ref string via
-              formatProductRefNumber (SKU trailing digits · fallback
-              to short id slice). Pinned top-right so it sits above
-              whatever image or placeholder the card paints. */}
+          {/* Owner directive 2026-12-01 · "over each product image on
+              left add ref number and on right add stock 347". Ref
+              pill (yellow) moves from top-right to top-left · if the
+              eyebrow chip is present, ref sits beneath it at top:36
+              to avoid collision. Stock pill (cyan) now occupies the
+              top-right slot. formatProductRefNumber resolves SKU
+              trailing digits · fallback to short id slice. */}
           {(() => {
             const ref = formatProductRefNumber(product.sku, product.id);
             if (!ref) return null;
@@ -1593,8 +1593,8 @@ export function CoverProductCard({
                 data-nex-cover-ref-badge
                 style={{
                   position: "absolute",
-                  top: 8,
-                  right: 8,
+                  top: eyebrow ? 36 : 8,
+                  left: 8,
                   padding: "2px 8px",
                   borderRadius: 999,
                   fontSize: 10,
@@ -1610,13 +1610,45 @@ export function CoverProductCard({
               </span>
             );
           })()}
+          {(() => {
+            const stockLabel = formatDisplayStockLabel({
+              id: product.id,
+              sku: product.sku,
+              name: product.name,
+              soldOut,
+            });
+            if (!stockLabel) return null;
+            return (
+              <span
+                aria-label={`Stock ${stockLabel}`}
+                data-nex-cover-stock-badge
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: "0.04em",
+                  color: "#02131F",
+                  background: "#7BE0FF",
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                  lineHeight: 1.4,
+                }}
+              >
+                {stockLabel}
+              </span>
+            );
+          })()}
           {soldOut && (
             <span
               style={{
                 position: "absolute",
-                // Owner directive 2026-11-29 (eleventh pass) · shift
-                // Sold Out down 28px so it never collides with the
-                // top-right yellow ref badge above.
+                // Owner directive 2026-12-01 · soldOut stays below the
+                // top-right slot (now occupied by the cyan stock pill;
+                // when soldOut, stock pill is suppressed, so this
+                // keeps the 36-offset slot free of collision).
                 top: 36,
                 right: 8,
                 padding: "2px 8px",

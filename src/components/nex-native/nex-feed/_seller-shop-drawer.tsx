@@ -43,6 +43,8 @@ import * as React from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { formatProductRefNumber } from "@/app/nex-native/cover/primitives";
+import { formatDisplayStockLabel } from "@/lib/nex-native/catalogue/display-stock";
 import {
   NEX_CART_STORAGE_KEY,
   type NexCartItem,
@@ -688,6 +690,64 @@ function ShopProductCard(props: {
             no image
           </div>
         )}
+        {/* Owner directive 2026-12-01 · "over each product image on
+         *  left add ref number and on right add stock 347". Ref pill
+         *  (yellow · top-left) + stock pill (cyan · top-right). */}
+        {(() => {
+          const ref = formatProductRefNumber(null, product.id);
+          if (!ref) return null;
+          return (
+            <span
+              aria-label={`Reference ${ref}`}
+              data-nex-seller-shop-ref-badge
+              style={{
+                position: "absolute",
+                top: 8,
+                left: 8,
+                padding: "2px 8px",
+                borderRadius: 999,
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+                color: "#1A1200",
+                background: "#FFD500",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                lineHeight: 1.4,
+              }}
+            >
+              {ref}
+            </span>
+          );
+        })()}
+        {(() => {
+          const stockLabel = formatDisplayStockLabel({
+            id: product.id,
+            name: product.name,
+          });
+          if (!stockLabel) return null;
+          return (
+            <span
+              aria-label={`Stock ${stockLabel}`}
+              data-nex-seller-shop-stock-badge
+              style={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                padding: "2px 8px",
+                borderRadius: 999,
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+                color: "#02131F",
+                background: "#7BE0FF",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+                lineHeight: 1.4,
+              }}
+            >
+              {stockLabel}
+            </span>
+          );
+        })()}
         {/* Owner directive 2026-11-01 (sheet refactor + gold accent)
          *  · "View details button lower right on the image · should
          *  be like the gold color we have for our theme".
