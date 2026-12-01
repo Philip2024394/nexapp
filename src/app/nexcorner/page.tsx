@@ -1,25 +1,29 @@
 // src/app/nexcorner/page.tsx
 //
-// NEX prelaunch · Nexcorner public landing page (RSC).
-// Authored 2026-11-18.
+// NEX Coming Soon public landing (RSC).
+// Authored 2026-11-18 · rebranded 2026-12-02 per owner directive
+// "TEMPORARY COMING SOON GATE FOR PUBLIC WEBSITE TRAFFIC".
 //
-// Content rules:
+// Content rules (owner-sealed 2026-12-02):
+//   · Primary objective: collect email addresses from people who want to
+//     be notified when NEX launches.
 //   · Mobile-first (390 px viewport primary · desktop centred in sealed
-//     phone frame · same chrome as /nex-generated/buying-guides).
-//   · Honest copy only. No invented addresses, dates, or counts.
-//   · The "Notify me at launch" email form is the primary CTA.
-//   · Secondary section links to the six published buying guides that
-//     already exist under /nex-generated/buying-guides and are on the
-//     prelaunch public allowlist.
+//     phone frame).
+//   · Premium, modern, trustworthy — never an error page.
+//   · NEX platform branding (not a Nexcorner sub-product). The URL
+//     remains `/nexcorner` for continuity with the existing middleware
+//     gate + env flag naming, but the visible page represents NEX.
+//   · The email signup form is the only CTA. Buying-guides secondary
+//     section is DELIBERATELY removed per owner's "keep this focused on
+//     email signup" direction (guides remain reachable via direct URL —
+//     allowlist entries are unchanged — but not surfaced here).
 //   · Footer carries the verified legal-page links that currently exist
-//     (/nex-native/privacy, /nex-native/terms). Both pages render with
-//     a "pending review" banner · see HANDBACK caveats.
+//     (/nex-native/privacy, /nex-native/terms).
 //
 // This page is force-dynamic because the prelaunch feature flag is read
-// at request time. Since the server action receives the flag check, the
-// visible HTML does not actually change based on flag state · we always
-// render the landing form. force-dynamic is kept to keep behaviour
-// obvious if a future caveat line is wired to flag state.
+// at request time by the server action. The visible HTML does not vary
+// with flag state — we always render the landing form so the page stays
+// truthful even when the flag is OFF on a dev stage.
 
 import type { JSX } from "react";
 import Link from "next/link";
@@ -29,66 +33,32 @@ import { NotifyAtLaunchForm } from "./_notify-form";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type PublicGuide = {
-  readonly slug: string;
-  readonly title: string;
-};
-
-// Explicit, hand-curated list of the six published buying guides that
-// are already under /nex-generated/buying-guides. We DO NOT read the
-// manifest at build time because manifest rows can be added as drafts
-// and we must not surface anything that is not currently published.
-const PUBLIC_GUIDES: readonly PublicGuide[] = [
-  { slug: "rolex", title: "Rolex Buying Guide" },
-  { slug: "mobile-phones", title: "Mobile Phone Buying Guide" },
-  { slug: "handbags", title: "Handbag Buying Guide" },
-  { slug: "laptops", title: "Laptop Buying Guide" },
-  { slug: "running-shoes", title: "Running Shoes Buying Guide" },
-  { slug: "leather-wallets", title: "Leather Wallet Buying Guide" },
-];
-
 export default function NexcornerLandingPage(): JSX.Element {
   return (
     <div className="nx-stage">
       <main className="nx-frame" aria-labelledby="nexcorner-title">
-        <span className="nx-eyebrow">Nexcorner</span>
+        <span className="nx-eyebrow">NEX</span>
         <h1 id="nexcorner-title" className="nx-title">
-          Launching soon.
+          Something new is coming.
         </h1>
         <p className="nx-subtitle">
-          Nexcorner is a small marketplace surface. We're not open yet. Leave
-          your email and we'll tell you when it opens.
+          We're getting NEX ready. A new way for customers and businesses to
+          connect directly.
+        </p>
+        <p className="nx-subtitle">
+          Be among the first to know when we launch.
         </p>
 
         <NotifyAtLaunchForm />
 
-        <h2 className="nx-section-title">Read while you wait</h2>
-        <p className="nx-subtitle" style={{ marginBottom: 12 }}>
-          Independent buying guides from the Nexcorner editorial team. Not
-          affiliated with any brand mentioned.
-        </p>
-        <ul className="nx-guide-list">
-          {PUBLIC_GUIDES.map((g) => (
-            <li key={g.slug}>
-              <Link
-                className="nx-guide-link"
-                href={`/nex-generated/buying-guides/${g.slug}`}
-              >
-                {g.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
         <footer className="nx-footer">
           <p>
-            Nexcorner is a prelaunch surface. We only store the email address
-            you submit above, for a single launch-notification message.
+            NEX is in a prelaunch phase. We only store the email address you
+            submit above, so we can let you know when NEX opens.
           </p>
           <nav className="nx-footer-links" aria-label="Footer">
             <Link href="/nex-native/privacy">Privacy</Link>
             <Link href="/nex-native/terms">Terms</Link>
-            <Link href="/nex-generated/buying-guides">Buying guides</Link>
           </nav>
         </footer>
       </main>

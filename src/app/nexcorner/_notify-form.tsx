@@ -41,7 +41,7 @@ function statusCopy(
   if (state.ok) {
     return {
       role: "ok",
-      text: "Thanks — we'll email you when Nexcorner opens.",
+      text: "Thanks — we'll email you when NEX launches.",
     };
   }
   switch (state.reason) {
@@ -103,13 +103,13 @@ export function NotifyAtLaunchForm() {
           className="nx-submit"
           disabled={pending || state?.ok === true}
         >
-          {pending ? "Submitting…" : "Notify me at launch"}
+          {pending ? "Submitting…" : "Notify Me"}
         </button>
       </div>
 
       <p className="nx-consent" id="nexcorner-notify-consent">
-        By submitting you agree we may email you once, when Nexcorner opens.
-        We don't share your address and you can ask us to remove it at any time.
+        We'll only use your email to notify you about the NEX launch and
+        related updates. You can unsubscribe at any time.
       </p>
 
       <div

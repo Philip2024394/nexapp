@@ -110,8 +110,16 @@ describe("isPrelaunchPublicApi", () => {
     expect(isPrelaunchPublicApi("")).toBe(false);
   });
 
-  it("allows only the launch-notify endpoint", () => {
+  it("allows the launch-notify endpoint", () => {
     expect(isPrelaunchPublicApi("/api/nex-native/prelaunch/notify")).toBe(true);
+  });
+
+  // 2026-12-02 · owner-authorised Coming Soon gate · operational
+  // endpoints remain reachable when prelaunch is ON so uptime watchers
+  // and deployment-chain verification keep working.
+  it("allows the public-safe health + version operational endpoints", () => {
+    expect(isPrelaunchPublicApi("/api/nex-native/health")).toBe(true);
+    expect(isPrelaunchPublicApi("/api/nex-native/version")).toBe(true);
   });
 
   it("rejects every other API path", () => {
@@ -121,6 +129,10 @@ describe("isPrelaunchPublicApi", () => {
     );
     expect(isPrelaunchPublicApi("/api/nex-native/directory/list")).toBe(false);
     expect(isPrelaunchPublicApi("/api/nex-native/auth/session")).toBe(false);
+    // Defence-in-depth: only the two named operational endpoints are
+    // allowlisted; a nested sub-path must not match.
+    expect(isPrelaunchPublicApi("/api/nex-native/health/extra")).toBe(false);
+    expect(isPrelaunchPublicApi("/api/nex-native/version/extra")).toBe(false);
   });
 });
 

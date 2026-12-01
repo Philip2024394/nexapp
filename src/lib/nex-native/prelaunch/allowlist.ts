@@ -63,6 +63,15 @@ const PREFIX_PUBLIC_PATHS: readonly string[] = [
 
 const EXACT_PUBLIC_APIS: ReadonlySet<string> = new Set([
   "/api/nex-native/prelaunch/notify",
+  // 2026-12-02 · owner-authorised Coming Soon gate · operational
+  // endpoints must remain reachable when the prelaunch flag is ON so
+  // uptime watchers and deployment-chain verification keep working.
+  // Both routes are public-safe by construction (see each route's
+  // header comment · `health` strips probe detail, `version` only
+  // echoes commit SHA + app env, neither is rate-limited or
+  // authenticated).
+  "/api/nex-native/health",
+  "/api/nex-native/version",
 ]);
 
 /** True if the given pathname is a public PAGE under prelaunch mode. */

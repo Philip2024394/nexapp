@@ -24,9 +24,9 @@ import type { ReactNode } from "react";
 import "./_nexcorner.css";
 
 export const metadata: Metadata = {
-  title: "Nexcorner — launching soon",
+  title: "NEX — something new is coming",
   description:
-    "Nexcorner is launching soon. Enter your email to be notified when it opens.",
+    "NEX is launching soon — a new way for customers and businesses to connect directly. Enter your email to be notified when NEX opens.",
   robots: {
     index: true,
     follow: true,
@@ -35,9 +35,9 @@ export const metadata: Metadata = {
     canonical: "/nexcorner",
   },
   openGraph: {
-    title: "Nexcorner — launching soon",
+    title: "NEX — something new is coming",
     description:
-      "Nexcorner is launching soon. Enter your email to be notified when it opens.",
+      "NEX is launching soon — a new way for customers and businesses to connect directly. Enter your email to be notified when NEX opens.",
     type: "website",
     url: "/nexcorner",
   },
