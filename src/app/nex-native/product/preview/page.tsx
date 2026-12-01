@@ -63,6 +63,10 @@ function mockPhoneCoverSvg(label: string, body: string, accent: string): string 
 const MOCK_PRODUCT = {
   id: REVIEW_DEMO_PREVIEW_PRODUCT_ID,
   name: "Premium Leather Phone Cover",
+  // Global product-page rule sealed 2026-12-01 § 2 · the preview
+  // route exercises the shared ref + stock badges so design review
+  // sees the same treatment the live PDP renders.
+  sku: "NEX-PRV-001",
   description:
     "Handcrafted genuine leather. Stylish, durable and perfect fit for your phone. Full-grain Italian leather exterior with a soft microfiber lining to prevent scratches on the device. Each cover is cut, stitched and finished by hand in our Yogyakarta workshop so no two pieces look exactly alike. Precision cutouts for the camera, charging port, speaker grille and side buttons keep every control fully usable without removing the case.",
   image_url: mockPhoneCoverSvg("TAN", "#b58a52", "#7a4f24"),
@@ -76,6 +80,7 @@ const MOCK_PRODUCT = {
   currency: "EUR",
   dispatch_time: "Ships in 1-2 business days",
   sample_request_time: null,
+  stock_status: "in_stock" as const,
 };
 
 // Mock shop logo · simple round monogram SVG for the header badge.

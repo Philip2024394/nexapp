@@ -27,7 +27,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import type { NexProductSpec } from "@/lib/nex-native/types";
+import type {
+  NexProductSpec,
+  NexProductStockStatus,
+} from "@/lib/nex-native/types";
 import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-button";
 // Owner directive 2026-11-30 · the sealed `__colors` substrate (see
 // src/lib/nex-native/catalogue/colors-spec.ts) carries the available
@@ -43,10 +46,16 @@ import {
 } from "@/lib/nex-native/cart-types";
 import { openShopChatAction } from "../../[businessSlug]/_open-shop-chat-action";
 import { CartHeaderButton } from "@/components/nex-native/cart-header-button/cart-header-button-client";
-// Owner directive 2026-11-29 (eleventh pass) · reuse the same ref-
-// number formatter the storefront card uses so the hero image badge
-// here reads identically to the badge on /x-rated-tool-belts.
-import { formatProductRefNumber } from "@/app/nex-native/cover/primitives";
+// Shared product-page presentation layer sealed 2026-12-01 — radius
+// tokens + stock badge + ref badge live in one module so every
+// product-image surface across the storefront inherits the same
+// treatment. See `src/lib/nex-native/product-ui/*` for the rule.
+import {
+  PRODUCT_IMAGE_RADIUS,
+  ProductRefBadge,
+  ProductStockBadge,
+  formatProductRefNumber,
+} from "@/lib/nex-native/product-ui";
 // Cycle 7 2026-11-24 · Launch Gap A · signed-out click-time gate on
 // the product purchase affordances. Reuses the sealed 2026-11-21
 // NexAuthGateBanner visual so a guest tapping Ask Seller / Add to Cart
@@ -76,7 +85,10 @@ const INK_DIM = "#5F6773";
 const INK_SOFT = "#8A939E";
 const PLACEHOLDER_BG = "#F2F3F5";
 const STAR_GOLD = "#F6A51A";
-const STOCK_GREEN = "#1E8E3E";
+// `STOCK_GREEN` removed 2026-12-01 · the hero stock pill now renders
+// via the shared `<ProductStockBadge>` (see `product-ui/stock-badge.tsx`).
+// Theme colours live inside that component so every product-image
+// surface inherits them.
 
 // Owner directive 2026-12-01 · thumbnail strip no longer caps at
 // three · every image the founder has uploaded for a product
@@ -113,6 +125,13 @@ export interface ProductPageClientProps {
     readonly currency: string;
     readonly dispatch_time: string | null;
     readonly sample_request_time: string | null;
+    /** Global product-page rule sealed 2026-12-01 § 2 · merchant
+     *  stock status column (`nex_product.stock_status` from migration
+     *  023, nullable, one of in_stock / low_stock / made_to_order /
+     *  sold_out). The hero stock pill is rendered via the shared
+     *  `<ProductStockBadge>` and displays nothing when this value is
+     *  null — the UI must never invent an "In Stock" default. */
+    readonly stock_status: NexProductStockStatus | null;
   };
   readonly business: {
     readonly id: string;
@@ -323,7 +342,55 @@ export function ProductPageClient({
     if (images.length === 0) return;
     setLightboxOpen(true);
   }, [images.length]);
-  const closeLightbox = React.useCallback(() => setLightboxOpen(false), []);
+  // Owner directive 2026-12-01 · video-lightbox close defect fix.
+  // ------------------------------------------------------------------
+  // The prior implementation only flipped `lightboxOpen` to false,
+  // which unmounted the fixed overlay but left `activeImage` pointing
+  // at the video URL. That meant the MAIN gallery area (line 1068-1109
+  // branch on `isVideoUrl(activeImage)`) kept rendering the inline
+  // <video> element covering the hero image · customers couldn't see
+  // the product after closing. Reopening a video was fine but the
+  // "close" action felt broken.
+  //
+  // Fix: when closing in video mode, (a) explicitly pause any mounted
+  // product-video element so playback stops instantly even before React
+  // unmounts it, and (b) reset `activeImage` back to the primary
+  // product image so the main gallery returns to the normal hero view.
+  // Image-mode lightbox close is left untouched (requirement 8 ·
+  // closing an image lightbox must not reset your gallery position).
+  // Reopening the video thumb still works · tapping the thumb sets
+  // activeImage back to the video URL and the <video key={activeImage}>
+  // remounts (requirement 6).
+  const closeLightbox = React.useCallback(() => {
+    // (a) Pause any playing product-video elements. Belt-and-braces ·
+    //     React will unmount them a frame later, but an explicit pause
+    //     avoids a perceptible audio tail on slower devices.
+    if (typeof document !== "undefined") {
+      const vids = document.querySelectorAll<HTMLVideoElement>(
+        "video[data-nex-product-lightbox-video], video[data-nex-product-gallery-main-video]",
+      );
+      vids.forEach((v) => {
+        try {
+          v.pause();
+        } catch {
+          // ignore · a video element that was never allowed to play
+          // throws on .pause() in some browsers; we don't care here.
+        }
+      });
+    }
+    // (b) If the active media is a video, flip back to the primary
+    //     product image so the main gallery no longer renders the
+    //     inline <video>. Falls through to the first image slot, then
+    //     the raw `product.image_url`, so even an unusual gallery
+    //     ordering still lands on a real image.
+    setActiveImage((cur) => {
+      if (cur && isVideoUrl(cur)) {
+        return imageMedia[0] ?? product.image_url ?? null;
+      }
+      return cur;
+    });
+    setLightboxOpen(false);
+  }, [imageMedia, product.image_url]);
   const stepLightbox = React.useCallback(
     (delta: number) => {
       if (images.length === 0) return;
@@ -1063,11 +1130,10 @@ export function ProductPageClient({
               position: "relative",
               width: "100%",
               background: "transparent",
-              // Owner directive 2026-12-01 · round the main video
-              // wrapper (and the <video> inside) so the hero area
-              // reads with the same 16px rounded frame as the main
-              // product image.
-              borderRadius: 16,
+              // Global product-page rule sealed 2026-12-01 § 1 · hero
+              // radius comes from the shared `PRODUCT_IMAGE_RADIUS`
+              // token (hero = 16). Never hardcode a number here.
+              borderRadius: PRODUCT_IMAGE_RADIUS.hero,
               overflow: "hidden",
               display: "block",
             }}
@@ -1086,7 +1152,7 @@ export function ProductPageClient({
                 height: "auto",
                 display: "block",
                 background: "transparent",
-                borderRadius: 16,
+                borderRadius: PRODUCT_IMAGE_RADIUS.hero,
               }}
             />
             <button
@@ -1150,10 +1216,11 @@ export function ProductPageClient({
               aspectRatio: "1 / 1",
               background: "transparent",
               border: "none",
-              // Owner directive 2026-11-30 (seventh pass) · round the
-              // main hero image corners (16px). overflow:hidden crops
-              // the inner <img> into the rounded frame.
-              borderRadius: 16,
+              // Global product-page rule sealed 2026-12-01 § 1 · hero
+              // radius comes from the shared `PRODUCT_IMAGE_RADIUS`
+              // token (hero = 16). overflow:hidden crops the inner
+              // <img> into the rounded frame.
+              borderRadius: PRODUCT_IMAGE_RADIUS.hero,
               overflow: "hidden",
               display: "grid",
               placeItems: "center",
@@ -1183,12 +1250,12 @@ export function ProductPageClient({
                   maxHeight: "100%",
                   objectFit: "contain",
                   display: "block",
-                  // Owner directive 2026-12-01 · round the main
-                  // image's own corners so the visible image
-                  // rectangle reads rounded even when `contain`
-                  // letterboxes a non-square photo inside the
-                  // fixed 1:1 hero container.
-                  borderRadius: 16,
+                  // Global product-page rule sealed 2026-12-01 § 1 ·
+                  // inner <img> picks up the same shared hero radius
+                  // so the visible image rectangle reads rounded
+                  // even when `contain` letterboxes a non-square
+                  // photo inside the fixed 1:1 hero container.
+                  borderRadius: PRODUCT_IMAGE_RADIUS.hero,
                 }}
               />
             ) : (
@@ -1204,73 +1271,25 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* Owner directive 2026-12-01 · hero image carries the
-                same ref pill (top-left · yellow) + stock pill
-                (top-right · cyan) as the storefront card. Spec-sheet
-                "Item Ref #" row stays — same number, three surfaces:
-                card · hero · spec row. */}
-            {(() => {
-              const ref = formatProductRefNumber(product.sku, product.id);
-              if (!ref) return null;
-              return (
-                <span
-                  aria-label={`Reference ${ref}`}
-                  data-nex-product-hero-ref-badge
-                  style={{
-                    position: "absolute",
-                    // Owner directive 2026-12-01 (thirteenth pass) · a
-                    // second 15px drop on top of the twelfth-pass 15px,
-                    // taking the ref badge to 38px below the image
-                    // frame top. Image itself does not move — only
-                    // the absolute badge.
-                    top: 38,
-                    left: 8,
-                    padding: "2px 8px",
-                    borderRadius: 999,
-                    fontSize: 10,
-                    fontWeight: 800,
-                    letterSpacing: "0.04em",
-                    color: "#1A1200",
-                    background: "#FFD500",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
-                    lineHeight: 1.4,
-                    pointerEvents: "none",
-                  }}
-                >
-                  {ref}
-                </span>
-              );
-            })()}
-            {outOfStock ? null : (
-              <span
-                aria-label="In stock"
-                data-nex-product-hero-stock-badge
-                style={{
-                  position: "absolute",
-                  // Owner directive 2026-12-01 (thirteenth pass) ·
-                  // matches the ref badge · another 15px drop takes
-                  // the stock badge to 38px below the frame top.
-                  top: 38,
-                  right: 8,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "2px 8px",
-                  borderRadius: 999,
-                  fontSize: 10,
-                  fontWeight: 800,
-                  letterSpacing: "0.04em",
-                  color: "#FFFFFF",
-                  background: STOCK_GREEN,
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
-                  lineHeight: 1.4,
-                  pointerEvents: "none",
-                }}
-              >
-                <span aria-hidden>✓</span>
-                In Stock
-              </span>
-            )}
+            {/* Global product-page rule sealed 2026-12-01 § 2 · hero
+                image carries the same ref + stock pills as the
+                storefront card, rendered through the shared product-
+                UI layer so every product inherits the same badge
+                treatment automatically. Stock pill reflects the real
+                `stock_status` column (4 states + null → hidden) ·
+                never hardcodes "In Stock". Spec-sheet "Item Ref #"
+                row (further down the page) stays. */}
+            <ProductRefBadge
+              sku={product.sku}
+              productId={product.id}
+              positionStyle={{ top: 38, left: 8 }}
+              testHook="pdp-hero"
+            />
+            <ProductStockBadge
+              status={product.stock_status}
+              positionStyle={{ top: 38, right: 8 }}
+              testHook="pdp-hero"
+            />
           </button>
         )}
 
@@ -1315,12 +1334,13 @@ export function ProductPageClient({
                 aria-label="Scroll thumbnails left"
                 onClick={() => scrollThumbs(-192)}
                 style={{
-                  // Owner directive 2026-12-01 · thumb-scroll arrow
-                  // buttons rendered solid black with white glyph.
+                  // Thumb-scroll arrow · solid black with white glyph.
+                  // Radius comes from the shared token so both arrows
+                  // and future gallery arrows stay in sync.
                   width: 28,
                   height: 56,
                   flexShrink: 0,
-                  borderRadius: 10,
+                  borderRadius: PRODUCT_IMAGE_RADIUS.thumbArrow,
                   background: "#000000",
                   border: "1px solid #000000",
                   color: "#FFFFFF",
@@ -1383,7 +1403,11 @@ export function ProductPageClient({
                     minWidth: 44,
                     minHeight: 44,
                     flexShrink: 0,
-                    borderRadius: 12,
+                    // Global product-page rule sealed 2026-12-01 § 1 ·
+                    // thumbnail radii live in the shared tokens module
+                    // (outer 12 / inner 10) so the two surfaces stay
+                    // in sync forever.
+                    borderRadius: PRODUCT_IMAGE_RADIUS.thumbOuter,
                     background: "transparent",
                     border: isActive
                       ? `2px solid ${ORANGE}`
@@ -1402,7 +1426,7 @@ export function ProductPageClient({
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
-                      borderRadius: 10,
+                      borderRadius: PRODUCT_IMAGE_RADIUS.thumbInner,
                       display: "block",
                     }}
                   />
@@ -1429,7 +1453,9 @@ export function ProductPageClient({
                   minWidth: 44,
                   minHeight: 44,
                   flexShrink: 0,
-                  borderRadius: 12,
+                  // Shared thumb-outer token · matches the image
+                  // thumbs so the video tile reads as a peer slot.
+                  borderRadius: PRODUCT_IMAGE_RADIUS.thumbOuter,
                   background: "#111418",
                   border:
                     videoMediaUrl === activeImage
@@ -1485,12 +1511,11 @@ export function ProductPageClient({
                 aria-label="Scroll thumbnails right"
                 onClick={() => scrollThumbs(192)}
                 style={{
-                  // Owner directive 2026-12-01 · thumb-scroll arrow
-                  // buttons rendered solid black with white glyph.
+                  // Thumb-scroll arrow · shared token (see left arrow).
                   width: 28,
                   height: 56,
                   flexShrink: 0,
-                  borderRadius: 10,
+                  borderRadius: PRODUCT_IMAGE_RADIUS.thumbArrow,
                   background: "#000000",
                   border: "1px solid #000000",
                   color: "#FFFFFF",

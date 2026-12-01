@@ -246,6 +246,12 @@ export default async function Page({
             currency: product.currency,
             dispatch_time: product.dispatch_time,
             sample_request_time: product.sample_request_time,
+            // Global product-page rule sealed 2026-12-01 § 2 · thread
+            // the real `stock_status` column through so the hero
+            // badge renders the actual availability (In Stock / Low
+            // Stock / Made to Order / Sold Out) via the shared
+            // <ProductStockBadge>. Null → the badge stays hidden.
+            stock_status: product.stock_status,
           }}
           business={{
             id: business.id,

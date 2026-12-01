@@ -149,6 +149,49 @@ See `.claude/settings.json` for the exact hook configuration.
 
 Do not claim "hook-enforced rulebook reads" beyond what the actual mechanism supports.
 
+## 10a · Global product-page presentation rule (sealed 2026-12-01)
+
+Scope: every product-detail route under `src/app/nex-native/product/**`
+and every storefront card rendering a product image. Covers EVERY
+business — not just X-Rated Tool Belts — because the rule is anchored
+to shared code, not per-business data.
+
+**Mandatory shared layer:** `src/lib/nex-native/product-ui/`
+
+| File | Responsibility |
+|---|---|
+| `tokens.ts` | `PRODUCT_IMAGE_RADIUS` — single source of truth for every rounded-corner value (hero, card, thumbnail outer, thumbnail inner, arrows, round). Inline `borderRadius` numbers are banned on product images; callers must read a token. |
+| `ref-badge.tsx` | `<ProductRefBadge>` + `formatProductRefNumber(sku, id)`. Trailing-digit `#NNN` derived from `nex_product.sku`. Never introduce `spec.ref` or a parallel formatter. |
+| `stock-badge.tsx` | `<ProductStockBadge>` + `resolveStockBadge(status)`. Driven by `nex_product.stock_status` enum (`in_stock` · `low_stock` · `made_to_order` · `sold_out`). Null → hidden. Never hardcode "In Stock" anywhere. Never fabricate a column — the value must come from the DB. |
+| `index.ts` | Barrel. Import from the barrel, not from the sub-file. |
+
+**Data invariants:**
+
+1. `nex_product.sku` is the ONLY source of the customer-facing REF. UUIDs are internal — they MUST NOT be surfaced as the public reference.
+2. `nex_product.stock_status` is the ONLY source of the stock badge. The `spec.stock_status` key is forbidden (would create drift).
+3. Live products without a `stock_status` value are a data defect. Fix the data (see `scripts/_backfill-xrated-product-presentation-rule-2026-12-01.mjs` for the shape). Do NOT paper over at render time.
+4. Live products without a SKU are an owner decision — flag them in an audit; never auto-generate.
+
+**Render invariants:**
+
+1. Hero image · gallery images · thumbnail tiles · thumbnail arrows · storefront cards must all read `PRODUCT_IMAGE_RADIUS` tokens. A raw `borderRadius: 12` on a product image is a lint-level defect.
+2. REF pill and stock pill overlays on a product image must be `<ProductRefBadge>` / `<ProductStockBadge>`. Inline JSX pills replicating the yellow / green chip are a review-blocker.
+3. When adding a new product-page variant (e.g. editorial card, PDP V2), route it through the shared layer first. If the shared layer cannot express it, extend `tokens.ts` or add a prop — never fork.
+
+**Regression test:** `tests/e2e/product-page-global-rules-2026-12-01.spec.ts`.
+Runs against the preview route (no DB) + a real sandbox product id.
+Fails if the hero REF/stock badges disappear, if the stock badge
+decouples from the real status, or if the shared data-attributes are
+removed. When adding a new product-page surface, extend this spec so
+the new surface is covered.
+
+**Change-first checklist** (before touching any product rendering):
+
+1. Trace: route → server loader → client renderer. Identify every shared primitive in the path.
+2. If the fix is to one render site, check the other render sites for the same bug. If they share the bug, the fix belongs in the shared layer, not at the call site.
+3. Do not add a per-business CSS override. The rule is global.
+4. Re-read §10a before claiming the work is done.
+
 ## 10 · Prohibited patterns
 
 - Re-auditing a feature without changing its status.

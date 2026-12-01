@@ -31,6 +31,12 @@ import {
 } from "@/lib/nex-native/shop-locale/data";
 import { useShopLocale } from "@/lib/nex-native/shop-locale/locale-context";
 import { formatDisplayStockLabel } from "@/lib/nex-native/catalogue/display-stock";
+// Shared product-image presentation layer sealed 2026-12-01 · see
+// `src/lib/nex-native/product-ui/*` for the global rule anchor.
+import {
+  PRODUCT_IMAGE_RADIUS,
+  ProductRefBadge,
+} from "@/lib/nex-native/product-ui";
 
 // ─── Charm glyph registry ────────────────────────────────────────────
 // One SVG per theme "family." Themes without a bespoke charm get a
@@ -861,30 +867,12 @@ export function CoverSectionHeading({
 // ─── Product card + grid ─────────────────────────────────────────────
 
 /**
- * Owner directive 2026-11-29 (eleventh pass) · "each image on the main
- * category page and product spec must carry belt ref number · example
- * #143 and this can be small yellow badge on image top right side of
- * the image". The merchant's SKU is the canonical reference string
- * (e.g. "XRTB-019"); the badge only shows the trailing digits so the
- * pill stays short on a mobile tile. SKUs without digits fall back to
- * a short slice of the product id so every card is still labelled.
+ * Shared ref-number formatter · relocated to the shared product-UI
+ * layer (sealed 2026-12-01). Re-exported here so existing callers
+ * that import from `cover/primitives` keep working; new callers
+ * should import directly from `@/lib/nex-native/product-ui`.
  */
-export function formatProductRefNumber(
-  sku: string | null | undefined,
-  id?: string | null,
-): string | null {
-  if (typeof sku === "string" && sku.length > 0) {
-    const m = sku.match(/(\d+)\s*$/);
-    if (m) return `#${m[1]}`;
-    return `#${sku}`;
-  }
-  if (typeof id === "string" && id.length > 0) {
-    // Pull the last 3 hex digits of the UUID so the pill stays narrow.
-    const tail = id.replace(/[^0-9a-f]/gi, "").slice(-3);
-    if (tail.length > 0) return `#${tail.toUpperCase()}`;
-  }
-  return null;
-}
+export { formatProductRefNumber } from "@/lib/nex-native/product-ui";
 
 export interface CoverProduct {
   id: string;
@@ -1132,7 +1120,9 @@ export function CoverProductCard({
               style={{
                 position: "absolute",
                 inset: 0,
-                borderRadius: "50%",
+                // Global product-page rule sealed 2026-12-01 § 1 ·
+                // round variant radius from the shared token.
+                borderRadius: PRODUCT_IMAGE_RADIUS.round,
                 border: "1px solid var(--nex-accent-soft)",
                 boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
                 overflow: "hidden",
@@ -1451,20 +1441,35 @@ export function CoverProductCard({
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
             position: "relative",
-            // Editorial variant · rounded corners on all four sides
-            // (owner directives 2026-11-29 fourth + seventh passes ·
-            // first "images turn to round corner little" (10px), then
-            // "round corner images" to bump the curve so the softening
-            // is clearly visible against the shop backdrop · now 16px
-            // on all four). Grid mode · image bottom corners rounded
-            // so meta stack sits under a curve. Landscape (non-
-            // editorial) · right side rounded so meta column sits
-            // AGAINST the curve.
-            borderRadius: isLandscape && textOnly ? 16 : undefined,
-            borderBottomLeftRadius: isLandscape && textOnly ? 16 : isLandscape ? 0 : 12,
-            borderBottomRightRadius: isLandscape && textOnly ? 16 : isLandscape ? 12 : 12,
-            borderTopLeftRadius: isLandscape && textOnly ? 16 : undefined,
-            borderTopRightRadius: isLandscape && textOnly ? 16 : isLandscape ? 12 : 0,
+            // Global product-page rule sealed 2026-12-01 § 1 · radii
+            // come from the shared `PRODUCT_IMAGE_RADIUS` token (card
+            // 16 / cardGridBottom 12 / cardLandscapeOuter 12). Grid
+            // mode rounds the bottom corners (meta stack sits under a
+            // curve); landscape (non-editorial) rounds the right side
+            // (meta column against the curve); editorial-landscape
+            // rounds all four sides.
+            borderRadius:
+              isLandscape && textOnly ? PRODUCT_IMAGE_RADIUS.card : undefined,
+            borderBottomLeftRadius:
+              isLandscape && textOnly
+                ? PRODUCT_IMAGE_RADIUS.card
+                : isLandscape
+                  ? 0
+                  : PRODUCT_IMAGE_RADIUS.cardGridBottom,
+            borderBottomRightRadius:
+              isLandscape && textOnly
+                ? PRODUCT_IMAGE_RADIUS.card
+                : isLandscape
+                  ? PRODUCT_IMAGE_RADIUS.cardLandscapeOuter
+                  : PRODUCT_IMAGE_RADIUS.cardGridBottom,
+            borderTopLeftRadius:
+              isLandscape && textOnly ? PRODUCT_IMAGE_RADIUS.card : undefined,
+            borderTopRightRadius:
+              isLandscape && textOnly
+                ? PRODUCT_IMAGE_RADIUS.card
+                : isLandscape
+                  ? PRODUCT_IMAGE_RADIUS.cardLandscapeOuter
+                  : 0,
             overflow: "hidden",
             display: !product.image_url ? "grid" : undefined,
             placeItems: !product.image_url ? "center" : undefined,
@@ -1577,39 +1582,16 @@ export function CoverProductCard({
               {eyebrow}
             </span>
           )}
-          {/* Owner directive 2026-12-01 · "over each product image on
-              left add ref number and on right add stock 347". Ref
-              pill (yellow) moves from top-right to top-left · if the
-              eyebrow chip is present, ref sits beneath it at top:36
-              to avoid collision. Stock pill (cyan) now occupies the
-              top-right slot. formatProductRefNumber resolves SKU
-              trailing digits · fallback to short id slice. */}
-          {(() => {
-            const ref = formatProductRefNumber(product.sku, product.id);
-            if (!ref) return null;
-            return (
-              <span
-                aria-label={`Reference ${ref}`}
-                data-nex-cover-ref-badge
-                style={{
-                  position: "absolute",
-                  top: eyebrow ? 36 : 8,
-                  left: 8,
-                  padding: "2px 8px",
-                  borderRadius: 999,
-                  fontSize: 10,
-                  fontWeight: 800,
-                  letterSpacing: "0.04em",
-                  color: "#1A1200",
-                  background: "#FFD500",
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
-                  lineHeight: 1.4,
-                }}
-              >
-                {ref}
-              </span>
-            );
-          })()}
+          {/* Global product-page rule sealed 2026-12-01 § 2 · storefront
+              card REF pill rendered via the shared `<ProductRefBadge>`
+              so hero, card, and spec-sheet all pull from one formatter
+              with one theme. */}
+          <ProductRefBadge
+            sku={product.sku}
+            productId={product.id}
+            positionStyle={{ top: eyebrow ? 36 : 8, left: 8 }}
+            testHook="cover-card"
+          />
           {(() => {
             const stockLabel = formatDisplayStockLabel({
               id: product.id,
