@@ -1,0 +1,162 @@
+{
+  "timestamp": "2026-11-30T16:57:00.309Z",
+  "thumbnail": {
+    "imageUrl": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-thumb-2026-11-30.png",
+    "objectPath": "x-rated-tool-belts/products/scaffolding-ratchet-wrench-thumb-2026-11-30.png",
+    "bytes": 716295,
+    "contentType": "image/png"
+  },
+  "action": {
+    "imageUrl": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-action-2026-11-30.png",
+    "objectPath": "x-rated-tool-belts/products/scaffolding-ratchet-wrench-action-2026-11-30.png",
+    "bytes": 710856,
+    "contentType": "image/png"
+  },
+  "sizes": [
+    {
+      "name": "17×19 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 0
+    },
+    {
+      "name": "17×21 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 1
+    },
+    {
+      "name": "19×21 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 2
+    },
+    {
+      "name": "19×22 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 3
+    },
+    {
+      "name": "19×24 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 4
+    },
+    {
+      "name": "21×23 · 300mm · 24T",
+      "price_pence": 1150,
+      "position": 5
+    }
+  ],
+  "steps": [
+    {
+      "step": "lookup_section",
+      "section": {
+        "id": "8ebe9cd1-9c42-4a03-a148-1ea3662d7386",
+        "name": "Scaffolders Wrenches",
+        "sort_order": 6
+      }
+    },
+    {
+      "step": "upsert_new_product",
+      "product": {
+        "id": "e48f6877-3978-4b25-9300-f3cfc7f307f8",
+        "sku": "XRTB-029",
+        "name": "Scaffolding Ratchet Wrench",
+        "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-thumb-2026-11-30.png",
+        "gallery_urls": [
+          "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-action-2026-11-30.png"
+        ],
+        "price_pence": "1150",
+        "currency": "GBP",
+        "section_id": "8ebe9cd1-9c42-4a03-a148-1ea3662d7386",
+        "status": "live",
+        "sizes": [
+          {
+            "name": "17×19 · 300mm · 24T",
+            "position": 0,
+            "price_pence": 1150
+          },
+          {
+            "name": "17×21 · 300mm · 24T",
+            "position": 1,
+            "price_pence": 1150
+          },
+          {
+            "name": "19×21 · 300mm · 24T",
+            "position": 2,
+            "price_pence": 1150
+          },
+          {
+            "name": "19×22 · 300mm · 24T",
+            "position": 3,
+            "price_pence": 1150
+          },
+          {
+            "name": "19×24 · 300mm · 24T",
+            "position": 4,
+            "price_pence": 1150
+          },
+          {
+            "name": "21×23 · 300mm · 24T",
+            "position": 5,
+            "price_pence": 1150
+          }
+        ]
+      }
+    }
+  ],
+  "final_section_contents": [
+    {
+      "sku": "XRTB-029",
+      "name": "Scaffolding Ratchet Wrench",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-thumb-2026-11-30.png",
+      "gallery_urls": [
+        "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolding-ratchet-wrench-action-2026-11-30.png"
+      ],
+      "price_pence": "1150",
+      "currency": "GBP",
+      "status": "live",
+      "sizes": [
+        {
+          "name": "17×19 · 300mm · 24T",
+          "position": 0,
+          "price_pence": 1150
+        },
+        {
+          "name": "17×21 · 300mm · 24T",
+          "position": 1,
+          "price_pence": 1150
+        },
+        {
+          "name": "19×21 · 300mm · 24T",
+          "position": 2,
+          "price_pence": 1150
+        },
+        {
+          "name": "19×22 · 300mm · 24T",
+          "position": 3,
+          "price_pence": 1150
+        },
+        {
+          "name": "19×24 · 300mm · 24T",
+          "position": 4,
+          "price_pence": 1150
+        },
+        {
+          "name": "21×23 · 300mm · 24T",
+          "position": 5,
+          "price_pence": 1150
+        }
+      ],
+      "created_at": "2026-11-30T16:57:00.627Z"
+    },
+    {
+      "sku": "XRTB-027",
+      "name": "Scaffolders Frog 9/21",
+      "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/scaffolders-wrenches-1.png",
+      "gallery_urls": null,
+      "price_pence": "100",
+      "currency": "GBP",
+      "status": "live",
+      "sizes": null,
+      "created_at": "2026-11-30T05:35:33.612Z"
+    }
+  ]
+}

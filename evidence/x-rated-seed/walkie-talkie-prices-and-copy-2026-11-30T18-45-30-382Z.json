@@ -1,0 +1,39 @@
+{
+  "directive": "approve £14.99 / £24.99 / £42.99 · professional description · tech spec · pouch cross-link · no licence copy per owner",
+  "supabase_ref": "kdstoyyeygcopkogqsyv (sandbox)",
+  "product_id": "e8d3a0b5-932c-410d-b4bf-3c01ec45179d",
+  "sku": "XRTB-030",
+  "base_price_pence": 1499,
+  "sizes": [
+    {
+      "name": "1 unit · solo pack",
+      "price_pence": 1499,
+      "position": 0
+    },
+    {
+      "name": "2 units · pair pack",
+      "price_pence": 2499,
+      "position": 1
+    },
+    {
+      "name": "4 units · crew pack",
+      "price_pence": 4299,
+      "position": 2
+    }
+  ],
+  "cross_linked_to": {
+    "id": "09135975-1574-4edc-aadc-b9039c508719",
+    "sku": "XRTB-031",
+    "name": "Walkie-Talkie Belt Pouch · Fits Site Walkie-Talkie 10km"
+  },
+  "description_chars": 1973,
+  "notes": {
+    "licence_copy_omitted_per_owner_direction": true,
+    "mentions_belt_pouch_in_description": true,
+    "prices_vs_market": {
+      "1u": "below £16–£18 median · 49% gross margin",
+      "2u": "at median £20–£28 · 42% gross margin · saves customer £4.99",
+      "4u": "below £47 top · 38% gross margin · saves customer £16.97"
+    }
+  }
+}

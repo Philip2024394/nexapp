@@ -1,0 +1,26 @@
+{
+  "directive": "add walkie-talkie belt pouch in Site Communication · £6 each · fits all belts up to 7cm · linked to XRTB-030",
+  "supabase_ref": "kdstoyyeygcopkogqsyv (sandbox)",
+  "business_id": "22222222-2222-4222-8222-222222299902",
+  "section_id": "febd2950-9242-496d-b88e-2dc0a3dd5160",
+  "section_name": "Site Communication",
+  "parent_product_id": "e8d3a0b5-932c-410d-b4bf-3c01ec45179d",
+  "parent_sku": "XRTB-030",
+  "product": {
+    "id": "09135975-1574-4edc-aadc-b9039c508719",
+    "sku": "XRTB-031",
+    "name": "Walkie-Talkie Belt Pouch · Fits Site Walkie-Talkie 10km",
+    "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/site-comms-walkie-talkie-belt-pouch-2026-12-01.png",
+    "price_pence": "600",
+    "currency": "GBP",
+    "section_id": "febd2950-9242-496d-b88e-2dc0a3dd5160",
+    "status": "live"
+  },
+  "image_url": "https://kdstoyyeygcopkogqsyv.supabase.co/storage/v1/object/public/nex-business-assets/x-rated-tool-belts/products/site-comms-walkie-talkie-belt-pouch-2026-12-01.png",
+  "price_gbp": 6,
+  "cross_link_strategy": [
+    "same category as walkie-talkie (storefront adjacency)",
+    "spec.related.parent_product_id captures the cross-sell link",
+    "walkie-talkie description mentions matching pouch by name"
+  ]
+}
