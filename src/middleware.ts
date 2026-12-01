@@ -348,7 +348,34 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // Runs BEFORE every other decision when the flag is ON. The two
   // allowlist calls are O(1) set / tiny-array lookups. Founder bypass
   // is a Supabase getUser() + env-list membership check.
+  //
+  // 2026-12-02 · owner directive "block entrance from domain name ·
+  // simple no access · no active divert". Two behavioural changes vs
+  // the 2026-11-18 build:
+  //   1. Apex `/` serves the Nexcorner Coming Soon landing directly via
+  //      an internal rewrite — URL stays `/`, no redirect. Founders
+  //      fall through to the normal app root so HQ access is preserved.
+  //   2. Non-allowlisted, non-founder requests return a hard HTTP 404
+  //      instead of a 302 to `/nexcorner`. The URL typed by the visitor
+  //      is retained; nothing diverts. API and server-action paths were
+  //      already 404; pages now join them.
   if (flagOn) {
+    if (pathname === "/") {
+      const uid = await readAuthedNexUidOrNull(req);
+      const bypassCookie =
+        req.cookies.get(FOUNDER_BYPASS_COOKIE_NAME)?.value ?? null;
+      if (
+        !isFounderUid(uid) &&
+        !isValidFounderBypassCookie(bypassCookie)
+      ) {
+        const target = req.nextUrl.clone();
+        target.pathname = "/nexcorner";
+        target.search = "";
+        return attachCid(NextResponse.rewrite(target), cid);
+      }
+      // Founder: fall through to existing root routing.
+    }
+
     const pathAllowed = isPrelaunchPublicPath(pathname);
     const apiAllowed = isPrelaunchPublicApi(pathname);
     if (!pathAllowed && !apiAllowed) {
@@ -362,23 +389,10 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
         req.cookies.get(FOUNDER_BYPASS_COOKIE_NAME)?.value ?? null;
       const bypassViaEmailCookie = isValidFounderBypassCookie(bypassCookie);
       if (!isFounderUid(uid) && !bypassViaEmailCookie) {
-        const isApi = pathname.startsWith("/api/");
-        // RSC server actions arrive as POST to the containing page
-        // path with a `next-action` request header. Those paths are
-        // not on the public allowlist, so the request would otherwise
-        // be 302-redirected and the action body would be dropped.
-        // 404 them instead · same shape as an unknown API.
-        const isServerAction = req.headers.get("next-action") !== null;
-        if (isApi || isServerAction) {
-          return attachCid(
-            new NextResponse("Not Found", { status: 404 }),
-            cid,
-          );
-        }
-        const target = req.nextUrl.clone();
-        target.pathname = "/nexcorner";
-        target.search = "";
-        return attachCid(NextResponse.redirect(target, 302), cid);
+        return attachCid(
+          new NextResponse("Not Found", { status: 404 }),
+          cid,
+        );
       }
     }
   }
