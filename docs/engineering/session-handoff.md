@@ -7,6 +7,20 @@ What requires the owner before continuing?
 
 ---
 
+## Policy resolution · 2026-12-01 · Source-Control Standing Policy ratified in CLAUDE.md
+
+Owner approved Option 1 to resolve the CLAUDE.md-vs-MEMORY.md conflict on commit/push authority.
+
+- `CLAUDE.md` Rule 7 updated · blanket "No commits · No pushes" replaced with "No commits or pushes except `release-audit-v1-2026-11-14` on `Philip2024394/nexapp`".
+- New `CLAUDE.md` §§ 7.1 + 7.1.1 added · explicitly ratifies the 2026-11-27 standing policy and records the policy-resolution log.
+- Companion memory entry (`feedback_nex_source_control_standing_policy_2026_11_27.md`) updated to cross-reference CLAUDE.md § 7.1 · neither document now claims to supersede the other.
+- Production deployment, prod DB, migrations, live Stripe/PayPal, sensitive dashboard actions, force-push, history rewrite, and pushes to `main` ALL remain separately gated.
+- The standing authorisation covers routine source control only — every commit still requires full-working-tree inspection and must stage only files belonging to the current approved engineering task per Safety Constitution §3.
+
+This policy-document change is itself **not** yet committed — owner instruction was to first report the resolution and wait for the next engineering task before staging/pushing.
+
+---
+
 ## HEAD update · 2026-11-28 XRATEDBELTS.COM vanity-domain setup · pushed `de9ddd2a` on `release-audit-v1-2026-11-14`
 
 Owner directive 2026-11-28 ten-section brief: register-first vanity domain

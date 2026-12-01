@@ -79,13 +79,31 @@ Do not silently retry failures as passes. Do not call a suite green while failur
 - Production Supabase (`ijvqdvsvwtwxzcqmoqit`) sealed — no prod DB access or modification.
 - No production migration application.
 - No production deployment.
-- **No commits.**
-- **No pushes.**
+- No commits or pushes to any branch **except** `release-audit-v1-2026-11-14` on `Philip2024394/nexapp`, which carries the permanent standing authorisation defined in § Rule 7.1 below.
 - No live Stripe or PayPal activation.
+- No sensitive production dashboard actions (DNS, environment variables, deployment project linkage, repo settings, Supabase project settings, billing).
 
 Sandbox engineering (`kdstoyyeygcopkogqsyv`) may proceed within existing approvals.
 
 Do not weaken authentication, RLS, encryption, account isolation, payment protections or privacy controls to make tests pass. Permission to inspect ≠ permission to apply. Permission to test a payment integration ≠ permission to charge real customers.
+
+### Rule 7.1 — NEX Source-Control Standing Policy (sealed 2026-11-27, ratified in CLAUDE.md 2026-12-01)
+
+**Standing authorisation for routine source control on the named dev branch.** Resolves the prior conflict between CLAUDE.md Rule 7 ("No commits · No pushes") and the 2026-11-27 standing-policy memory entry. Both documents now agree.
+
+1. **Routine `git commit` + `git push` to `Philip2024394/nexapp` branch `release-audit-v1-2026-11-14` are permanently authorised without per-cycle approval.**
+2. **Scope is strictly that one branch.** No other branch (including `main`) inherits this permission. Force-push, destructive reset, history rewrite, and `--no-verify` / `--no-gpg-sign` remain prohibited on every branch unless separately approved.
+3. **Production deployment remains gated.** A push to this dev branch is NOT authorisation to deploy to production, to change deployment project linkage, or to cut a production release.
+4. **Production database changes, migration application, and live-configuration edits remain gated.** The 2026-11-27 memory already requires a named approval phrase (e.g. the "APPROVE MIG N SANDBOX APPLY" shape) for sandbox migrations; nothing in this clause loosens that.
+5. **Sensitive production dashboard actions remain gated** (Supabase project settings, Vercel/Cloudflare settings, DNS, billing, environment variables, GitHub repo settings, Stripe/PayPal live-mode activation).
+6. **All other Rule 7 clauses, the Safety Constitution preflight (§ 2), the "stage explicit file paths" rule (§ 3), and the "no mixing unrelated features in one commit" rule (§ 3) remain in force unchanged.** Permission to push is not permission to sweep the working tree — every commit must still inventory the ENTIRE working tree, classify each change, and stage only files belonging to the current approved engineering task.
+7. **MEMORY.md and CLAUDE.md must not contradict on this question again.** The memory entry titled "🔁📦 NEX Source-Control Standing Policy · sealed 2026-11-27" is the companion record; if either document is edited in future, the other must be updated in the same cycle.
+
+### Rule 7.1.1 — Policy resolution log
+
+- **2026-11-26** · CLAUDE.md Rule 7 sealed with blanket "No commits · No pushes".
+- **2026-11-27** · Owner created MEMORY.md entry "NEX Source-Control Standing Policy" authorising routine commit+push to `release-audit-v1-2026-11-14`. Memory entry claimed to supersede Rule 7; Rule 1's "CLAUDE.md is authoritative over memory" clause created a conflict.
+- **2026-12-01** · Owner approved Option 1 to resolve the conflict. CLAUDE.md Rule 7 updated to explicitly recognise the standing policy and Rule 7.1 added. Both documents now agree. This file (CLAUDE.md) remains the authoritative source per Rule 1; the MEMORY.md entry is retained as the companion operational record.
 
 ### Rule 8 — No false completion
 
