@@ -965,7 +965,12 @@ export function ProductPageClient({
                   data-nex-product-hero-ref-badge
                   style={{
                     position: "absolute",
-                    top: 8,
+                    // Owner directive 2026-12-01 (twelfth pass) · badges
+                    // drop 15px from the image corner so they sit
+                    // comfortably below the shop header overlay instead
+                    // of hugging the very top of the hero frame. Image
+                    // itself does not move — only the absolute badges.
+                    top: 23,
                     left: 8,
                     padding: "2px 8px",
                     borderRadius: 999,
@@ -989,7 +994,9 @@ export function ProductPageClient({
                 data-nex-product-hero-stock-badge
                 style={{
                   position: "absolute",
-                  top: 8,
+                  // Owner directive 2026-12-01 (twelfth pass) · matches
+                  // the ref badge drop · 15px below the frame top.
+                  top: 23,
                   right: 8,
                   display: "inline-flex",
                   alignItems: "center",
@@ -2340,17 +2347,35 @@ export function ProductPageClient({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(10, 21, 38, 0.86)",
+            // Owner directive 2026-12-01 (twelfth pass) · video mode
+            // deepens the fade so the rest of the product page reads
+            // as "behind" the video; image mode keeps the softer
+            // panel-dim it has always had.
+            background: isVideoUrl(activeImage)
+              ? "rgba(2, 10, 20, 0.94)"
+              : "rgba(10, 21, 38, 0.86)",
             zIndex: 110,
             display: "grid",
             placeItems: "center",
             padding: 12,
           }}
         >
+          {/* Owner directive 2026-12-01 (twelfth pass) · when the
+              lightbox is holding a video the close button turns the
+              X-Rated brand orange so it reads clearly against the
+              dark faded-out page behind the video. Image mode keeps
+              the neutral translucent pill it has always had. */}
           <button
             type="button"
             data-nex-product-lightbox-close
-            aria-label="Close enlarged image"
+            data-nex-product-lightbox-close-kind={
+              isVideoUrl(activeImage) ? "video" : "image"
+            }
+            aria-label={
+              isVideoUrl(activeImage)
+                ? "Close enlarged video"
+                : "Close enlarged image"
+            }
             onClick={(e) => {
               e.stopPropagation();
               closeLightbox();
@@ -2359,18 +2384,24 @@ export function ProductPageClient({
               position: "absolute",
               top: 12,
               right: 12,
-              width: 36,
-              height: 36,
+              width: isVideoUrl(activeImage) ? 44 : 36,
+              height: isVideoUrl(activeImage) ? 44 : 36,
               borderRadius: 999,
-              background: "rgba(0,0,0,0.6)",
+              background: isVideoUrl(activeImage)
+                ? "#FF7A1F"
+                : "rgba(0,0,0,0.6)",
               color: "#fff",
               border: "none",
-              fontSize: 18,
+              fontSize: isVideoUrl(activeImage) ? 22 : 18,
               fontWeight: 900,
               cursor: "pointer",
               display: "grid",
               placeItems: "center",
               lineHeight: 1,
+              boxShadow: isVideoUrl(activeImage)
+                ? "0 6px 18px rgba(0,0,0,0.45)"
+                : "none",
+              zIndex: 1,
             }}
           >
             <span aria-hidden>×</span>
