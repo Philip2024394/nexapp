@@ -965,12 +965,12 @@ export function ProductPageClient({
                   data-nex-product-hero-ref-badge
                   style={{
                     position: "absolute",
-                    // Owner directive 2026-12-01 (twelfth pass) · badges
-                    // drop 15px from the image corner so they sit
-                    // comfortably below the shop header overlay instead
-                    // of hugging the very top of the hero frame. Image
-                    // itself does not move — only the absolute badges.
-                    top: 23,
+                    // Owner directive 2026-12-01 (thirteenth pass) · a
+                    // second 15px drop on top of the twelfth-pass 15px,
+                    // taking the ref badge to 38px below the image
+                    // frame top. Image itself does not move — only
+                    // the absolute badge.
+                    top: 38,
                     left: 8,
                     padding: "2px 8px",
                     borderRadius: 999,
@@ -994,9 +994,10 @@ export function ProductPageClient({
                 data-nex-product-hero-stock-badge
                 style={{
                   position: "absolute",
-                  // Owner directive 2026-12-01 (twelfth pass) · matches
-                  // the ref badge drop · 15px below the frame top.
-                  top: 23,
+                  // Owner directive 2026-12-01 (thirteenth pass) ·
+                  // matches the ref badge · another 15px drop takes
+                  // the stock badge to 38px below the frame top.
+                  top: 38,
                   right: 8,
                   display: "inline-flex",
                   alignItems: "center",
