@@ -39,10 +39,8 @@ import {
   isPrelaunchPublicPath,
 } from "@/lib/nex-native/prelaunch/allowlist";
 import {
-  FOUNDER_BYPASS_COOKIE_NAME,
   isFounderUid,
   isPrelaunchModeOn,
-  isValidFounderBypassCookie,
 } from "@/lib/nex-native/prelaunch/feature-flag";
 // G-2 fix (NEX blueprint § 10 · 2026-11-23) · persist a durable
 // "known device" marker whenever auth refresh resolves a real user, so
@@ -347,7 +345,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // ── NEX prelaunch gate ────────────────────────────────────────────
   // Runs BEFORE every other decision when the flag is ON. The two
   // allowlist calls are O(1) set / tiny-array lookups. Founder bypass
-  // is a Supabase getUser() + env-list membership check.
+  // is a Supabase getUser() + env-list membership check against
+  // NEX_PRELAUNCH_FOUNDER_UIDS — a genuinely authenticated session is
+  // the ONLY way in.
   //
   // 2026-12-02 · owner directive "block entrance from domain name ·
   // simple no access · no active divert". Two behavioural changes vs
@@ -359,15 +359,17 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   //      instead of a 302 to `/nexcorner`. The URL typed by the visitor
   //      is retained; nothing diverts. API and server-action paths were
   //      already 404; pages now join them.
+  //
+  // 2026-12-02 · owner-sealed security correction.
+  // The former Option-B "founder-email bypass cookie" has been removed.
+  // That path let anyone who typed the publicly-guessable founder email
+  // into the notify form receive a bypass cookie. Founder bypass is now
+  // UID-only, requiring a real Supabase-authenticated session. Nothing
+  // issued via a public form grants administrative access.
   if (flagOn) {
     if (pathname === "/") {
       const uid = await readAuthedNexUidOrNull(req);
-      const bypassCookie =
-        req.cookies.get(FOUNDER_BYPASS_COOKIE_NAME)?.value ?? null;
-      if (
-        !isFounderUid(uid) &&
-        !isValidFounderBypassCookie(bypassCookie)
-      ) {
+      if (!isFounderUid(uid)) {
         const target = req.nextUrl.clone();
         target.pathname = "/nexcorner";
         target.search = "";
@@ -380,15 +382,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     const apiAllowed = isPrelaunchPublicApi(pathname);
     if (!pathAllowed && !apiAllowed) {
       const uid = await readAuthedNexUidOrNull(req);
-      // Option B founder-email bypass · owner-sealed 2026-11-21.
-      // When a visitor submits the founder email in the Nexcorner
-      // notify form, the server action sets an opaque-token cookie;
-      // middleware honours that cookie here as a UID-equivalent pass.
-      // DELIBERATELY WEAKER than UID-based gate · owner acknowledged.
-      const bypassCookie =
-        req.cookies.get(FOUNDER_BYPASS_COOKIE_NAME)?.value ?? null;
-      const bypassViaEmailCookie = isValidFounderBypassCookie(bypassCookie);
-      if (!isFounderUid(uid) && !bypassViaEmailCookie) {
+      if (!isFounderUid(uid)) {
         return attachCid(
           new NextResponse("Not Found", { status: 404 }),
           cid,

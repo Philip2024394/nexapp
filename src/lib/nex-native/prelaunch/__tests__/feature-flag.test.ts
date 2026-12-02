@@ -1,22 +1,23 @@
 // src/lib/nex-native/prelaunch/__tests__/feature-flag.test.ts
 //
 // Authored 2026-11-18 · NEX prelaunch · feature-flag reader tests.
+// Revised 2026-12-02 · owner-sealed security correction. Option-B
+// (founder-email bypass cookie) exports were removed because they let
+// anyone who knew the publicly-guessable founder email obtain a bypass
+// cookie via the public notify form. Founder bypass is now UID-only.
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  FOUNDER_BYPASS_COOKIE_NAME,
-  getFounderBypassCookieToken,
-  getFounderBypassEmail,
   getFounderBypassUids,
-  isFounderBypassEmail,
   isFounderUid,
   isPrelaunchModeOn,
-  isValidFounderBypassCookie,
 } from "../feature-flag";
+import * as featureFlagModule from "../feature-flag";
 
 const PRELAUNCH_KEYS = [
   "NEX_PRELAUNCH_MODE",
   "NEX_PRELAUNCH_FOUNDER_UIDS",
+  // Legacy keys · must not grant access after the 2026-12-02 correction.
   "NEX_PRELAUNCH_FOUNDER_EMAIL",
   "NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN",
 ] as const;
@@ -125,125 +126,39 @@ describe("isFounderUid", () => {
   });
 });
 
-// Option B founder-email bypass · owner-sealed 2026-11-21.
-describe("getFounderBypassEmail", () => {
-  let snap: Record<string, string | undefined>;
-  beforeEach(() => {
-    snap = saveEnv();
-  });
-  afterEach(() => restoreEnv(snap));
-
-  it("defaults to the hardcoded fallback when env unset", () => {
-    delete process.env.NEX_PRELAUNCH_FOUNDER_EMAIL;
-    expect(getFounderBypassEmail()).toBe("phillipofarrell@gmail.com");
-  });
-
-  it("returns env value lower-cased and trimmed", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_EMAIL = "  Owner@Example.COM  ";
-    expect(getFounderBypassEmail()).toBe("owner@example.com");
-  });
-
-  it("falls back when env value is empty / whitespace-only", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_EMAIL = "   ";
-    expect(getFounderBypassEmail()).toBe("phillipofarrell@gmail.com");
-  });
-});
-
-describe("isFounderBypassEmail", () => {
-  let snap: Record<string, string | undefined>;
-  beforeEach(() => {
-    snap = saveEnv();
-  });
-  afterEach(() => restoreEnv(snap));
-
-  it("returns false for null/undefined/empty candidate", () => {
-    expect(isFounderBypassEmail(null)).toBe(false);
-    expect(isFounderBypassEmail(undefined)).toBe(false);
-    expect(isFounderBypassEmail("")).toBe(false);
-    expect(isFounderBypassEmail("   ")).toBe(false);
-  });
-
-  it("matches the default founder email case-insensitively", () => {
-    delete process.env.NEX_PRELAUNCH_FOUNDER_EMAIL;
-    expect(isFounderBypassEmail("phillipofarrell@gmail.com")).toBe(true);
-    expect(isFounderBypassEmail("PhillipOFarrell@Gmail.com")).toBe(true);
-    expect(isFounderBypassEmail("  phillipofarrell@gmail.com  ")).toBe(true);
-  });
-
-  it("does not match a non-founder email", () => {
-    delete process.env.NEX_PRELAUNCH_FOUNDER_EMAIL;
-    expect(isFounderBypassEmail("someone@example.com")).toBe(false);
-  });
-
-  it("honours env override", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_EMAIL = "owner@example.com";
-    expect(isFounderBypassEmail("owner@example.com")).toBe(true);
-    expect(isFounderBypassEmail("phillipofarrell@gmail.com")).toBe(false);
-  });
-});
-
-describe("getFounderBypassCookieToken", () => {
-  let snap: Record<string, string | undefined>;
-  beforeEach(() => {
-    snap = saveEnv();
-  });
-  afterEach(() => restoreEnv(snap));
-
-  it("returns the baked fallback when env unset", () => {
-    delete process.env.NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN;
-    expect(getFounderBypassCookieToken()).toBe(
-      "nex-founder-bypass-sealed-2026-11-21",
-    );
-  });
-
-  it("returns env override when it is long enough", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN =
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    expect(getFounderBypassCookieToken()).toBe(
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    );
-  });
-
-  it("falls back when env value is too short (<16 chars)", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN = "short";
-    expect(getFounderBypassCookieToken()).toBe(
-      "nex-founder-bypass-sealed-2026-11-21",
-    );
-  });
-});
-
-describe("isValidFounderBypassCookie", () => {
-  let snap: Record<string, string | undefined>;
-  beforeEach(() => {
-    snap = saveEnv();
-  });
-  afterEach(() => restoreEnv(snap));
-
-  it("rejects null / undefined / empty cookie values", () => {
-    expect(isValidFounderBypassCookie(null)).toBe(false);
-    expect(isValidFounderBypassCookie(undefined)).toBe(false);
-    expect(isValidFounderBypassCookie("")).toBe(false);
-  });
-
-  it("accepts the cookie value that equals the current token", () => {
-    delete process.env.NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN;
+// Security-correction regression · owner-sealed 2026-12-02.
+// The Option-B email-bypass exports were removed so no future refactor
+// can accidentally re-import an email-as-password primitive. If any of
+// these symbols reappears, the test suite breaks loudly.
+describe("Option-B founder-email bypass has been removed (2026-12-02)", () => {
+  it("does not export FOUNDER_BYPASS_COOKIE_NAME", () => {
     expect(
-      isValidFounderBypassCookie("nex-founder-bypass-sealed-2026-11-21"),
-    ).toBe(true);
+      (featureFlagModule as Record<string, unknown>).FOUNDER_BYPASS_COOKIE_NAME,
+    ).toBeUndefined();
   });
 
-  it("rejects stale token when env rotates", () => {
-    process.env.NEX_PRELAUNCH_FOUNDER_BYPASS_TOKEN =
-      "freshtoken-abcdefghijklmnop";
+  it("does not export isFounderBypassEmail", () => {
     expect(
-      isValidFounderBypassCookie("nex-founder-bypass-sealed-2026-11-21"),
-    ).toBe(false);
-    expect(isValidFounderBypassCookie("freshtoken-abcdefghijklmnop")).toBe(
-      true,
-    );
+      (featureFlagModule as Record<string, unknown>).isFounderBypassEmail,
+    ).toBeUndefined();
   });
 
-  it("exports a stable cookie name", () => {
-    expect(FOUNDER_BYPASS_COOKIE_NAME).toBe("nex_prelaunch_founder_bypass");
+  it("does not export getFounderBypassEmail", () => {
+    expect(
+      (featureFlagModule as Record<string, unknown>).getFounderBypassEmail,
+    ).toBeUndefined();
+  });
+
+  it("does not export getFounderBypassCookieToken", () => {
+    expect(
+      (featureFlagModule as Record<string, unknown>)
+        .getFounderBypassCookieToken,
+    ).toBeUndefined();
+  });
+
+  it("does not export isValidFounderBypassCookie", () => {
+    expect(
+      (featureFlagModule as Record<string, unknown>).isValidFounderBypassCookie,
+    ).toBeUndefined();
   });
 });
