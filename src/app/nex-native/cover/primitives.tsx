@@ -902,6 +902,21 @@ export interface CoverProduct {
    *  → no dots render. Template 15 only for now · other variants
    *  ignore the field. */
   colors?: readonly string[];
+  /** Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+   *  storefront card hook. The server picks the DEEPEST tier the
+   *  buyer can unlock (prefers Buy 10 when READY · falls back to
+   *  Buy 3) and passes just enough data for the card to paint a
+   *  compact "10+ £13 each · save 13%" chip beside the price. The
+   *  approved unit cost + gross-profit fields are never serialised
+   *  here (passed through `toPublicMultiBuyQuote` on the server) so
+   *  the admin-only landed cost never crosses to a public payload.
+   *  Absent / null → no chip renders (products with no approved
+   *  multi-buy quote keep their unchanged grid card appearance). */
+  multiBuyBestTier?: {
+    readonly quantity: 3 | 10;
+    readonly unitPricePence: number;
+    readonly savingVsBuy1Bps: number;
+  } | null;
 }
 
 // ─── Category Tabs (sealed 2026-09-30) ────────────────────────────────
@@ -1054,6 +1069,30 @@ export function CoverProductCard({
     locale && fromCode
       ? locale.formatPrice(product.price_pence, fromCode).display
       : formatMoney(product.currency, product.price_pence);
+  // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+  // compact storefront chip. The server already picked the deepest
+  // READY tier and scrubbed admin-only fields via
+  // `toPublicMultiBuyQuote`, so this card only re-formats what's
+  // already public: tier quantity, approved unit price (converted
+  // through the same shop-locale currency path so the chip and the
+  // price label agree) and the saving-vs-Buy-1 percentage. Absent
+  // field → null → no chip renders (back-compat with menu items +
+  // every non-X-Rated product).
+  const multiBuyChip: { readonly label: string; readonly saving: string } | null =
+    product.multiBuyBestTier
+      ? (() => {
+          const tier = product.multiBuyBestTier;
+          const tierPriceDisplay =
+            locale && fromCode
+              ? locale.formatPrice(tier.unitPricePence, fromCode).display
+              : formatMoney(product.currency, tier.unitPricePence);
+          const savingPct = Math.round(tier.savingVsBuy1Bps / 100);
+          return {
+            label: `Buy ${tier.quantity}+ ${tierPriceDisplay.replace(/^~\s*/, "")} ea`,
+            saving: `save ${savingPct}%`,
+          };
+        })()
+      : null;
   // Owner-authorised 2026-11-16 · product-detail-slider → full
   // product page migration. Tapping a product card now opens the
   // dedicated product page (`/nex-native/product/<id>`) carrying
@@ -1767,17 +1806,17 @@ export function CoverProductCard({
           {product.description && product.description.trim().length > 0 && (
             <div
               style={{
-                fontSize: 11,
-                lineHeight: 1.35,
-                color:
-                  isLandscape && textOnly
-                    ? "var(--nex-text-dim)"
-                    : "var(--nex-text-dim)",
+                // Owner directive 2026-12-03 · live product-card description
+                // renders as a flowing paragraph (no 2-line clamp) at
+                // standard body size with tight, gap-free leading. The
+                // previous WebkitLineClamp scaffolding is removed so the
+                // full description paints inside the card meta column.
+                fontSize: 14,
+                lineHeight: 1.4,
+                color: "var(--nex-text-dim)",
                 minWidth: 0,
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
+                margin: 0,
+                padding: 0,
                 wordBreak: "break-word",
               }}
             >
@@ -1806,6 +1845,49 @@ export function CoverProductCard({
               }}
             >
               {priceLabel}
+            </div>
+          )}
+          {/* Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing
+              Doctrine · storefront chip. Renders under the price in
+              every non-editorial variant (grid + landscape). Sits on
+              its own row so long tier labels can't shove the price
+              out of the card. Chip hidden when the product has no
+              approved multi-buy quote (server passes `null`). */}
+          {!(isLandscape && textOnly) && multiBuyChip && (
+            <div
+              data-nex-cover-multibuy-chip
+              style={{
+                marginTop: 4,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "2px 8px",
+                background: "rgba(249,115,22,0.10)",
+                color: "var(--nex-accent, #F97316)",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.01em",
+                lineHeight: 1.25,
+                borderRadius: 999,
+                whiteSpace: "nowrap",
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              <span>{multiBuyChip.label}</span>
+              <span
+                aria-hidden
+                style={{
+                  width: 3,
+                  height: 3,
+                  borderRadius: "50%",
+                  background: "currentColor",
+                  opacity: 0.6,
+                  flexShrink: 0,
+                }}
+              />
+              <span style={{ opacity: 0.85 }}>{multiBuyChip.saving}</span>
             </div>
           )}
           {/* Owner directive 2026-11-28 (thirty-seventh pass) · editorial
@@ -1917,6 +1999,49 @@ export function CoverProductCard({
                   <polyline points="9 6 15 12 9 18" />
                 </svg>
               </span>
+            </div>
+          )}
+          {/* Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing
+              Doctrine · chip sits BELOW the editorial pill so the
+              pill width can keep breathing. Same visual language as
+              the grid/landscape chip for one consistent hint across
+              every card variant. */}
+          {isLandscape && textOnly && multiBuyChip && (
+            <div
+              data-nex-cover-multibuy-chip-editorial
+              style={{
+                marginTop: 6,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "2px 8px",
+                background: "rgba(249,115,22,0.10)",
+                color: "var(--nex-accent, #F97316)",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.01em",
+                lineHeight: 1.25,
+                borderRadius: 999,
+                whiteSpace: "nowrap",
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                alignSelf: "flex-start",
+              }}
+            >
+              <span>{multiBuyChip.label}</span>
+              <span
+                aria-hidden
+                style={{
+                  width: 3,
+                  height: 3,
+                  borderRadius: "50%",
+                  background: "currentColor",
+                  opacity: 0.6,
+                  flexShrink: 0,
+                }}
+              />
+              <span style={{ opacity: 0.85 }}>{multiBuyChip.saving}</span>
             </div>
           )}
         </div>
