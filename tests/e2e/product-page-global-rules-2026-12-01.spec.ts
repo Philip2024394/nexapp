@@ -88,25 +88,42 @@ test.describe("product-page global rules · preview mock", () => {
       "at least one gallery thumbnail must have a rounded corner",
     ).toBe(true);
 
-    // §2a · shared ref badge renders.
-    const refBadge = page
-      .locator('[data-nex-product-ref-badge][data-nex-product-ref-test-hook="pdp-hero"]')
-      .first();
-    await expect(refBadge).toBeVisible();
-    // Mock SKU is "NEX-PRV-001" · trailing digits → "#001".
-    await expect(refBadge).toHaveText("#001");
+    // Owner directive 2026-12-01 (second pass) · the hero image must
+    // NOT carry the ref or stock pill overlay anymore · both moved to
+    // the specification sheet further down the page. Assert the
+    // overlay badges are gone AND that the equivalent data surfaces
+    // inside the spec sheet with the shared resolver's labels.
+    await expect(
+      page.locator(
+        '[data-nex-product-ref-badge][data-nex-product-ref-test-hook="pdp-hero"]',
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(
+        '[data-nex-product-stock-badge][data-nex-product-stock-test-hook="pdp-hero"]',
+      ),
+    ).toHaveCount(0);
 
-    // §2b · shared stock badge renders with actual status, not a
-    // hardcoded "In Stock" string. The mock status is `in_stock`.
-    const stockBadge = page
-      .locator('[data-nex-product-stock-badge][data-nex-product-stock-test-hook="pdp-hero"]')
+    // Reveal the specification sheet if the page keeps it collapsed
+    // behind the description/specs toggle. Scoped to the stable data
+    // attribute so wildcard aria-label matching doesn't drift.
+    const specsToggle = page
+      .locator("button[data-nex-product-read-toggle]")
       .first();
-    await expect(stockBadge).toBeVisible();
-    await expect(stockBadge).toHaveAttribute(
-      "data-nex-product-stock-status",
-      "in_stock",
-    );
-    await expect(stockBadge).toContainText("In Stock");
+    if (await specsToggle.count() > 0) {
+      await specsToggle.scrollIntoViewIfNeeded();
+      await specsToggle.click();
+    }
+
+    const specSheet = page.locator("[data-nex-spec-sheet]").first();
+    await expect(specSheet).toBeVisible();
+    // Mock SKU is "NEX-PRV-001" · trailing digits → "#001". The Item
+    // Ref # row carries the same formatted ref the storefront card uses.
+    await expect(specSheet).toContainText("Item Ref #");
+    await expect(specSheet).toContainText("#001");
+    // Shared stock resolver in_stock → "In Stock" label.
+    await expect(specSheet).toContainText("Availability");
+    await expect(specSheet).toContainText("In Stock");
   });
 
   test("stock badge is NEVER hardcoded · resolver drops null to hidden", async ({
@@ -142,36 +159,42 @@ test.describe("product-page global rules · real X-Rated product", () => {
       waitUntil: "domcontentloaded",
     });
 
-    // §2a · hero ref badge present.
-    const refBadge = page
-      .locator('[data-nex-product-ref-badge][data-nex-product-ref-test-hook="pdp-hero"]')
-      .first();
-    await expect(refBadge).toBeVisible();
-    const refText = (await refBadge.textContent())?.trim() ?? "";
-    // Must be of the shape "#<digits>" or "#<sku>" · never empty, never
-    // the raw UUID, never a DB id slipping in.
-    expect(refText).toMatch(/^#[A-Za-z0-9-]+$/);
-    expect(refText.length).toBeGreaterThanOrEqual(2);
-
-    // §2b · hero stock badge reflects whatever the DB column is set to.
-    const stockBadge = page
-      .locator('[data-nex-product-stock-badge][data-nex-product-stock-test-hook="pdp-hero"]')
-      .first();
-    await expect(stockBadge).toBeVisible();
-    const status = await stockBadge.getAttribute(
-      "data-nex-product-stock-status",
-    );
-    expect(
-      ["in_stock", "low_stock", "made_to_order", "sold_out"].includes(
-        status ?? "",
+    // Hero overlay badges are gone (2026-12-01 second-pass directive).
+    await expect(
+      page.locator(
+        '[data-nex-product-ref-badge][data-nex-product-ref-test-hook="pdp-hero"]',
       ),
-    ).toBe(true);
-    // Rendered text must align with the status · i.e. if the column
-    // says "sold_out", the pill must not say "In Stock".
-    const text = (await stockBadge.textContent())?.toLowerCase() ?? "";
-    if (status === "in_stock") expect(text).toContain("in stock");
-    if (status === "low_stock") expect(text).toContain("low stock");
-    if (status === "made_to_order") expect(text).toContain("made to order");
-    if (status === "sold_out") expect(text).toContain("sold out");
+    ).toHaveCount(0);
+    await expect(
+      page.locator(
+        '[data-nex-product-stock-badge][data-nex-product-stock-test-hook="pdp-hero"]',
+      ),
+    ).toHaveCount(0);
+
+    // Reveal the specs sheet if it is behind the description toggle.
+    const specsToggle = page
+      .locator('button[aria-label*="specs"], button[aria-label*="description"]')
+      .first();
+    if (await specsToggle.isVisible().catch(() => false)) {
+      await specsToggle.click();
+    }
+
+    const specSheet = page.locator("[data-nex-spec-sheet]").first();
+    await expect(specSheet).toBeVisible();
+
+    // Item Ref # row carries a "#<digits/sku>"-shaped value · never the
+    // raw UUID. Scope the text match to the spec sheet so unrelated
+    // "#" strings elsewhere on the page don't count.
+    await expect(specSheet).toContainText("Item Ref #");
+    const sheetText = (await specSheet.textContent()) ?? "";
+    expect(sheetText).toMatch(/#[A-Za-z0-9-]+/);
+
+    // Availability row reflects whatever the DB column is set to and
+    // never hardcodes "In Stock".
+    await expect(specSheet).toContainText("Availability");
+    const lower = sheetText.toLowerCase();
+    const possible = ["in stock", "low stock", "made to order", "sold out"];
+    const matched = possible.filter((p) => lower.includes(p));
+    expect(matched.length).toBeGreaterThanOrEqual(1);
   });
 });

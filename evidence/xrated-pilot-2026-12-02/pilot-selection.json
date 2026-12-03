@@ -1,0 +1,238 @@
+{
+  "pilot": "X-Rated 10-product listing pilot",
+  "sealed": "2026-12-02",
+  "scope": "sandbox DRAFT records only · no publication · no purchase · no supplier contact",
+  "selection_rules": [
+    "Non-Stage-2: the five sample-queue candidates (pencils, cable ties, hacksaw blades, cargo trousers, nitrile gloves) are EXCLUDED to avoid conflating QUALITY APPROVED status",
+    "Trade-category spread: hand tool · carpentry measuring · consumable · plumbing · cleaning · site electronics · site accessories · mechanical · site clothes",
+    "Every row begins with status='draft'",
+    "Supplier URL stored in evidence/xrated-pilot-2026-12-02/supplier-sources.json · NOT in DB spec jsonb (prevents leak to customer page)",
+    "image_url=NULL → existing branded placeholder renders (no fabricated imagery)",
+    "Missing specs marked research_pending=true per field · never invented",
+    "No trademarked brand names on customer-facing name/description (BIGBEN, Scafftag, Komelon, Makita, DeWalt, Stanley, Bahco, Sandflex, Eclipse, Portwest, Snickers, TuffStuff, Estwing, Velcro, Gorilla, WD-40, Scruffs)"
+  ],
+  "schema_decisions": {
+    "section_id": "NULL for all 10 rows (preserves 3rd section slot · no mig 239 · no cap change)",
+    "tags_array": "trade category + sub-category · e.g. ['plumbing','consumable','seal-tape']",
+    "spec_jsonb": "ONLY canonical keys from migration 075 · no admin namespace · no supplier URL · materials/dimensions/weight/included/warranty/certifications/care_instructions where EVIDENCED, else omitted",
+    "stock_status": "in_stock for pilot test rows (allows cart+order journey test) · NULL hides badge if owner prefers",
+    "currency": "GBP · price_pence · UK retail intent (pilot is UK storefront test)",
+    "department_id_category_id": "SET per product from sealed taxonomy at src/lib/nex-native/catalogue/departments.ts · mig 239 columns ARE present in sandbox (existing XRTB-032 Hi-Vis Vest seed script 2026-12-01 uses them) · prior summary assertion that 239 is unapplied was wrong"
+  },
+  "products": [
+    {
+      "index": 1,
+      "sku": "XRTB-P001",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "price_pence_gbp": 95,
+      "department_id": "tools_diy_construction",
+      "category_id": "plumbing",
+      "trade_category": "plumbing",
+      "tags": ["plumbing", "consumable", "seal-tape", "ptfe"],
+      "description_source": "general product-class description · no supplier text copied",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "materials": ["PTFE"],
+        "dimensions": {"w": 12, "h": 10000, "unit": "mm"},
+        "included": ["1 × 12mm × 10m roll"]
+      },
+      "research_pending": ["density_gcm3", "thread_count_rating", "certifications"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P001"
+    },
+    {
+      "index": 2,
+      "sku": "XRTB-P002",
+      "name": "12-inch Combination Square — Hardened Steel Blade, Cast Body",
+      "price_pence_gbp": 1495,
+      "department_id": "tools_diy_construction",
+      "category_id": "hand_tools",
+      "trade_category": "carpentry-measuring",
+      "tags": ["carpentry", "measuring", "layout", "combination-square"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "dimensions": {"w": 305, "unit": "mm"},
+        "materials": ["hardened steel blade", "cast metal body"]
+      },
+      "research_pending": ["blade_hardness_HRC", "scale_accuracy", "manufacturer_identity"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P002",
+      "trademark_avoidance_note": "HASSTON PROHEX brand name NOT used on customer-facing name"
+    },
+    {
+      "index": 3,
+      "sku": "XRTB-P003",
+      "name": "Microfibre Cleaning Cloths — 5 Pack, 30×30cm",
+      "price_pence_gbp": 495,
+      "department_id": "tools_diy_construction",
+      "category_id": "trade_consumables",
+      "trade_category": "cleaning",
+      "tags": ["cleaning", "consumable", "microfibre", "general-purpose"],
+      "description_source": "general product-class description",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "materials": ["polyester microfibre"],
+        "dimensions": {"w": 300, "h": 300, "unit": "mm"},
+        "included": ["5 × microfibre cloths"]
+      },
+      "research_pending": ["gsm_weight", "wash_cycles", "colourfastness"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P003"
+    },
+    {
+      "index": 4,
+      "sku": "XRTB-P004",
+      "name": "8-inch Combination Pliers — Insulated Grips",
+      "price_pence_gbp": 795,
+      "department_id": "tools_diy_construction",
+      "category_id": "hand_tools",
+      "trade_category": "hand-tool",
+      "tags": ["hand-tool", "pliers", "electrical", "gripping"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "dimensions": {"w": 200, "unit": "mm"},
+        "materials": ["chrome-vanadium steel", "polymer grips"]
+      },
+      "research_pending": ["hrc_hardness", "insulation_voltage_rating", "manufacturer_identity"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P004",
+      "compliance_note": "NO insulated/VDE claim on customer page unless cert sourced · currently research-pending"
+    },
+    {
+      "index": 5,
+      "sku": "XRTB-P005",
+      "name": "Rechargeable LED Head Torch — USB Charging",
+      "price_pence_gbp": 1295,
+      "department_id": "tools_diy_construction",
+      "category_id": "electrical_supplies",
+      "trade_category": "site-electronics",
+      "tags": ["site-electronics", "lighting", "rechargeable", "hands-free"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "included": ["1 × head torch", "1 × USB charging cable", "1 × adjustable headband"]
+      },
+      "research_pending": ["lumens_output", "battery_mah", "runtime_hours", "ip_rating", "charging_time"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P005"
+    },
+    {
+      "index": 6,
+      "sku": "XRTB-P006",
+      "name": "Ratchet Strap — 25mm × 5m, 500kg Working Load",
+      "price_pence_gbp": 695,
+      "department_id": "tools_diy_construction",
+      "category_id": "workshop_equipment",
+      "trade_category": "site-accessories",
+      "tags": ["site-accessories", "load-securing", "ratchet-strap"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "dimensions": {"w": 25, "h": 5000, "unit": "mm"},
+        "materials": ["polyester webbing", "forged steel ratchet"]
+      },
+      "research_pending": ["break_load_kg", "working_load_cert_evidence", "stitching_count"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P006",
+      "compliance_note": "500kg WLL claim in NAME is research-pending · move to description or remove if cert not sourced during Step 2 verification"
+    },
+    {
+      "index": 7,
+      "sku": "XRTB-P007",
+      "name": "16oz Claw Hammer — Fibreglass Handle",
+      "price_pence_gbp": 995,
+      "department_id": "tools_diy_construction",
+      "category_id": "hand_tools",
+      "trade_category": "hand-tool",
+      "tags": ["hand-tool", "hammer", "carpentry", "demolition"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "weight": {"value": 453, "unit": "g"},
+        "materials": ["drop-forged steel head", "fibreglass handle", "rubber grip"]
+      },
+      "research_pending": ["head_hardness_HRC", "handle_break_resistance", "manufacturer_identity"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P007"
+    },
+    {
+      "index": 8,
+      "sku": "XRTB-P008",
+      "name": "HSS Twist Drill Bit Set — 19 Pieces, 1-10mm",
+      "price_pence_gbp": 1195,
+      "department_id": "tools_diy_construction",
+      "category_id": "trade_consumables",
+      "trade_category": "mechanical",
+      "tags": ["mechanical", "drill-bit", "hss", "consumable"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "materials": ["high-speed steel (HSS)"],
+        "included": ["19 × twist drill bits 1mm-10mm in 0.5mm steps", "1 × storage case"]
+      },
+      "research_pending": ["hrc_hardness", "coating_type", "point_angle_degrees", "manufacturer_identity"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P008"
+    },
+    {
+      "index": 9,
+      "sku": "XRTB-P009",
+      "name": "32-inch Aluminium Spirit Level — Three Vials",
+      "price_pence_gbp": 1695,
+      "department_id": "tools_diy_construction",
+      "category_id": "hand_tools",
+      "trade_category": "carpentry-measuring",
+      "tags": ["carpentry", "measuring", "level", "aluminium"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "dimensions": {"w": 812, "unit": "mm"},
+        "materials": ["extruded aluminium", "acrylic vials"]
+      },
+      "research_pending": ["vial_accuracy_mmPerM", "milled_edge_tolerance", "manufacturer_identity"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P009"
+    },
+    {
+      "index": 10,
+      "sku": "XRTB-P010",
+      "name": "Masonry Brush Set — 3 Pieces, Mixed Bristle",
+      "price_pence_gbp": 595,
+      "department_id": "tools_diy_construction",
+      "category_id": "trade_consumables",
+      "trade_category": "site-consumable",
+      "tags": ["site-consumable", "brush", "masonry", "cleaning"],
+      "description_source": "visible-feature description from research photographs",
+      "stock_status": "in_stock",
+      "spec_canonical_only": {
+        "materials": ["polypropylene bristles", "hardwood handle"],
+        "included": ["3 × masonry brushes in mixed sizes"]
+      },
+      "research_pending": ["exact_bristle_diameter", "handle_length_per_piece", "bristle_density"],
+      "supplier_evidence_ref": "supplier-sources.json#XRTB-P010"
+    }
+  ],
+  "excluded_candidates": {
+    "stage_2_sample_queue": [
+      "Carpenter pencils 144-gross",
+      "Black UV cable ties 200×4.8mm 1000-pk",
+      "Bi-metal hacksaw blades 12\" 24T 100-box",
+      "Cargo work trousers black holster",
+      "Nitrile-coated nylon gloves"
+    ],
+    "reason": "Retained in separate sample-request queue · pilot must not conflate DRAFT pilot rows with Stage-2 'Quality Approved' candidates"
+  },
+  "test_matrix_per_product": [
+    "Record saved correctly in nex_product",
+    "SKU + trade category tags correct",
+    "Specs + description render correctly on customer page",
+    "Main image + gallery render (placeholder expected · NULL image_url)",
+    "Price + currency + stock status correct",
+    "Customer-facing URL opens the correct product (/nex-native/product/[id])",
+    "HQ View Listing link opens that exact URL",
+    "Supplier reference retained in evidence/xrated-pilot-2026-12-02/supplier-sources.json",
+    "Cart/order journey works (draft gate expected · note in test report)",
+    "Mobile + desktop presentation acceptable"
+  ],
+  "boundaries_preserved": [
+    "sandbox-only · hard refuse prod ijvqdvsvwtwxzcqmoqit",
+    "no mig 239 · no cap change · no section schema change",
+    "no commits/pushes outside Rule 7.1 standing-policy scope",
+    "no publication (status stays 'draft')",
+    "no purchase · no supplier contact",
+    "no modification to in-progress working-tree files (_product-page-client.tsx, product-specification-sheet.tsx)"
+  ]
+}

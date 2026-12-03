@@ -1,0 +1,29 @@
+[1] load manifest C:\Users\Victus\nexapp\evidence\xrated-pilot-2026-12-02\pilot-selection.json
+    10 products validated · SKUs XRTB-P001..XRTB-P010
+[3] verify business 22222222-2222-4222-8222-222222299902
+    OK · X-Rated Tool Belts (slug=x-rated-tool-belts)
+[4] taxonomy pairs requested: 5
+    - tools_diy_construction::plumbing
+    - tools_diy_construction::hand_tools
+    - tools_diy_construction::trade_consumables
+    - tools_diy_construction::electrical_supplies
+    - tools_diy_construction::workshop_equipment
+[5] pre-flight · look up 10 pilot SKUs
+    OK · no existing pilot SKUs found · safe to insert 10 new rows
+[6] BEGIN · insert 10 pilot DRAFT rows
+    ✓ XRTB-P001 · id=041c5445-ce11-49e2-9080-be7d6cf0cad8 · £0.95
+    ✓ XRTB-P002 · id=1fc4aa42-5353-4c71-ab1f-54e64309133c · £14.95
+    ✓ XRTB-P003 · id=6d39f442-1526-47a5-bcba-da97d31f5430 · £4.95
+    ✓ XRTB-P004 · id=d3e8655c-b409-4d18-9505-994b46648daf · £7.95
+    ✓ XRTB-P005 · id=e91da63c-e374-41b7-a69e-b603f67c2bde · £12.95
+    ✓ XRTB-P006 · id=cd749ac1-8e5e-4a01-9354-7f49928e74ea · £6.95
+    ✓ XRTB-P007 · id=1448e711-7130-4f30-bbaa-6deda08a1a6b · £9.95
+    ✓ XRTB-P008 · id=8b099f06-2922-47f6-a8b9-151663241064 · £11.95
+    ✓ XRTB-P009 · id=729a8e06-81f8-425b-abba-2c177ddbad9d · £16.95
+    ✓ XRTB-P010 · id=1be4eabd-dbb9-43c0-acbe-d5a37937d462 · £5.95
+[6] COMMIT · 10 rows inserted transactionally
+[7] post-verify · re-read all 10 by SKU
+[7] PASS · 10/10 rows verified
+
+Evidence: C:\Users\Victus\nexapp\evidence\xrated-pilot-2026-12-02\seed-run-2026-12-01T18-09-42-939Z-PASS_ALL_10.json
+Overall:  PASS_ALL_10

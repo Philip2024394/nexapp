@@ -1,0 +1,179 @@
+{
+  "cycle": 9,
+  "sealedAt": "2026-12-02",
+  "note": "5-product × 4-marketplace candidate URL manifest for X-Rated Cycle 9 access test. URLs collected via WebSearch (discovery-only); each must be visited via Playwright to produce VERIFIED evidence. Shopee/Tokopedia URLs only populated for XRTB-P001 as the authoritative first-use test; P003-P007 Shopee/Tokopedia discovery deferred to a follow-up pass once the UK-side evidence shape is proven.",
+  "products": [
+    {
+      "sku": "XRTB-P001",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "targetSpec": {
+        "width_mm": 12,
+        "length_m": 10,
+        "colour": "white",
+        "material": "PTFE",
+        "pack": 1
+      },
+      "candidates": {
+        "ebay_uk": [
+          "257012139658",
+          "265848103381",
+          "257003721987",
+          "325275261288",
+          "186948164715",
+          "115994318245",
+          "387096663561",
+          "226678690364",
+          "276516048188",
+          "205813343772"
+        ],
+        "amazon_uk": [
+          "B00FEPESHM",
+          "B007L3HO8K",
+          "B0120YN064",
+          "B0779GB8W1",
+          "B08GC9LH21",
+          "B09BMX8W9V",
+          "B00904QUAG"
+        ],
+        "shopee_my_id": [
+          "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753"
+        ],
+        "tokopedia": [
+          "https://www.tokopedia.com/lexahome/seal-tape-ptfe-siltip-isolasi-drat-kran-pipa-air-anti-bocor-1733025269123155328",
+          "https://www.tokopedia.com/himeksindo/thread-seal-tape-ptfe-teflon-12mm-0-5-w-x-0-075mm-t-x-p10m-soligen",
+          "https://www.tokopedia.com/stoid/sealtape-seal-tape-siltip-solatip-pipa-kran-pelapis-drat-kran-anti-bocor-pelapis-kran-ptfe-thread-seal-tape-12-mm-1-2-x-0-075-mm-x-10-m-1730479377660282687"
+        ]
+      }
+    },
+    {
+      "sku": "XRTB-P003",
+      "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+      "targetSpec": {
+        "size_cm": "30x30",
+        "pack": 10,
+        "material": "microfibre"
+      },
+      "candidates": {
+        "ebay_uk": [
+          "175692673145",
+          "237005651472",
+          "127599288408",
+          "237005651080",
+          "128137378158",
+          "168082161457",
+          "190977787156",
+          "335750920046"
+        ],
+        "amazon_uk": [
+          "B0CPB1JF2T",
+          "B0DFYXD289",
+          "B0DK4R2NSW",
+          "B09LM7J6QS",
+          "B0CWQPWF8M",
+          "B00DVIDNT8",
+          "B0CYBSBR2R",
+          "B08L3LJSR9"
+        ],
+        "shopee_my_id": [],
+        "tokopedia": []
+      }
+    },
+    {
+      "sku": "XRTB-P005",
+      "name": "Rechargeable LED Head Torch · USB",
+      "targetSpec": {
+        "charging": "USB rechargeable",
+        "type": "LED headlamp",
+        "waterproof": "IPX4+ preferred"
+      },
+      "candidates": {
+        "ebay_uk": [
+          "188170190924",
+          "237156288079",
+          "157648291044",
+          "117498772282",
+          "128138475814",
+          "377350341758",
+          "125984565785",
+          "168334508193",
+          "198027397737"
+        ],
+        "amazon_uk": [
+          "B09N786CT2",
+          "B0FCFRM2PG",
+          "B07W6VQXZ8",
+          "B08HCPHT6K",
+          "B01LZ1B99S",
+          "B08P1QHX6S",
+          "B07W6QFWH9",
+          "B01MQVB3PN",
+          "B0FWRTN2JX"
+        ],
+        "shopee_my_id": [],
+        "tokopedia": []
+      }
+    },
+    {
+      "sku": "XRTB-P006",
+      "name": "Ratchet Strap · 25mm × 5m · 800kg baseline",
+      "targetSpec": {
+        "width_mm": 25,
+        "length_m": 5,
+        "break_load_kg": 800
+      },
+      "candidates": {
+        "ebay_uk": [
+          "235042723702",
+          "144804711192",
+          "144804758350",
+          "377354435164",
+          "188402509946"
+        ],
+        "amazon_uk": [
+          "B08FT5JHGL",
+          "B015OIOREC",
+          "B09YLL9LQL",
+          "B077SWWB3G",
+          "B08G8QHQ51",
+          "B09WYGBVB6",
+          "B0DBLT5DSG",
+          "B0CG27DZQZ",
+          "B001CSPTR8"
+        ],
+        "shopee_my_id": [],
+        "tokopedia": []
+      }
+    },
+    {
+      "sku": "XRTB-P007",
+      "name": "16oz Claw Hammer · wood/hickory handle baseline",
+      "targetSpec": {
+        "weight_oz": 16,
+        "type": "curved claw hammer",
+        "handle": "wood/hickory preferred"
+      },
+      "candidates": {
+        "ebay_uk": [
+          "388646592846",
+          "358084207568",
+          "325887815211",
+          "196080128470",
+          "322413309529",
+          "256456619449"
+        ],
+        "amazon_uk": [
+          "B00SMFXINQ",
+          "B07R9NRTDS",
+          "B01IAEZEEO",
+          "B003VYB146",
+          "B003BPNYXQ",
+          "B0C5YD8BPN",
+          "B0774KFHDD",
+          "B0001IX788"
+        ],
+        "shopee_my_id": [],
+        "tokopedia": []
+      }
+    }
+  ]
+}

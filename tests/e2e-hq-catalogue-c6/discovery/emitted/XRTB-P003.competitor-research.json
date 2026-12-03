@@ -1,0 +1,525 @@
+{
+  "sku": "XRTB-P003",
+  "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+  "spec": {
+    "__competitor_research": {
+      "research_date": "2026-12-02T12:40:00Z",
+      "researched_by_account_id": "xrated-discovery-build-2026-12-02",
+      "fx": {
+        "rate_per_gbp": 23994,
+        "from_currency": "IDR",
+        "to_currency": "GBP",
+        "source": "xe.com mid-market 2026-12-02",
+        "recorded_at": "2026-12-02T12:16:00Z"
+      },
+      "ebay": {
+        "price_pence": 499,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.ebay.co.uk/itm/335750920046",
+        "match_quality": "verified",
+        "seller_name": "Furniture Clinic",
+        "candidates": [
+          {
+            "price_pence": 499,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/335750920046",
+            "match_quality": "verified",
+            "seller_name": "Furniture Clinic",
+            "material": "microfibre",
+            "pack_quantity": 10,
+            "checked_at": "2026-12-02T12:40:00Z",
+            "last_verified_price_pence": 499,
+            "notes": "Black Microfibre Cleaning Cloths 10 pack Lint-Free Soft Multi-Surface Reusable",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 300,
+              "width_mm": 300,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": "30x30",
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/335750920046",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 499,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/237005651472",
+            "match_quality": "verified",
+            "seller_name": "Furniture Clinic",
+            "material": "microfibre",
+            "pack_quantity": 10,
+            "checked_at": "2026-12-02T12:40:00Z",
+            "last_verified_price_pence": 499,
+            "notes": "Microfibre Cloths 10 Pack - Lint-Free Soft Multi-Surface Cleaning, Washable",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 300,
+              "width_mm": 300,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": "30x30",
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/237005651472",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 783,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/127599288408",
+            "match_quality": "verified",
+            "material": "microfibre",
+            "pack_quantity": 10,
+            "checked_at": "2026-12-02T12:40:00Z",
+            "last_verified_price_pence": 783,
+            "notes": "10 Pack Microfibre Cleaning Cloths Lint Free Reusable Washable Black",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 300,
+              "width_mm": 300,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": "30x30",
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/127599288408",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": [
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 499,
+            "price_per_unit_pence": 50,
+            "discount_vs_single_bps": 8998,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/335750920046",
+            "marketplace": "ebay",
+            "seller_name": "Furniture Clinic",
+            "match_classification": "exact_match"
+          },
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 499,
+            "price_per_unit_pence": 50,
+            "discount_vs_single_bps": 8998,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/237005651472",
+            "marketplace": "ebay",
+            "seller_name": "Furniture Clinic",
+            "match_classification": "exact_match"
+          },
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 783,
+            "price_per_unit_pence": 78,
+            "discount_vs_single_bps": 8437,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/127599288408",
+            "marketplace": "ebay",
+            "match_classification": "exact_match"
+          },
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 895,
+            "price_per_unit_pence": 90,
+            "discount_vs_single_bps": 8196,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/175692673145",
+            "marketplace": "ebay",
+            "match_classification": "exact_match"
+          }
+        ]
+      },
+      "amazon": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": [
+          {
+            "pack_quantity": 10,
+            "currency": "GBP",
+            "listing_url": "https://www.amazon.co.uk/Microfibre-Cleaning-All-Purpose-Absorbent-Lint-Free/dp/B0DK4R2NSW",
+            "marketplace": "amazon",
+            "match_classification": "exact_match"
+          },
+          {
+            "pack_quantity": 10,
+            "currency": "GBP",
+            "listing_url": "https://www.amazon.co.uk/1ABOVE-Microfibre-Multifunctional-Absorbent-Lint-Free/dp/B0DFYXD289",
+            "marketplace": "amazon",
+            "match_classification": "exact_match"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": [
+          {
+            "pack_quantity": 10,
+            "currency": "GBP",
+            "listing_url": "https://shopee.co.id/AZKO-Proclean-Kain-Lap-Microfiber-Set-10-pcs-Cleaning-Cloth-Lap-Serbaguna-Microfiber-Towel-Rumah-i.229515338.29807988505",
+            "marketplace": "shopee_mall",
+            "seller_name": "AZKO Proclean",
+            "match_classification": "comparable_alternative"
+          }
+        ]
+      },
+      "tokopedia": {
+        "price_pence": 165,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.tokopedia.com/purnama-olsop/lap-mikro-nyerep-dan-tidak-bergaris-30x30-cm-isi-2-pcs-untuk-pembersihan-kitchenware-kualitas-tinggi-1736303790282868673-1736428342516418497",
+        "match_quality": "verified",
+        "seller_name": "PURNAMA56",
+        "candidates": [
+          {
+            "price_pence": 165,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/purnama-olsop/lap-mikro-nyerep-dan-tidak-bergaris-30x30-cm-isi-2-pcs-untuk-pembersihan-kitchenware-kualitas-tinggi-1736303790282868673-1736428342516418497",
+            "match_quality": "verified",
+            "seller_name": "PURNAMA56",
+            "material": "microfibre",
+            "pack_quantity": 10,
+            "checked_at": "2026-12-02T12:40:00Z",
+            "last_verified_price_pence": 165,
+            "notes": "Lap Mikro Nyerep dan Tidak Bergaris 30x30 cm Isi 10 Pcs — MERAH 10PIS · IDR 39,600 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 300,
+              "width_mm": 300,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": "30x30",
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/purnama-olsop/lap-mikro-nyerep-dan-tidak-bergaris-30x30-cm-isi-2-pcs-untuk-pembersihan-kitchenware-kualitas-tinggi-1736303790282868673-1736428342516418497",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 554,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/ompit/kain-lap-microfiber-coating-pembersih-debu-kain-magnet-10bj-30x30cm",
+            "match_quality": "verified",
+            "seller_name": "Ompit",
+            "material": "microfibre",
+            "pack_quantity": 10,
+            "checked_at": "2026-12-02T12:40:00Z",
+            "last_verified_price_pence": 554,
+            "notes": "Kain Lap Microfiber Coating - Pembersih Debu - Kain Magnet 10bj 30x30cm · IDR 132,900 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 300,
+              "width_mm": 300,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": "30x30",
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/ompit/kain-lap-microfiber-coating-pembersih-debu-kain-magnet-10bj-30x30cm",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": [
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 165,
+            "price_per_unit_pence": 17,
+            "discount_vs_single_bps": 8970,
+            "currency": "GBP",
+            "listing_url": "https://www.tokopedia.com/purnama-olsop/lap-mikro-nyerep-dan-tidak-bergaris-30x30-cm-isi-2-pcs-untuk-pembersihan-kitchenware-kualitas-tinggi-1736303790282868673-1736428342516418497",
+            "marketplace": "tokopedia",
+            "seller_name": "PURNAMA56",
+            "match_classification": "exact_match"
+          },
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 554,
+            "price_per_unit_pence": 55,
+            "discount_vs_single_bps": 6667,
+            "currency": "GBP",
+            "listing_url": "https://www.tokopedia.com/ompit/kain-lap-microfiber-coating-pembersih-debu-kain-magnet-10bj-30x30cm",
+            "marketplace": "tokopedia",
+            "seller_name": "Ompit",
+            "match_classification": "exact_match"
+          }
+        ]
+      },
+      "measurement_status": "dimensions_verified"
+    }
+  },
+  "diagnostics": {
+    "counts": {
+      "tokopedia": {
+        "total": 2,
+        "exact": 2,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 1,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 2
+      },
+      "shopee_mall": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 1,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 1,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 1
+      },
+      "amazon_uk": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 2,
+        "withoutPriceBreakdown": {
+          "exact": 2,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 2
+      },
+      "ebay_uk": {
+        "total": 4,
+        "exact": 4,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 4
+      }
+    },
+    "picked": {
+      "tokopedia": {
+        "primary": {
+          "directListingUrl": "https://www.tokopedia.com/purnama-olsop/lap-mikro-nyerep-dan-tidak-bergaris-30x30-cm-isi-2-pcs-untuk-pembersihan-kitchenware-kualitas-tinggi-1736303790282868673-1736428342516418497",
+          "originalTitle": "Lap Mikro Nyerep dan Tidak Bergaris 30x30 cm Isi 10 Pcs — MERAH 10PIS",
+          "englishDescription": "Microfibre cloth 30×30cm, pack of 10, high-absorb, red, kitchenware cleaning",
+          "sellerName": "PURNAMA56",
+          "marketplace": "tokopedia",
+          "priceIdr": 39600,
+          "priceWas": 55000,
+          "retrievedAt": "2026-12-02T12:40:00Z",
+          "specs": {
+            "size_cm": "30x30",
+            "material": "microfibre"
+          },
+          "packQuantity": 10,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.tokopedia.com/ompit/kain-lap-microfiber-coating-pembersih-debu-kain-magnet-10bj-30x30cm",
+            "originalTitle": "Kain Lap Microfiber Coating - Pembersih Debu - Kain Magnet 10bj 30x30cm",
+            "englishDescription": "Microfibre coating cloth, 30×30cm, 10-piece dust/magnet cleaner",
+            "sellerName": "Ompit",
+            "marketplace": "tokopedia",
+            "priceIdr": 132900,
+            "retrievedAt": "2026-12-02T12:40:00Z",
+            "specs": {
+              "size_cm": "30x30",
+              "material": "microfibre"
+            },
+            "packQuantity": 10,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "primary": null,
+        "alternatives": []
+      },
+      "amazon_uk": {
+        "primary": null,
+        "alternatives": []
+      },
+      "ebay_uk": {
+        "primary": {
+          "directListingUrl": "https://www.ebay.co.uk/itm/335750920046",
+          "originalTitle": "Black Microfibre Cleaning Cloths 10 pack Lint-Free Soft Multi-Surface Reusable",
+          "englishDescription": "10-pack microfibre cleaning cloths, size 30×30cm implied, by Furniture Clinic, £4.99",
+          "sellerName": "Furniture Clinic",
+          "marketplace": "ebay_uk",
+          "priceGbp": 4.99,
+          "retrievedAt": "2026-12-02T12:40:00Z",
+          "specs": {
+            "size_cm": "30x30",
+            "material": "microfibre",
+            "colour": "black"
+          },
+          "packQuantity": 10,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/237005651472",
+            "originalTitle": "Microfibre Cloths 10 Pack - Lint-Free Soft Multi-Surface Cleaning, Washable",
+            "englishDescription": "10-pack microfibre cloths, Furniture Clinic, £4.99",
+            "sellerName": "Furniture Clinic",
+            "marketplace": "ebay_uk",
+            "priceGbp": 4.99,
+            "retrievedAt": "2026-12-02T12:40:00Z",
+            "specs": {
+              "size_cm": "30x30",
+              "material": "microfibre"
+            },
+            "packQuantity": 10,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          },
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/127599288408",
+            "originalTitle": "10 Pack Microfibre Cleaning Cloths Lint Free Reusable Washable Black",
+            "englishDescription": "10-pack microfibre cleaning cloths, black, lint-free, £7.83",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 7.83,
+            "retrievedAt": "2026-12-02T12:40:00Z",
+            "specs": {
+              "size_cm": "30x30",
+              "material": "microfibre",
+              "colour": "black"
+            },
+            "packQuantity": 10,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          }
+        ]
+      }
+    }
+  }
+}

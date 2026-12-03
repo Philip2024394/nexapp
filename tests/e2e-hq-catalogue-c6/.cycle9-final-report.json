@@ -1,0 +1,762 @@
+{
+  "cycle": 9,
+  "reportGeneratedAt": "2026-12-02T20:38:42.419Z",
+  "skus": [
+    "XRTB-P001",
+    "XRTB-P003",
+    "XRTB-P005",
+    "XRTB-P006",
+    "XRTB-P007"
+  ],
+  "perMarketplace": {
+    "ebay_uk": {
+      "marketplace": "ebay_uk",
+      "urlsAttempted": 38,
+      "pagesOpened": 4,
+      "pagesBlocked": 34,
+      "titlesExtracted": 6,
+      "pricesExtracted": 4,
+      "priceParseErrors": 0,
+      "verifiedUkGbpPrice": 4,
+      "convertedRegionalPrice": 0,
+      "sourcingCandidateIdr": 0,
+      "exactMatch": 2,
+      "nonMatchingPack": 1,
+      "comparableAlternative": 3,
+      "insufficientEvidence": 32,
+      "blockReasons": {
+        "ebay_error_page_shell": 32,
+        "http_404": 2
+      },
+      "exactMatchWithGbpPrice": [
+        {
+          "sku": "XRTB-P006",
+          "marketplace": "ebay_uk",
+          "url": "https://www.ebay.co.uk/itm/188402509946",
+          "title": "4 Pack Heavy Duty Ratchet Ties Down Straps 5M 25mm Lashing Cargo Luggage 800kg",
+          "origPrice": "£15.00 each",
+          "origCurrency": "GBP",
+          "origAmount": 15,
+          "gbpConverted": 15,
+          "priceClassification": "VERIFIED_UK_GBP_PRICE_DELIVERY_UNKNOWN"
+        }
+      ]
+    },
+    "amazon_uk": {
+      "marketplace": "amazon_uk",
+      "urlsAttempted": 41,
+      "pagesOpened": 41,
+      "pagesBlocked": 0,
+      "titlesExtracted": 41,
+      "pricesExtracted": 36,
+      "priceParseErrors": 0,
+      "verifiedUkGbpPrice": 0,
+      "convertedRegionalPrice": 36,
+      "sourcingCandidateIdr": 0,
+      "exactMatch": 16,
+      "nonMatchingPack": 6,
+      "comparableAlternative": 19,
+      "insufficientEvidence": 0,
+      "blockReasons": {},
+      "exactMatchWithGbpPrice": [
+        {
+          "sku": "XRTB-P001",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B00FEPESHM",
+          "title": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm",
+          "origPrice": "IDR 192,587.00",
+          "origCurrency": "IDR",
+          "origAmount": 192587,
+          "gbpConverted": 8.06,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P003",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B0DFYXD289",
+          "title": "Assorted Microfibre Cleaning Cloths, 10 Pack, 30 x 30 cm",
+          "origPrice": "IDR120,517.52",
+          "origCurrency": "IDR",
+          "origAmount": 120517.52,
+          "gbpConverted": 5.04,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P003",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B0DK4R2NSW",
+          "title": "Pack of 10 Microfibre Cleaning Cloths 30 x 30 cm Black All-Purpose Cloths Soft Cleaning Cloth Microfibre Cloths Absorbent Kitchen Towels Tea Towels Lint-Free Washable Cleaning Cloths for Home Car",
+          "origPrice": "IDR168,483",
+          "origCurrency": "IDR",
+          "origAmount": 168483,
+          "gbpConverted": 7.05,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P003",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B09LM7J6QS",
+          "title": "Microfibre Cleaning Cloths 10 Pack, Glass Cleaning Cloths Lint Free Scratch Free for Glass Windows Screens Mirrors, 30 x 30cm Blue (Blue)",
+          "origPrice": "IDR 182,945.60",
+          "origCurrency": "IDR",
+          "origAmount": 182945.6,
+          "gbpConverted": 7.66,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P003",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B0CYBSBR2R",
+          "title": "REXO - Microfibre Cloth 30x30cm Pack Of 10 Lint Free And Streak Free 300gsm Cleaning Cloths Wipes For Home Furniture Polish, Kitchen, Car Cleaning, Bathroom, Window, Glass, Mirror And More (Mixed)",
+          "origPrice": "IDR 168,483.49",
+          "origCurrency": "IDR",
+          "origAmount": 168483.49,
+          "gbpConverted": 7.05,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B09N786CT2",
+          "title": "Head Torch, 2 Pack USB Rechargeable LED Head Torches Light IPX4 Waterproof, Battery Powered COB and XPE Head Lamp Flashlight with Magnetic Base for Running Camping Hiking Walking Fishing Hard Hat",
+          "origPrice": "IDR481,829.04",
+          "origCurrency": "IDR",
+          "origAmount": 481829.04,
+          "gbpConverted": 20.17,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B0FCFRM2PG",
+          "title": "LumiLight Head Torch Rechargeable Super Bright LED Headtorch with USB, 5 Lighting Modes, IPX4 Waterproof Lumi Light LED Headband for Power Cuts, Emergency, Running (1-Pack), Fathers Day Gift for Him",
+          "origPrice": "IDR240,794.00",
+          "origCurrency": "IDR",
+          "origAmount": 240794,
+          "gbpConverted": 10.08,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B07W6VQXZ8",
+          "title": "USB Rechargeable LED Head Torch - Waterproof Adjustable Focus LED PIR Sensor Headlight Super Bright 4 Modes LED Head Lamp for Running Walking Camping Reading Hiking Hunting Outdoors SOS Light Black",
+          "origPrice": "IDR232,357.78",
+          "origCurrency": "IDR",
+          "origAmount": 232357.78,
+          "gbpConverted": 9.73,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B08HCPHT6K",
+          "title": "LED Head Torch, USB Headlamp Rechargeable, Super Bright 1000 Lumens COB LED Headlight, 80g, with IPX5 Waterproof for Running, Camping, Hiking, Hunting, Climbing, Kids",
+          "origPrice": "IDR407,108.18",
+          "origCurrency": "IDR",
+          "origAmount": 407108.18,
+          "gbpConverted": 17.04,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B08P1QHX6S",
+          "title": "Head Torch USB Rechargeable LED Headlamp Super Bright XPE/COB Lightweight Waterproof Helmet Light Suitable for Fishing Hunting Running Hiking Camping",
+          "origPrice": "IDR192,587.00",
+          "origCurrency": "IDR",
+          "origAmount": 192587,
+          "gbpConverted": 8.06,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B07W6QFWH9",
+          "title": "USB Rechargeable LED Head Torch - Waterproof Adjustable Focus LED PIR Sensor Headlight,4 Modes LED Head Lamp, for Running/Walking/Camping/Reading/Hiking/Hunting/Outdoors Light, Black",
+          "origPrice": "IDR222,957.41",
+          "origCurrency": "IDR",
+          "origAmount": 222957.41,
+          "gbpConverted": 9.33,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B01MQVB3PN",
+          "title": "Foxelli LED Head Torch Rechargeable – Ultralight USB-C Rechargeable Headtorch for Adults & Kids, Waterproof Headlamp with Red Light for Running, Camping, Fishing & Outdoors",
+          "origPrice": "IDR313,104.52",
+          "origCurrency": "IDR",
+          "origAmount": 313104.52,
+          "gbpConverted": 13.11,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P005",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B0FWRTN2JX",
+          "title": "LED Head Torch USB Rechargeable,Headlamp 500 Lumens Hardhat Light, COB 230° Floodlight Hands-Free Flashlight, Waterproof Lightweight Headlight lumilight for Running, Camping, Fishing Repair Running",
+          "origPrice": "IDR259,835.77",
+          "origCurrency": "IDR",
+          "origAmount": 259835.77,
+          "gbpConverted": 10.88,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P006",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B09YLL9LQL",
+          "title": "DiversityWrap Endless Ratchet Straps Heavy Duty - Set of 4 (5m x 25mm) 800kg Break Strength Ratchet Tie Down straps with Weather Resistant Blue Polyester Webbing Strap",
+          "origPrice": "IDR457,725.54",
+          "origCurrency": "IDR",
+          "origAmount": 457725.54,
+          "gbpConverted": 19.16,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        },
+        {
+          "sku": "XRTB-P006",
+          "marketplace": "amazon_uk",
+          "url": "https://www.amazon.co.uk/dp/B08G8QHQ51",
+          "title": "Trintion 4pc Ratchet Straps - 25MM, 5M, 800KG Heavy Duty Load Securing Straps With J Hooks for Trailer, Motorcycle, SUP, Kayak, Luggage, Cargo Transportation",
+          "origPrice": "IDR264,897.51",
+          "origCurrency": "IDR",
+          "origAmount": 264897.51,
+          "gbpConverted": 11.09,
+          "priceClassification": "CONVERTED_REGIONAL_PRICE"
+        }
+      ]
+    },
+    "shopee_mall_id": {
+      "marketplace": "shopee_mall_id",
+      "urlsAttempted": 1,
+      "pagesOpened": 1,
+      "pagesBlocked": 0,
+      "titlesExtracted": 1,
+      "pricesExtracted": 0,
+      "priceParseErrors": 0,
+      "verifiedUkGbpPrice": 0,
+      "convertedRegionalPrice": 0,
+      "sourcingCandidateIdr": 0,
+      "exactMatch": 0,
+      "nonMatchingPack": 0,
+      "comparableAlternative": 1,
+      "insufficientEvidence": 0,
+      "blockReasons": {},
+      "exactMatchWithGbpPrice": []
+    },
+    "tokopedia": {
+      "marketplace": "tokopedia",
+      "urlsAttempted": 3,
+      "pagesOpened": 0,
+      "pagesBlocked": 3,
+      "titlesExtracted": 0,
+      "pricesExtracted": 0,
+      "priceParseErrors": 0,
+      "verifiedUkGbpPrice": 0,
+      "convertedRegionalPrice": 0,
+      "sourcingCandidateIdr": 0,
+      "exactMatch": 0,
+      "nonMatchingPack": 0,
+      "comparableAlternative": 0,
+      "insufficientEvidence": 3,
+      "blockReasons": {
+        "probe_hard_timeout_90000ms": 3
+      },
+      "exactMatchWithGbpPrice": []
+    }
+  },
+  "perSku": [
+    {
+      "sku": "XRTB-P001",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "targetSpec": {
+        "width_mm": 12,
+        "length_m": 10,
+        "colour": "white",
+        "material": "PTFE",
+        "pack": 1
+      },
+      "marketplaces": {
+        "ebay_uk": {
+          "urlsAttempted": 10,
+          "pagesOpened": 1,
+          "titlesExtracted": 1,
+          "pricesExtracted": 1,
+          "verifiedUkGbpPrice": 1,
+          "exactMatch": 0,
+          "nonMatchingPack": 1,
+          "blocked": 9,
+          "blockReasons": {
+            "ebay_error_page_shell": 9
+          },
+          "exactWithGbp": []
+        },
+        "amazon_uk": {
+          "urlsAttempted": 7,
+          "pagesOpened": 7,
+          "titlesExtracted": 7,
+          "pricesExtracted": 6,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 1,
+          "nonMatchingPack": 4,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": [
+            {
+              "sku": "XRTB-P001",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B00FEPESHM",
+              "title": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm",
+              "origPrice": "IDR 192,587.00",
+              "origCurrency": "IDR",
+              "origAmount": 192587,
+              "gbpConverted": 8.06,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            }
+          ]
+        },
+        "shopee_mall_id": {
+          "urlsAttempted": 1,
+          "pagesOpened": 1,
+          "titlesExtracted": 1,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "tokopedia": {
+          "urlsAttempted": 3,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 3,
+          "blockReasons": {
+            "probe_hard_timeout_90000ms": 3
+          },
+          "exactWithGbp": []
+        }
+      }
+    },
+    {
+      "sku": "XRTB-P003",
+      "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+      "targetSpec": {
+        "size_cm": "30x30",
+        "pack": 10,
+        "material": "microfibre"
+      },
+      "marketplaces": {
+        "ebay_uk": {
+          "urlsAttempted": 8,
+          "pagesOpened": 2,
+          "titlesExtracted": 2,
+          "pricesExtracted": 2,
+          "verifiedUkGbpPrice": 2,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 6,
+          "blockReasons": {
+            "ebay_error_page_shell": 6
+          },
+          "exactWithGbp": []
+        },
+        "amazon_uk": {
+          "urlsAttempted": 8,
+          "pagesOpened": 8,
+          "titlesExtracted": 8,
+          "pricesExtracted": 5,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 5,
+          "nonMatchingPack": 2,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": [
+            {
+              "sku": "XRTB-P003",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B0DFYXD289",
+              "title": "Assorted Microfibre Cleaning Cloths, 10 Pack, 30 x 30 cm",
+              "origPrice": "IDR120,517.52",
+              "origCurrency": "IDR",
+              "origAmount": 120517.52,
+              "gbpConverted": 5.04,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P003",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B0DK4R2NSW",
+              "title": "Pack of 10 Microfibre Cleaning Cloths 30 x 30 cm Black All-Purpose Cloths Soft Cleaning Cloth Microfibre Cloths Absorbent Kitchen Towels Tea Towels Lint-Free Washable Cleaning Cloths for Home Car",
+              "origPrice": "IDR168,483",
+              "origCurrency": "IDR",
+              "origAmount": 168483,
+              "gbpConverted": 7.05,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P003",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B09LM7J6QS",
+              "title": "Microfibre Cleaning Cloths 10 Pack, Glass Cleaning Cloths Lint Free Scratch Free for Glass Windows Screens Mirrors, 30 x 30cm Blue (Blue)",
+              "origPrice": "IDR 182,945.60",
+              "origCurrency": "IDR",
+              "origAmount": 182945.6,
+              "gbpConverted": 7.66,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P003",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B0CYBSBR2R",
+              "title": "REXO - Microfibre Cloth 30x30cm Pack Of 10 Lint Free And Streak Free 300gsm Cleaning Cloths Wipes For Home Furniture Polish, Kitchen, Car Cleaning, Bathroom, Window, Glass, Mirror And More (Mixed)",
+              "origPrice": "IDR 168,483.49",
+              "origCurrency": "IDR",
+              "origAmount": 168483.49,
+              "gbpConverted": 7.05,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            }
+          ]
+        },
+        "shopee_mall_id": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "tokopedia": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        }
+      }
+    },
+    {
+      "sku": "XRTB-P005",
+      "name": "Rechargeable LED Head Torch · USB",
+      "targetSpec": {
+        "charging": "USB rechargeable",
+        "type": "LED headlamp",
+        "waterproof": "IPX4+ preferred"
+      },
+      "marketplaces": {
+        "ebay_uk": {
+          "urlsAttempted": 9,
+          "pagesOpened": 0,
+          "titlesExtracted": 1,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 1,
+          "nonMatchingPack": 0,
+          "blocked": 9,
+          "blockReasons": {
+            "ebay_error_page_shell": 8,
+            "http_404": 1
+          },
+          "exactWithGbp": []
+        },
+        "amazon_uk": {
+          "urlsAttempted": 9,
+          "pagesOpened": 9,
+          "titlesExtracted": 9,
+          "pricesExtracted": 9,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 8,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": [
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B09N786CT2",
+              "title": "Head Torch, 2 Pack USB Rechargeable LED Head Torches Light IPX4 Waterproof, Battery Powered COB and XPE Head Lamp Flashlight with Magnetic Base for Running Camping Hiking Walking Fishing Hard Hat",
+              "origPrice": "IDR481,829.04",
+              "origCurrency": "IDR",
+              "origAmount": 481829.04,
+              "gbpConverted": 20.17,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B0FCFRM2PG",
+              "title": "LumiLight Head Torch Rechargeable Super Bright LED Headtorch with USB, 5 Lighting Modes, IPX4 Waterproof Lumi Light LED Headband for Power Cuts, Emergency, Running (1-Pack), Fathers Day Gift for Him",
+              "origPrice": "IDR240,794.00",
+              "origCurrency": "IDR",
+              "origAmount": 240794,
+              "gbpConverted": 10.08,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B07W6VQXZ8",
+              "title": "USB Rechargeable LED Head Torch - Waterproof Adjustable Focus LED PIR Sensor Headlight Super Bright 4 Modes LED Head Lamp for Running Walking Camping Reading Hiking Hunting Outdoors SOS Light Black",
+              "origPrice": "IDR232,357.78",
+              "origCurrency": "IDR",
+              "origAmount": 232357.78,
+              "gbpConverted": 9.73,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B08HCPHT6K",
+              "title": "LED Head Torch, USB Headlamp Rechargeable, Super Bright 1000 Lumens COB LED Headlight, 80g, with IPX5 Waterproof for Running, Camping, Hiking, Hunting, Climbing, Kids",
+              "origPrice": "IDR407,108.18",
+              "origCurrency": "IDR",
+              "origAmount": 407108.18,
+              "gbpConverted": 17.04,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B08P1QHX6S",
+              "title": "Head Torch USB Rechargeable LED Headlamp Super Bright XPE/COB Lightweight Waterproof Helmet Light Suitable for Fishing Hunting Running Hiking Camping",
+              "origPrice": "IDR192,587.00",
+              "origCurrency": "IDR",
+              "origAmount": 192587,
+              "gbpConverted": 8.06,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B07W6QFWH9",
+              "title": "USB Rechargeable LED Head Torch - Waterproof Adjustable Focus LED PIR Sensor Headlight,4 Modes LED Head Lamp, for Running/Walking/Camping/Reading/Hiking/Hunting/Outdoors Light, Black",
+              "origPrice": "IDR222,957.41",
+              "origCurrency": "IDR",
+              "origAmount": 222957.41,
+              "gbpConverted": 9.33,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B01MQVB3PN",
+              "title": "Foxelli LED Head Torch Rechargeable – Ultralight USB-C Rechargeable Headtorch for Adults & Kids, Waterproof Headlamp with Red Light for Running, Camping, Fishing & Outdoors",
+              "origPrice": "IDR313,104.52",
+              "origCurrency": "IDR",
+              "origAmount": 313104.52,
+              "gbpConverted": 13.11,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P005",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B0FWRTN2JX",
+              "title": "LED Head Torch USB Rechargeable,Headlamp 500 Lumens Hardhat Light, COB 230° Floodlight Hands-Free Flashlight, Waterproof Lightweight Headlight lumilight for Running, Camping, Fishing Repair Running",
+              "origPrice": "IDR259,835.77",
+              "origCurrency": "IDR",
+              "origAmount": 259835.77,
+              "gbpConverted": 10.88,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            }
+          ]
+        },
+        "shopee_mall_id": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "tokopedia": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        }
+      }
+    },
+    {
+      "sku": "XRTB-P006",
+      "name": "Ratchet Strap · 25mm × 5m · 800kg baseline",
+      "targetSpec": {
+        "width_mm": 25,
+        "length_m": 5,
+        "break_load_kg": 800
+      },
+      "marketplaces": {
+        "ebay_uk": {
+          "urlsAttempted": 5,
+          "pagesOpened": 1,
+          "titlesExtracted": 1,
+          "pricesExtracted": 1,
+          "verifiedUkGbpPrice": 1,
+          "exactMatch": 1,
+          "nonMatchingPack": 0,
+          "blocked": 4,
+          "blockReasons": {
+            "ebay_error_page_shell": 4
+          },
+          "exactWithGbp": [
+            {
+              "sku": "XRTB-P006",
+              "marketplace": "ebay_uk",
+              "url": "https://www.ebay.co.uk/itm/188402509946",
+              "title": "4 Pack Heavy Duty Ratchet Ties Down Straps 5M 25mm Lashing Cargo Luggage 800kg",
+              "origPrice": "£15.00 each",
+              "origCurrency": "GBP",
+              "origAmount": 15,
+              "gbpConverted": 15,
+              "priceClassification": "VERIFIED_UK_GBP_PRICE_DELIVERY_UNKNOWN"
+            }
+          ]
+        },
+        "amazon_uk": {
+          "urlsAttempted": 9,
+          "pagesOpened": 9,
+          "titlesExtracted": 9,
+          "pricesExtracted": 8,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 2,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": [
+            {
+              "sku": "XRTB-P006",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B09YLL9LQL",
+              "title": "DiversityWrap Endless Ratchet Straps Heavy Duty - Set of 4 (5m x 25mm) 800kg Break Strength Ratchet Tie Down straps with Weather Resistant Blue Polyester Webbing Strap",
+              "origPrice": "IDR457,725.54",
+              "origCurrency": "IDR",
+              "origAmount": 457725.54,
+              "gbpConverted": 19.16,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            },
+            {
+              "sku": "XRTB-P006",
+              "marketplace": "amazon_uk",
+              "url": "https://www.amazon.co.uk/dp/B08G8QHQ51",
+              "title": "Trintion 4pc Ratchet Straps - 25MM, 5M, 800KG Heavy Duty Load Securing Straps With J Hooks for Trailer, Motorcycle, SUP, Kayak, Luggage, Cargo Transportation",
+              "origPrice": "IDR264,897.51",
+              "origCurrency": "IDR",
+              "origAmount": 264897.51,
+              "gbpConverted": 11.09,
+              "priceClassification": "CONVERTED_REGIONAL_PRICE"
+            }
+          ]
+        },
+        "shopee_mall_id": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "tokopedia": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        }
+      }
+    },
+    {
+      "sku": "XRTB-P007",
+      "name": "16oz Claw Hammer · wood/hickory handle baseline",
+      "targetSpec": {
+        "weight_oz": 16,
+        "type": "curved claw hammer",
+        "handle": "wood/hickory preferred"
+      },
+      "marketplaces": {
+        "ebay_uk": {
+          "urlsAttempted": 6,
+          "pagesOpened": 0,
+          "titlesExtracted": 1,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 6,
+          "blockReasons": {
+            "ebay_error_page_shell": 5,
+            "http_404": 1
+          },
+          "exactWithGbp": []
+        },
+        "amazon_uk": {
+          "urlsAttempted": 8,
+          "pagesOpened": 8,
+          "titlesExtracted": 8,
+          "pricesExtracted": 8,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "shopee_mall_id": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        },
+        "tokopedia": {
+          "urlsAttempted": 0,
+          "pagesOpened": 0,
+          "titlesExtracted": 0,
+          "pricesExtracted": 0,
+          "verifiedUkGbpPrice": 0,
+          "exactMatch": 0,
+          "nonMatchingPack": 0,
+          "blocked": 0,
+          "blockReasons": {},
+          "exactWithGbp": []
+        }
+      }
+    }
+  ]
+}

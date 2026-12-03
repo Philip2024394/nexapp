@@ -1,0 +1,174 @@
+{
+  "sku": "XRTB-P006",
+  "name": "Ratchet Strap · 25mm × 5m · 800kg baseline",
+  "spec": {
+    "__competitor_research": {
+      "research_date": "2026-12-02T13:00:00Z",
+      "researched_by_account_id": "xrated-discovery-build-2026-12-02",
+      "fx": {
+        "rate_per_gbp": 23994,
+        "from_currency": "IDR",
+        "to_currency": "GBP",
+        "source": "xe.com mid-market 2026-12-02",
+        "recorded_at": "2026-12-02T12:16:00Z"
+      },
+      "ebay": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": [
+          {
+            "pack_quantity": 2,
+            "total_price_pence": 920,
+            "price_per_unit_pence": 460,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/144804758350",
+            "marketplace": "ebay",
+            "match_classification": "comparable_alternative"
+          },
+          {
+            "pack_quantity": 4,
+            "total_price_pence": 1500,
+            "price_per_unit_pence": 375,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/188402509946",
+            "marketplace": "ebay",
+            "match_classification": "comparable_alternative"
+          },
+          {
+            "pack_quantity": 10,
+            "total_price_pence": 2799,
+            "price_per_unit_pence": 280,
+            "currency": "GBP",
+            "listing_url": "https://www.ebay.co.uk/itm/135442714515",
+            "marketplace": "ebay",
+            "match_classification": "comparable_alternative"
+          }
+        ]
+      },
+      "amazon": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": [
+          {
+            "pack_quantity": 2,
+            "total_price_pence": 995,
+            "price_per_unit_pence": 498,
+            "currency": "GBP",
+            "listing_url": "https://www.amazon.co.uk/25MM-Metre-Ratchet-Lashing-Straps/dp/B01MUAJBI1",
+            "marketplace": "amazon",
+            "match_classification": "comparable_alternative"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "tokopedia": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "measurement_status": "not_found"
+    }
+  },
+  "diagnostics": {
+    "counts": {
+      "tokopedia": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 3,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 2,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 1
+        },
+        "rawScored": 3
+      },
+      "shopee_mall": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 0
+      },
+      "amazon_uk": {
+        "total": 1,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 1,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 1
+      },
+      "ebay_uk": {
+        "total": 3,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 3,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      }
+    },
+    "picked": {
+      "tokopedia": {
+        "primary": null,
+        "alternatives": []
+      },
+      "shopee_mall": {
+        "primary": null,
+        "alternatives": []
+      },
+      "amazon_uk": {
+        "primary": null,
+        "alternatives": []
+      },
+      "ebay_uk": {
+        "primary": null,
+        "alternatives": []
+      }
+    }
+  }
+}

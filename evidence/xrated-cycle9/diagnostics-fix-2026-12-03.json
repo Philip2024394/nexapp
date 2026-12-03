@@ -1,0 +1,51 @@
+{
+  "fix_recorded_at": "2026-12-03",
+  "owner_directive": "resolve P003 null-price pack offers + P006 Tokopedia diagnostics/candidates mismatch at source. Preserve evidence. Never invent prices.",
+  "files_changed": [
+    "src/components/nex-native/hq/competitor-research-cell.tsx",
+    "tests/e2e-hq-catalogue-c6/discovery/rank-and-emit.mjs"
+  ],
+  "spec_block_stability": {
+    "test": "re-emitted spec.__competitor_research summary for each SKU vs sync evidence recorded 2026-12-03T05:16Z",
+    "result": "all five SKUs MATCH byte-for-byte on measurementStatus, derivedPresent, perChannel {price, packs, candidates}",
+    "conclusion": "no sandbox DB re-sync required · emitter edit scoped to diagnostics only"
+  },
+  "p003_null_price_pack_offers": {
+    "root_cause": "amazon.pack_offers[2] and shopee_mall.pack_offers[1] carry listing_url + pack_quantity but total_price_pence=null because match_quality=not_researched · not an emitter bug, these are legitimately found URL stubs with no fetched price",
+    "fix_layer": "UI · src/components/nex-native/hq/competitor-research-cell.tsx PackOfferRow",
+    "behavior_change": "when offer.totalPricePence === null && offer.pricePerUnitPence === null the row renders a dashed 'Price research pending' chip instead of a '— · —/ea' ambiguous label · data-nex-hq-pack-price-pending='true' set for test hooks · listing URL + pack quantity still render, discount pill suppressed",
+    "constraint_adherence": "no prices invented · no pack_offers deleted from spec · parser already preserves null-priced rows per the existing 'preserves marketplace + matchClassification per pack row' doctrine test"
+  },
+  "p006_tokopedia_mismatch": {
+    "root_cause": "diagnostics.counts.total used scored[ch].length (raw classified pool) while spec...candidates only contains candidates that survived rankByPrice (c[priceKey] > 0 filter) · for P006 Tokopedia all 3 raw candidates had priceIdr=null so none surfaced · diagnostics therefore reported total=3 alongside an empty candidates array",
+    "fix_layer": "emitter · tests/e2e-hq-catalogue-c6/discovery/rank-and-emit.mjs diagnostics.counts construction",
+    "behavior_change": {
+      "total_now": "counts candidates that actually appear in spec...candidates (match_quality != 'not_researched' AND passed rankByPrice filter)",
+      "withoutPrice_new": "number of raw classified candidates dropped by the priceKey>0 filter",
+      "withoutPriceBreakdown_new": "same classification breakdown applied to the dropped pool · nothing is thrown away",
+      "rawScored_new": "preserves the original total for traceability (= withoutPrice + total)"
+    },
+    "constraint_adherence": "no candidates fabricated or deleted · unpriced evidence surfaces under withoutPrice rather than being silently promoted into surfaced counts"
+  },
+  "visibility_improvements_per_sku": {
+    "XRTB-P001": { "surfaced_vs_unpriced_per_channel": { "tokopedia": "5/0", "shopee_mall": "1/0", "amazon_uk": "1/1", "ebay_uk": "3/0" } },
+    "XRTB-P003": { "surfaced_vs_unpriced_per_channel": { "tokopedia": "2/0", "shopee_mall": "0/1", "amazon_uk": "0/2", "ebay_uk": "4/0" }, "note": "amazon and shopee had URLs but no prices · now explicitly unpriced · UI will render those pack rows as pending" },
+    "XRTB-P005": { "surfaced_vs_unpriced_per_channel": { "tokopedia": "0/3", "shopee_mall": "0/0", "amazon_uk": "0/2", "ebay_uk": "3/0" }, "note": "measurement_status=estimated · derived from eBay · now clear that 3 toko + 2 amazon leads were unpriced rather than absent" },
+    "XRTB-P006": { "surfaced_vs_unpriced_per_channel": { "tokopedia": "0/3", "shopee_mall": "0/0", "amazon_uk": "1/0", "ebay_uk": "3/0" }, "note": "originally-reported mismatch resolved · 3 Tokopedia COMPARABLE/CONFLICTING candidates sit in withoutPrice" },
+    "XRTB-P007": { "surfaced_vs_unpriced_per_channel": { "tokopedia": "3/0", "shopee_mall": "0/0", "amazon_uk": "0/3", "ebay_uk": "4/0" }, "note": "amazon had 3 EXACT candidates with no priceGbp · now visible in withoutPrice" }
+  },
+  "unresolved": {
+    "browser_check": "HQ admin UI visual verification across all 5 SKUs · includes new 'Price research pending' chip · gated by sandbox DB password rotation · owner-owned",
+    "component_level_tests": "new chip's render path only covered by browser check · no new vitest added because the hq/ component tree has no existing test harness",
+    "unpriced_research": "re-researching the unpriced candidates is marketplace research and out of Option 1 scope"
+  },
+  "constraints_honored": [
+    "no production ref touched (ijvqdvsvwtwxzcqmoqit untouched)",
+    "no database connection attempted",
+    "no credentials printed to stdout or written to evidence",
+    "no commits or pushes",
+    "no marketplace research or supplier contact",
+    "no prices invented",
+    "sealed rotate-pg-password-sandbox.mjs not modified"
+  ]
+}

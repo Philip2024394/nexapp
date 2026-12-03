@@ -1,0 +1,488 @@
+{
+  "batch_meta": {
+    "batch_sku_range": "P001-P005",
+    "generated_at_iso": "2026-12-02T00:00:00Z",
+    "tooling": "WebFetch + WebSearch under 2026-12-02 Option-A grant",
+    "notes": "WebFetch was DENIED for every direct product-page URL this cycle (Amazon.co.uk, Alibaba direct product URLs). All price / spec / weight data extracted from WebSearch result snippets only. No URL below has been opened end-to-end this cycle; where a datum is sourced it is cited to the originating search-returned snippet. Direct supplier product-page URLs are recorded but UNFETCHED this cycle, hence MISSING where the snippet did not expose the field. FX reference: approximate 2026-12-02 rates GBP/USD 1.27, GBP/CNY 9.1, GBP/IDR 20,000 — used ONLY for rough conversion, not for binding costing.",
+    "blocks_encountered": [
+      "WebFetch denied for all amazon.co.uk /dp/ URLs this session",
+      "WebFetch denied for all alibaba.com /product-detail/ URLs this session",
+      "WebFetch denied for all ebay.co.uk /itm/ URLs this session",
+      "No shopee.co.id / tokopedia.com direct product URL surfaced in the discovery searches for these 5 SKUs"
+    ],
+    "overall_confidence": "medium"
+  },
+
+  "products": [
+
+    {
+      "sku": "XRTB-P001",
+      "product_name_internal": "PTFE Thread Seal Tape — 12mm x 10m White (plumbing consumable)",
+      "research_date": "2026-12-02",
+      "supplier_source": {
+        "url": "https://www.alibaba.com/product-detail/12mm-0-1mm-10m-Tape-Ptfe_1601044435234.html",
+        "supplier_name": "Hangzhou Forever Plastics Co., Ltd (brand Foreverseal)",
+        "marketplace": "alibaba",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "stock_status": null,
+        "evidence_status": "MISSING",
+        "notes": "Direct product URL captured but WebFetch denied this cycle; price not extractable from search snippet. Comparable Alibaba showroom-level snippet quotes 'from $0.04-$0.06 per piece, MOQ 4000 pcs' for 12mm x 0.075mm x 10m but that is NOT this specific listing."
+      },
+      "amazon_uk": {
+        "url": "https://www.amazon.co.uk/ARPDJK-Threaded-Sealing-Plumbers-Plumbing/dp/B08GC9LH21",
+        "price_gbp": 4.89,
+        "pack_qty": 10,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet-reported £4.89 for 10-pack = £0.49/roll. Snippet also flags 'currently unavailable'. Verified = price shown in search snippet; stock status may change."
+      },
+      "ebay_uk": {
+        "url": "https://www.ebay.co.uk/itm/115994318245",
+        "price_gbp": 2.09,
+        "sold_history_seen": true,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: £2.09, >10 available, 2,848 sold — WRAS variant. Cheaper single-roll listings at £0.99 also exist (ebay 257003721987)."
+      },
+      "wholesale_comparison": {
+        "url": "https://www.alibaba.com/product-detail/12mm-0-1mm-10m-Tape-Ptfe_1601044435234.html",
+        "supplier_name": "Hangzhou Forever Plastics Co., Ltd",
+        "price": { "value": 0.05, "currency": "USD", "moq": 4000 },
+        "evidence_status": "MISSING",
+        "notes": "Price band $0.04-$0.06 taken from Alibaba showroom snippet for the general 12x0.075x10m category, NOT verified from this specific supplier's product page. Treat as indicative-not-quotation."
+      },
+      "dimensions_and_weight": {
+        "product_weight_g": { "value": 25, "source": "https://gramtape.com/product/gb1004/", "confidence": "verified" },
+        "product_dimensions_mm": { "l": 55, "w": 55, "h": 15, "confidence": "estimated", "source": "typical PTFE tape spool for 12mm x 10m — no listing page opened" },
+        "pack_qty": 10,
+        "packed_weight_g": { "value": 300, "confidence": "estimated", "source": "estimated: 10 rolls x 25g + ~50g carton allowance" },
+        "packed_dimensions_mm": { "l": 170, "w": 70, "h": 60, "confidence": "estimated", "source": "estimated: 2x5 roll array in small cardboard carton" },
+        "volumetric_weight_g": { "value": 143, "divisor": 5000, "note": "17 x 7 x 6 cm = 714 cm3 / 5 = 143 g" },
+        "chargeable_weight_g": { "value": 300, "note": "max(packed=300, volumetric=143)" }
+      },
+      "search_urls_used": [
+        "https://www.amazon.co.uk/ptfe-thread-tape/s?k=ptfe+thread+tape",
+        "https://www.ebay.co.uk/sch/i.html?_nkw=PTFE+thread+seal+tape+12mm+10m",
+        "https://www.alibaba.com/showroom/12mm-x-0.075mm-ptfe-tape.html"
+      ],
+      "research_confidence": "medium",
+      "blocks_or_gaps": [
+        "WebFetch denied on Amazon, eBay and Alibaba direct URLs — all pricing from search snippets only",
+        "Alibaba direct supplier quote (MOQ, FOB, carton details) not confirmed from product page this cycle",
+        "No shopee.co.id / tokopedia.com direct product URL surfaced in Indonesia sourcing search"
+      ],
+
+      "commercial_snapshot": {
+        "supplier_cost_gbp_estimate": {
+          "unit_cost_gbp": 0.04,
+          "assumed_moq_units": 4000,
+          "assumed_moq_total_gbp": 160,
+          "fx_date": "2026-12-02",
+          "fx_source_note": "USD 0.05 per roll x 0.787 GBP/USD = ~£0.04; FX indicative only",
+          "confidence": "low — Alibaba showroom-band, NOT this product page"
+        },
+        "landed_cost_gbp_estimate": {
+          "supplier_fob_per_unit_gbp": 0.04,
+          "sea_freight_per_unit_gbp": "UNKNOWN",
+          "duty_uk_per_unit_gbp": "UNKNOWN",
+          "vat_import_per_unit_gbp": "UNKNOWN",
+          "packing_handling_per_unit_gbp": "UNKNOWN",
+          "landed_total_per_unit_gbp": "UNKNOWN",
+          "stack_note": "Cannot be assembled without a confirmed FOB quote, carton dims and freight route; UK HS code for PTFE tape typically 3920.99 with duty ~6.5% then 20% VAT on (CIF+duty), but numbers held UNKNOWN to avoid fabrication"
+        },
+        "pricing_scenarios": {
+          "fee_stack_used": "UK marketplace fee 15% + payment 2.5% = 17.5% default (UNVERIFIED for this product category)",
+          "wholesale_15pct_gm_price_gbp": "UNKNOWN (depends on landed)",
+          "wholesale_20pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_25pct_gm_price_gbp": "UNKNOWN",
+          "retail_30pct_gm_price_gbp": "UNKNOWN",
+          "retail_35pct_gm_price_gbp": "UNKNOWN",
+          "retail_40pct_gm_price_gbp": "UNKNOWN",
+          "retail_45pct_gm_price_gbp": "UNKNOWN",
+          "note": "Scenarios left UNKNOWN because landed cost is UNKNOWN; refusing to invent"
+        },
+        "competitor_comparison": {
+          "amazon_uk_price_gbp": 4.89,
+          "amazon_uk_pack": "10 rolls",
+          "ebay_uk_price_gbp": 2.09,
+          "ebay_uk_pack": "1 roll (cheaper 10-pack ebay listings would need separate check)",
+          "verdict_vs_retail": "Retail price floor is extremely low (~£0.20-£0.49 per roll). Margin space is thin at retail unless bundled."
+        },
+        "commercial_recommendation": "marginal — demand is real and verified, but retail unit price is so low that profit depends entirely on landed cost + bundling (10/20/50-pack). Needs confirmed Alibaba FOB + shipping quote before committing."
+      }
+    },
+
+    {
+      "sku": "XRTB-P002",
+      "product_name_internal": "12-inch Combination Square — Hardened Steel Blade, Cast Body (carpentry measuring)",
+      "research_date": "2026-12-02",
+      "brand_hint_internal_only": "HASSTON PROHEX — NOT to be reused on customer-facing name",
+      "supplier_source": {
+        "url": "https://hardentools.en.alibaba.com/product/60275557561-801695210/Professional_Resolution_Adjustable_Stainless_Steel_Angle_Combination_Square_Ruler.html",
+        "supplier_name": "Shanghai Harden Tools Co., Ltd (brand: Harden)",
+        "marketplace": "alibaba",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "stock_status": null,
+        "evidence_status": "MISSING",
+        "notes": "Direct product URL captured but WebFetch denied this cycle; snippet does not show price/MOQ. Alternate direct Alibaba URL for a comparable product: https://www.alibaba.com/product-detail/Combination-Try-Square-Ruler-300mm-Stainless_1600290869046.html — also MISSING price in snippet."
+      },
+      "amazon_uk": {
+        "url": "https://www.amazon.co.uk/DUEBEL-Combination-Horizontal-Multi-Function-Woodworking/dp/B088879YHB",
+        "price_gbp": 37.87,
+        "pack_qty": 1,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet-reported £37.87. DUEBEL branded, 300mm (12 inch), hardened/tempered stainless blade with satin chrome finish. Multiple competitors on-page from £12 to £90+."
+      },
+      "ebay_uk": {
+        "url": "https://www.ebay.co.uk/itm/256859942942",
+        "price_gbp": 8.55,
+        "sold_history_seen": false,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: £8.55, unbranded 12-inch combination square, high-quality steel + zinc alloy, 2mm blade. Starrett-branded same-size listings range £35-£93 (ebay 196019406984 ~£93; ebay p/146987566 Starrett 11H-12-4R)."
+      },
+      "wholesale_comparison": {
+        "url": "https://www.alibaba.com/product-detail/Combination-Try-Square-Ruler-300mm-Stainless_1600290869046.html",
+        "supplier_name": "Zhangjiagang Huhui International (per listing title block — unverified)",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "evidence_status": "MISSING",
+        "notes": "Price/MOQ not visible in snippet. Berrylion (model ZHJC08) is another direct option but same block."
+      },
+      "dimensions_and_weight": {
+        "product_weight_g": { "value": 400, "source": "https://everythingconstructionuk.com/product/stanley-1912-combination-square-300mm-12inch/", "confidence": "estimated", "note": "Comparable Stanley 1912 300mm = 0.4kg per snippet; range 320-430g across Stanley variants. Our SKU HASSTON-equivalent not individually confirmed." },
+        "product_dimensions_mm": { "l": 330, "w": 80, "h": 25, "confidence": "estimated", "source": "typical 300mm combination square footprint" },
+        "pack_qty": 1,
+        "packed_weight_g": { "value": 500, "confidence": "estimated", "source": "estimated: 400g product + ~100g blister/carton" },
+        "packed_dimensions_mm": { "l": 350, "w": 100, "h": 35, "confidence": "estimated", "source": "estimated blister pack envelope" },
+        "volumetric_weight_g": { "value": 245, "divisor": 5000, "note": "35 x 10 x 3.5 cm = 1225 cm3 / 5 = 245 g" },
+        "chargeable_weight_g": { "value": 500, "note": "max(packed=500, volumetric=245)" }
+      },
+      "search_urls_used": [
+        "https://www.amazon.co.uk/combination-square-12-inch/s?k=combination+square+12+inch",
+        "https://www.ebay.co.uk/sch/i.html?_nkw=12+inch+combination+square",
+        "https://www.alibaba.com/showroom/combination-squares.html"
+      ],
+      "research_confidence": "medium",
+      "blocks_or_gaps": [
+        "WebFetch denied on all direct URLs — pricing from snippets only",
+        "HASSTON PROHEX specific supplier listing not surfaced; Harden Tools / Berrylion used as representative Alibaba equivalents",
+        "Exact product weight for HASSTON unit not confirmed — estimated from Stanley equivalent band"
+      ],
+
+      "commercial_snapshot": {
+        "supplier_cost_gbp_estimate": {
+          "unit_cost_gbp": "UNKNOWN",
+          "assumed_moq_units": null,
+          "assumed_moq_total_gbp": null,
+          "fx_date": "2026-12-02",
+          "fx_source_note": "No supplier quote visible; refusing to invent",
+          "confidence": "missing"
+        },
+        "landed_cost_gbp_estimate": {
+          "supplier_fob_per_unit_gbp": "UNKNOWN",
+          "sea_freight_per_unit_gbp": "UNKNOWN",
+          "duty_uk_per_unit_gbp": "UNKNOWN",
+          "vat_import_per_unit_gbp": "UNKNOWN",
+          "packing_handling_per_unit_gbp": "UNKNOWN",
+          "landed_total_per_unit_gbp": "UNKNOWN",
+          "stack_note": "UK HS 9017.80 likely applies (hand measuring tools), duty ~2.7% + 20% VAT — but fields held UNKNOWN pending real quote"
+        },
+        "pricing_scenarios": {
+          "fee_stack_used": "UK marketplace fee 15% + payment 2.5% = 17.5% default",
+          "wholesale_15pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_20pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_25pct_gm_price_gbp": "UNKNOWN",
+          "retail_30pct_gm_price_gbp": "UNKNOWN",
+          "retail_35pct_gm_price_gbp": "UNKNOWN",
+          "retail_40pct_gm_price_gbp": "UNKNOWN",
+          "retail_45pct_gm_price_gbp": "UNKNOWN",
+          "note": "Cannot compute without landed cost"
+        },
+        "competitor_comparison": {
+          "amazon_uk_price_gbp": 37.87,
+          "ebay_uk_price_gbp": 8.55,
+          "verdict_vs_retail": "Wide market spread (£8.55 unbranded eBay → £37.87 DUEBEL → £93 Starrett). A mid-tier positioning £15-£22 is plausible if landed <£8."
+        },
+        "commercial_recommendation": "strong — large retail price-band, verified demand, and a comfortable physical unit for freight. Blocked on real FOB quote before margin can be confirmed."
+      }
+    },
+
+    {
+      "sku": "XRTB-P003",
+      "product_name_internal": "Microfibre Cleaning Cloths — 5 Pack, 30x30cm (cleaning consumable)",
+      "research_date": "2026-12-02",
+      "supplier_source": {
+        "url": "https://www.alibaba.com/product-detail/Wholesale-30x30cm-green-Microfiber-Clean-Towels_1601377634094.html",
+        "supplier_name": "Foshan Patinda Housewares (per snippet)",
+        "marketplace": "alibaba",
+        "price": { "value": null, "currency": "USD", "moq": 500 },
+        "stock_status": null,
+        "evidence_status": "MISSING",
+        "notes": "MOQ 500 pcs captured from snippet; unit price not extractable. Alternate direct URL: https://www.alibaba.com/product-detail/Bulk-Wholesale-30x30cm-Microfiber-Cleaning-Cloth_1601976910336.html (snippet: $2.23, MOQ 50 pcs — but unclear if per piece or per pack of 12)."
+      },
+      "amazon_uk": {
+        "url": "https://www.amazon.co.uk/Lusee-Microfibre-Cleaning-Thickened-Reusable/dp/B0C4L6XVMQ",
+        "price_gbp": 7.99,
+        "pack_qty": 5,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: 'from £7.99' for 5-pack 30x30cm Lusee thickened magic cleaning cloths."
+      },
+      "ebay_uk": {
+        "url": "https://www.ebay.co.uk/itm/147574817781",
+        "price_gbp": 5.37,
+        "sold_history_seen": false,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: £5.37 inc. buyer-protection fee for Kooooks 5-pack 30x30cm. Range £3.52-£6.95 across multiple 5-pack listings."
+      },
+      "wholesale_comparison": {
+        "url": "https://www.alibaba.com/product-detail/Bulk-Wholesale-30x30cm-Microfiber-Cleaning-Cloth_1601976910336.html",
+        "supplier_name": "Shijiazhuang Lan'an Import and Export",
+        "price": { "value": 2.23, "currency": "USD", "moq": 50 },
+        "evidence_status": "MISSING",
+        "notes": "$2.23 figure comes from the showroom-level search snippet — unclear if it is $/piece, $/pack-of-12, or the MOQ floor. Needs product-page confirmation."
+      },
+      "dimensions_and_weight": {
+        "product_weight_g": { "value": 27, "source": "inferred from 30x30cm at ~300gsm = 0.3 x 0.3 x 300 = 27 g per cloth", "confidence": "estimated" },
+        "product_dimensions_mm": { "l": 300, "w": 300, "h": 2, "confidence": "verified", "source": "https://www.amazon.co.uk/Lusee-Microfibre-Cleaning-Thickened-Reusable/dp/B0C4L6XVMQ (dimensions from SKU description)" },
+        "pack_qty": 5,
+        "packed_weight_g": { "value": 180, "confidence": "estimated", "source": "estimated: 5 x 27g cloth + ~45g polybag" },
+        "packed_dimensions_mm": { "l": 250, "w": 180, "h": 40, "confidence": "estimated", "source": "typical 5-pack polybag folded" },
+        "volumetric_weight_g": { "value": 360, "divisor": 5000, "note": "25 x 18 x 4 cm = 1800 cm3 / 5 = 360 g" },
+        "chargeable_weight_g": { "value": 360, "note": "max(packed=180, volumetric=360) — volumetric dominates" }
+      },
+      "search_urls_used": [
+        "https://www.amazon.co.uk/microfibre-cloth-30cm-x/s?k=microfibre+cloth+30cm+x+30cm",
+        "https://www.ebay.co.uk/sch/i.html?_nkw=microfibre+cleaning+cloths+5+pack+30x30",
+        "https://www.alibaba.com/showroom/microfiber-cloth-30-30cm-300gsm.html"
+      ],
+      "research_confidence": "medium",
+      "blocks_or_gaps": [
+        "WebFetch denied on all direct URLs",
+        "Alibaba $2.23 datum ambiguous (per piece? per pack?) — needs product-page confirmation",
+        "Exact packaging dims never confirmed; volumetric estimated"
+      ],
+
+      "commercial_snapshot": {
+        "supplier_cost_gbp_estimate": {
+          "unit_cost_gbp_per_cloth": 0.12,
+          "unit_cost_gbp_per_5pack": 0.60,
+          "assumed_moq_units": 500,
+          "assumed_moq_total_gbp": 60,
+          "fx_date": "2026-12-02",
+          "fx_source_note": "Alibaba showroom band $0.09-$0.15 per piece x 0.787 GBP/USD = ~£0.07-£0.12 per cloth",
+          "confidence": "low — showroom band, not product page"
+        },
+        "landed_cost_gbp_estimate": {
+          "supplier_fob_per_5pack_gbp": 0.60,
+          "sea_freight_per_5pack_gbp": "UNKNOWN",
+          "duty_uk_per_5pack_gbp": "UNKNOWN",
+          "vat_import_per_5pack_gbp": "UNKNOWN",
+          "packing_handling_per_5pack_gbp": "UNKNOWN",
+          "landed_total_per_5pack_gbp": "UNKNOWN",
+          "stack_note": "HS 6307.10 (floor cloths/dishcloths) duty ~5.3% + 20% VAT typically; UNKNOWN until real quote"
+        },
+        "pricing_scenarios": {
+          "fee_stack_used": "UK marketplace fee 15% + payment 2.5% = 17.5% default",
+          "wholesale_15pct_gm_price_gbp": "UNKNOWN (depends on landed)",
+          "wholesale_20pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_25pct_gm_price_gbp": "UNKNOWN",
+          "retail_30pct_gm_price_gbp": "UNKNOWN",
+          "retail_35pct_gm_price_gbp": "UNKNOWN",
+          "retail_40pct_gm_price_gbp": "UNKNOWN",
+          "retail_45pct_gm_price_gbp": "UNKNOWN",
+          "note": "Retail selling range observed £3.52-£7.99 per 5-pack; headroom narrow if landed >£2"
+        },
+        "competitor_comparison": {
+          "amazon_uk_price_gbp": 7.99,
+          "ebay_uk_price_gbp": 5.37,
+          "verdict_vs_retail": "Margin space is real IF supplier FOB <£1 per 5-pack AND freight stays reasonable. Volumetric weight (360g) is the chargeable weight — not the actual weight."
+        },
+        "commercial_recommendation": "marginal — volumetric weight will dominate shipping cost, squeezing margin. Only viable in mixed-carton consolidated freight."
+      }
+    },
+
+    {
+      "sku": "XRTB-P004",
+      "product_name_internal": "8-inch Combination Pliers — Insulated Grips (electrical hand tool)",
+      "research_date": "2026-12-02",
+      "supplier_source": {
+        "url": "https://www.alibaba.com/product-detail/Taiwan-made-1000V-VDE-Insulated-Tools_10000026093199.html",
+        "supplier_name": "Taiwan Tridante (per listing title — unverified)",
+        "marketplace": "alibaba",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "stock_status": null,
+        "evidence_status": "MISSING",
+        "notes": "Direct URL captured; price/MOQ not in snippet. Alternative supplier URL (China-origin, better price): https://www.alibaba.com/product-detail/SATA-70331-70333-VDE-Insulated-Combination_1601366487485.html. Allwaystools quoted $3.66-$4.89 MOQ 1008 — but from showroom snippet, not product page."
+      },
+      "amazon_uk": {
+        "url": "https://www.amazon.co.uk/MichaelPro-MP003066-Insulated-Combination-Certified/dp/B0C52YG7C3",
+        "price_gbp": 21.97,
+        "pack_qty": 1,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: £21.97. MichaelPro MP003066, 1000V VDE certified, HRC 58-62 jaws, made in Taiwan. Entry alternatives on Amazon from Titan 3-pc set; premium Klein/Knipex £35-£65."
+      },
+      "ebay_uk": {
+        "url": "https://www.ebay.co.uk/itm/Eclipse-8-200mm-VDE-Combination-Pliers-Electricians-Pliers-1000VPWSF21648-11-/254746551820",
+        "price_gbp": 11.66,
+        "sold_history_seen": false,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: Bluespot VDE 8\" 1000V AC, tested 10kV, EN 60900:2018 — £11.66 (reported on same ebay listing block). Kennedy £62.58 and Knipex £34.69 at the higher end."
+      },
+      "wholesale_comparison": {
+        "url": "https://www.alibaba.com/product-detail/SATA-70331-70333-VDE-Insulated-Combination_1601366487485.html",
+        "supplier_name": "SATA Tools (via Alibaba listing)",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "evidence_status": "MISSING",
+        "notes": "Alibaba Allwaystools showroom indicative band $3.66-$4.89 MOQ 1008 for comparable Cr-V 200mm VDE pliers; not this listing."
+      },
+      "dimensions_and_weight": {
+        "product_weight_g": { "value": 340, "source": "https://www.cromwell.co.uk (Knipex 02 06 200 high-leverage 343g; comparable segment)", "confidence": "estimated", "note": "Published VDE 200mm pliers range 266-409g; 340g is a reasonable midpoint for HRC 58-62 insulated. Not confirmed for MP003066 itself." },
+        "product_dimensions_mm": { "l": 210, "w": 60, "h": 20, "confidence": "estimated", "source": "typical 200mm combination plier envelope" },
+        "pack_qty": 1,
+        "packed_weight_g": { "value": 420, "confidence": "estimated", "source": "estimated: 340g tool + ~80g header card/sleeve" },
+        "packed_dimensions_mm": { "l": 230, "w": 100, "h": 30, "confidence": "estimated", "source": "typical blister/header-card" },
+        "volumetric_weight_g": { "value": 138, "divisor": 5000, "note": "23 x 10 x 3 cm = 690 cm3 / 5 = 138 g" },
+        "chargeable_weight_g": { "value": 420, "note": "max(packed=420, volumetric=138) — actual dominates" }
+      },
+      "search_urls_used": [
+        "https://www.amazon.co.uk/combination-pliers-insulated/s?k=combination+pliers+insulated+8+inch",
+        "https://www.ebay.co.uk/sch/i.html?_nkw=8+inch+combination+pliers+VDE+1000V",
+        "https://www.alibaba.com/showroom/insulated-lineman-s-pliers.html"
+      ],
+      "research_confidence": "medium",
+      "blocks_or_gaps": [
+        "WebFetch denied on all direct URLs",
+        "No confirmed MOQ / FOB from this specific supplier — Alibaba band is a general reference",
+        "VDE certification for the chosen supplier item NOT confirmed (buyer must inspect cert during sampling)"
+      ],
+
+      "commercial_snapshot": {
+        "supplier_cost_gbp_estimate": {
+          "unit_cost_gbp": 3.35,
+          "assumed_moq_units": 1008,
+          "assumed_moq_total_gbp": 3380,
+          "fx_date": "2026-12-02",
+          "fx_source_note": "Band $4.25 (midpoint of $3.66-$4.89) x 0.787 = ~£3.35",
+          "confidence": "low — showroom band, not this product page"
+        },
+        "landed_cost_gbp_estimate": {
+          "supplier_fob_per_unit_gbp": 3.35,
+          "sea_freight_per_unit_gbp": "UNKNOWN",
+          "duty_uk_per_unit_gbp": "UNKNOWN",
+          "vat_import_per_unit_gbp": "UNKNOWN",
+          "packing_handling_per_unit_gbp": "UNKNOWN",
+          "landed_total_per_unit_gbp": "UNKNOWN",
+          "stack_note": "HS 8203.20 (pliers inc. cutting pliers) duty ~1.7% + 20% VAT; fields held UNKNOWN pending real quote"
+        },
+        "pricing_scenarios": {
+          "fee_stack_used": "UK marketplace fee 15% + payment 2.5% = 17.5% default",
+          "wholesale_15pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_20pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_25pct_gm_price_gbp": "UNKNOWN",
+          "retail_30pct_gm_price_gbp": "UNKNOWN",
+          "retail_35pct_gm_price_gbp": "UNKNOWN",
+          "retail_40pct_gm_price_gbp": "UNKNOWN",
+          "retail_45pct_gm_price_gbp": "UNKNOWN",
+          "note": "If landed ~£5, retail target £11-£15 gives 30-40% GM after fees — competitive with Bluespot ebay £11.66, below MichaelPro £21.97"
+        },
+        "competitor_comparison": {
+          "amazon_uk_price_gbp": 21.97,
+          "ebay_uk_price_gbp": 11.66,
+          "verdict_vs_retail": "£12-£15 pricing competitive. Below MichaelPro by design, at Bluespot segment level. Requires VDE/1000V cert to legitimately compete."
+        },
+        "commercial_recommendation": "strong — clear demand, verified retail price-band, respectable physical weight for freight. Blocker is VDE/1000V certification confirmation at sample stage (owner-noted gate)."
+      }
+    },
+
+    {
+      "sku": "XRTB-P005",
+      "product_name_internal": "Rechargeable LED Head Torch — USB Charging (outdoor / site)",
+      "research_date": "2026-12-02",
+      "supplier_source": {
+        "url": "https://www.alibaba.com/product-detail/Hot-Sale-Small-Lightweight-Cob-Magnetic_1600217725668.html",
+        "supplier_name": "Shenzhen-region supplier (per listing — name not shown in snippet)",
+        "marketplace": "alibaba",
+        "price": { "value": null, "currency": "USD", "moq": null },
+        "stock_status": null,
+        "evidence_status": "MISSING",
+        "notes": "Direct product URL captured; showroom snippet reports $1.07-$1.28 for this general item, not confirmed from product page. Alternates: https://www.alibaba.com/product-detail/COB-Light-Soft-Light-Headlight-USB_1600589788049.html ($5.84 band) and https://www.alibaba.com/product-detail/24-Hot-Selling-USB-Rechargeable-Portable_1601265616764.html (200-300 lumen Type-C)."
+      },
+      "amazon_uk": {
+        "url": "https://www.amazon.co.uk/Flintronic-Rechargeable-Waterproof-Flashlight-Ultra-Light/dp/B08M8Z3LCQ",
+        "price_gbp": 4.99,
+        "pack_qty": 1,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: from £4.99 (also seen at £4.95). Flintronic 160 lumen, IPX6, 50g, 60x30x33mm, motion sensor + red light modes. 2-pack variant B09NW551BX exists."
+      },
+      "ebay_uk": {
+        "url": "https://www.ebay.co.uk/itm/377350341758",
+        "price_gbp": 4.94,
+        "sold_history_seen": false,
+        "evidence_status": "VERIFIED",
+        "notes": "Snippet: 2pcs for £4.94 (= ~£2.47 each). Cheapest single-unit listings from £3.53 (ebay 125984565785)."
+      },
+      "wholesale_comparison": {
+        "url": "https://www.alibaba.com/product-detail/Hot-Sale-Small-Lightweight-Cob-Magnetic_1600217725668.html",
+        "supplier_name": "Shenzhen-region supplier",
+        "price": { "value": 1.17, "currency": "USD", "moq": null },
+        "evidence_status": "MISSING",
+        "notes": "Band midpoint $1.07-$1.28 = $1.17 from showroom snippet; not product-page confirmed"
+      },
+      "dimensions_and_weight": {
+        "product_weight_g": { "value": 50, "source": "https://www.amazon.co.uk/Flintronic-Rechargeable-Waterproof-Flashlight-Ultra-Light/dp/B08M8Z3LCQ (snippet: 50g)", "confidence": "verified" },
+        "product_dimensions_mm": { "l": 60, "w": 30, "h": 33, "confidence": "verified", "source": "Amazon snippet: 60D x 30W x 33H mm" },
+        "pack_qty": 1,
+        "packed_weight_g": { "value": 110, "confidence": "estimated", "source": "estimated: 50g torch + 20g strap + 15g USB cable + 25g carton" },
+        "packed_dimensions_mm": { "l": 130, "w": 90, "h": 55, "confidence": "estimated", "source": "typical small gift-box for head torch + cable" },
+        "volumetric_weight_g": { "value": 129, "divisor": 5000, "note": "13 x 9 x 5.5 cm = 643.5 cm3 / 5 = 129 g" },
+        "chargeable_weight_g": { "value": 129, "note": "max(packed=110, volumetric=129) — volumetric dominates by a hair" }
+      },
+      "search_urls_used": [
+        "https://www.amazon.co.uk/head-torch-rechargeable/s?k=head+torch+rechargeable+USB",
+        "https://www.ebay.co.uk/sch/i.html?_nkw=rechargeable+LED+head+torch+USB",
+        "https://www.alibaba.com/showroom/rechargeable-headlamps.html"
+      ],
+      "research_confidence": "medium",
+      "blocks_or_gaps": [
+        "WebFetch denied on all direct URLs",
+        "Alibaba $1.07-$1.28 band from showroom-level snippet, not confirmed on the specific product page",
+        "MOQ for the chosen supplier not surfaced",
+        "Battery capacity + UKCA/CE marking + lithium shipping class (UN3481) not confirmed — important for freight"
+      ],
+
+      "commercial_snapshot": {
+        "supplier_cost_gbp_estimate": {
+          "unit_cost_gbp": 0.92,
+          "assumed_moq_units": null,
+          "assumed_moq_total_gbp": null,
+          "fx_date": "2026-12-02",
+          "fx_source_note": "USD 1.17 x 0.787 = ~£0.92",
+          "confidence": "low — showroom band only"
+        },
+        "landed_cost_gbp_estimate": {
+          "supplier_fob_per_unit_gbp": 0.92,
+          "sea_freight_per_unit_gbp": "UNKNOWN",
+          "duty_uk_per_unit_gbp": "UNKNOWN",
+          "vat_import_per_unit_gbp": "UNKNOWN",
+          "packing_handling_per_unit_gbp": "UNKNOWN",
+          "landed_total_per_unit_gbp": "UNKNOWN",
+          "stack_note": "HS 8513.10 (portable electric lamps w/own power source) duty ~5.7% + 20% VAT. Lithium-battery freight surcharge applies — significant for small cheap items. UNKNOWN pending quote."
+        },
+        "pricing_scenarios": {
+          "fee_stack_used": "UK marketplace fee 15% + payment 2.5% = 17.5% default",
+          "wholesale_15pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_20pct_gm_price_gbp": "UNKNOWN",
+          "wholesale_25pct_gm_price_gbp": "UNKNOWN",
+          "retail_30pct_gm_price_gbp": "UNKNOWN",
+          "retail_35pct_gm_price_gbp": "UNKNOWN",
+          "retail_40pct_gm_price_gbp": "UNKNOWN",
+          "retail_45pct_gm_price_gbp": "UNKNOWN",
+          "note": "Retail floor already extremely low (£2.47-£4.99). Positive margin realistic only in multi-pack and only with sea-freight lithium-battery consolidation."
+        },
+        "competitor_comparison": {
+          "amazon_uk_price_gbp": 4.99,
+          "ebay_uk_price_gbp": 4.94,
+          "verdict_vs_retail": "Retail floor is already below £5. Our only play is bundle (2-pack / 4-pack) or spec-up variant (higher lumens, Type-C, waterproof >IPX6)."
+        },
+        "commercial_recommendation": "marginal to poor — lithium-battery freight surcharge + already-saturated £4.99 retail floor leaves narrow margin on this spec. Reject this exact SKU unless upgraded to Type-C / 500+ lumen / COB with better bundle-economics."
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+FX rates loaded from open.er-api.com at 2026-12-02T20:02:29.553Z (IDR per GBP = 23890.163071)
+Amazon UK delivery location set: false (location_picker_unavailable)
+[XRTB-P001] ebay 257012139658
+[XRTB-P001] ebay 265848103381
+[XRTB-P001] ebay 257003721987
+[XRTB-P001] ebay 325275261288
+[XRTB-P001] ebay 186948164715
+[XRTB-P001] ebay 115994318245
+[XRTB-P001] ebay 387096663561
+[XRTB-P001] ebay 226678690364
+[XRTB-P001] ebay 276516048188
+[XRTB-P001] ebay 205813343772
+[XRTB-P001] amazon B00FEPESHM
+[XRTB-P001] amazon B007L3HO8K
+[XRTB-P001] amazon B0120YN064
+[XRTB-P001] amazon B0779GB8W1
+[XRTB-P001] amazon B08GC9LH21
+[XRTB-P001] amazon B09BMX8W9V
+[XRTB-P001] amazon B00904QUAG
+[XRTB-P001] shopee https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753
+[XRTB-P001] tokopedia https://www.tokopedia.com/lexahome/seal-tape-ptfe-siltip-isolasi-drat-kran-pipa-air-anti-bocor-1733025269123155328
+[XRTB-P001] tokopedia https://www.tokopedia.com/himeksindo/thread-seal-tape-ptfe-teflon-12mm-0-5-w-x-0-075mm-t-x-p10m-soligen
+[XRTB-P001] tokopedia https://www.tokopedia.com/stoid/sealtape-seal-tape-siltip-solatip-pipa-kran-pelapis-drat-kran-anti-bocor-pelapis-kran-ptfe-thread-seal-tape-12-mm-1-2-x-0-075-mm-x-10-m-1730479377660282687
+Wrote interim tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P001.json (through XRTB-P001)
+Wrote final tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P001.json
+=== XRTB-P003 start 2026-12-03T03:12:40+07:00 ===
+FX rates loaded from open.er-api.com at 2026-12-02T20:12:41.670Z (IDR per GBP = 23890.163071)
+Amazon UK delivery location set: false (location_picker_unavailable)
+[XRTB-P003] ebay 175692673145
+[XRTB-P003] ebay 237005651472
+[XRTB-P003] ebay 127599288408
+[XRTB-P003] ebay 237005651080
+[XRTB-P003] ebay 128137378158
+[XRTB-P003] ebay 168082161457
+[XRTB-P003] ebay 190977787156
+[XRTB-P003] ebay 335750920046
+[XRTB-P003] amazon B0CPB1JF2T
+[XRTB-P003] amazon B0DFYXD289
+[XRTB-P003] amazon B0DK4R2NSW
+[XRTB-P003] amazon B09LM7J6QS
+[XRTB-P003] amazon B0CWQPWF8M
+[XRTB-P003] amazon B00DVIDNT8
+[XRTB-P003] amazon B0CYBSBR2R
+[XRTB-P003] amazon B08L3LJSR9
+Wrote interim tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P003.json (through XRTB-P003)
+Wrote final tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P003.json
+=== XRTB-P005 start 2026-12-03T03:16:36+07:00 ===
+FX rates loaded from open.er-api.com at 2026-12-02T20:16:37.701Z (IDR per GBP = 23890.163071)
+Amazon UK delivery location set: true 
+[XRTB-P005] ebay 188170190924
+[XRTB-P005] ebay 237156288079
+[XRTB-P005] ebay 157648291044
+[XRTB-P005] ebay 117498772282
+[XRTB-P005] ebay 128138475814
+[XRTB-P005] ebay 377350341758
+[XRTB-P005] ebay 125984565785
+[XRTB-P005] ebay 168334508193
+[XRTB-P005] ebay 198027397737
+[XRTB-P005] amazon B09N786CT2
+[XRTB-P005] amazon B0FCFRM2PG
+[XRTB-P005] amazon B07W6VQXZ8
+[XRTB-P005] amazon B08HCPHT6K
+[XRTB-P005] amazon B01LZ1B99S
+[XRTB-P005] amazon B08P1QHX6S
+[XRTB-P005] amazon B07W6QFWH9
+[XRTB-P005] amazon B01MQVB3PN
+[XRTB-P005] amazon B0FWRTN2JX
+Wrote interim tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P005.json (through XRTB-P005)
+Wrote final tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P005.json
+=== XRTB-P006 start 2026-12-03T03:21:10+07:00 ===
+FX rates loaded from open.er-api.com at 2026-12-02T20:21:11.798Z (IDR per GBP = 23890.163071)
+Amazon UK delivery location set: true 
+[XRTB-P006] ebay 235042723702
+[XRTB-P006] ebay 144804711192
+[XRTB-P006] ebay 144804758350
+[XRTB-P006] ebay 377354435164
+[XRTB-P006] ebay 188402509946
+[XRTB-P006] amazon B08FT5JHGL
+[XRTB-P006] amazon B015OIOREC
+[XRTB-P006] amazon B09YLL9LQL
+[XRTB-P006] amazon B077SWWB3G
+[XRTB-P006] amazon B08G8QHQ51
+[XRTB-P006] amazon B09WYGBVB6
+[XRTB-P006] amazon B0DBLT5DSG
+[XRTB-P006] amazon B0CG27DZQZ
+[XRTB-P006] amazon B001CSPTR8
+Wrote interim tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P006.json (through XRTB-P006)
+Wrote final tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P006.json
+=== XRTB-P007 start 2026-12-03T03:24:08+07:00 ===
+FX rates loaded from open.er-api.com at 2026-12-02T20:24:09.911Z (IDR per GBP = 23890.163071)
+Amazon UK delivery location set: true 
+[XRTB-P007] ebay 388646592846
+[XRTB-P007] ebay 358084207568
+[XRTB-P007] ebay 325887815211
+[XRTB-P007] ebay 196080128470
+[XRTB-P007] ebay 322413309529
+[XRTB-P007] ebay 256456619449
+[XRTB-P007] amazon B00SMFXINQ
+[XRTB-P007] amazon B07R9NRTDS
+[XRTB-P007] amazon B01IAEZEEO
+[XRTB-P007] amazon B003VYB146
+[XRTB-P007] amazon B003BPNYXQ
+[XRTB-P007] amazon B0C5YD8BPN
+[XRTB-P007] amazon B0774KFHDD
+[XRTB-P007] amazon B0001IX788
+Wrote interim tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P007.json (through XRTB-P007)
+Wrote final tests/e2e-hq-catalogue-c6/.cycle9-access-test-corrected-XRTB-P007.json
+ALL DONE 2026-12-03T03:27:29+07:00

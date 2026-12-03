@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-01T18:09:14.336Z",
+  "pilot": "X-Rated 10-product listing pilot",
+  "owner_approval": "OWNER APPROVAL — PROCEED WITH PILOT STEP 2 (2026-12-02)",
+  "sandbox_project": "kdstoyyeygcopkogqsyv",
+  "business_id": "22222222-2222-4222-8222-222222299902",
+  "manifest_path": "C:\\Users\\Victus\\nexapp\\evidence\\xrated-pilot-2026-12-02\\pilot-selection.json",
+  "before_state": [],
+  "after_state": [],
+  "taxonomy_verification": null,
+  "business_verification": null,
+  "conflicts": [],
+  "inserts": [],
+  "verification": {
+    "intended": 10,
+    "verified": 0,
+    "failed": [],
+    "passed": []
+  },
+  "overall_status": "ABORT_TRANSACTION_ROLLED_BACK",
+  "error": {
+    "message": "column \"name\" does not exist",
+    "code": "42703"
+  }
+}

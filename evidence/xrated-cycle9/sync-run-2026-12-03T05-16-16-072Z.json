@@ -1,0 +1,184 @@
+{
+  "run_started_at": "2026-12-03T05:16:16.072Z",
+  "mode": "apply",
+  "env": {
+    "db_host": "aws-1-eu-west-3.pooler.supabase.com:5432"
+  },
+  "per_sku": {
+    "XRTB-P001": {
+      "product_id": "041c5445-ce11-49e2-9080-be7d6cf0cad8",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "before": {
+        "status": "no-research-blob"
+      },
+      "after": {
+        "status": "present",
+        "measurementStatus": "dimensions_verified",
+        "derivedPresent": false,
+        "perChannel": {
+          "amazon": {
+            "price": 299,
+            "packs": 1,
+            "candidates": 1
+          },
+          "ebay": {
+            "price": 273,
+            "packs": 0,
+            "candidates": 3
+          },
+          "shopee_mall": {
+            "price": 312,
+            "packs": 0,
+            "candidates": 1
+          },
+          "tokopedia": {
+            "price": 7,
+            "packs": 0,
+            "candidates": 3
+          }
+        }
+      },
+      "action": "updated"
+    },
+    "XRTB-P003": {
+      "product_id": "6d39f442-1526-47a5-bcba-da97d31f5430",
+      "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+      "before": {
+        "status": "no-research-blob"
+      },
+      "after": {
+        "status": "present",
+        "measurementStatus": "dimensions_verified",
+        "derivedPresent": false,
+        "perChannel": {
+          "amazon": {
+            "price": null,
+            "packs": 2,
+            "candidates": 0
+          },
+          "ebay": {
+            "price": 499,
+            "packs": 4,
+            "candidates": 3
+          },
+          "shopee_mall": {
+            "price": null,
+            "packs": 1,
+            "candidates": 0
+          },
+          "tokopedia": {
+            "price": 165,
+            "packs": 2,
+            "candidates": 2
+          }
+        }
+      },
+      "action": "updated"
+    },
+    "XRTB-P005": {
+      "product_id": "e91da63c-e374-41b7-a69e-b603f67c2bde",
+      "name": "Rechargeable LED Head Torch · USB",
+      "before": {
+        "status": "no-research-blob"
+      },
+      "after": {
+        "status": "present",
+        "measurementStatus": "estimated",
+        "derivedPresent": true,
+        "perChannel": {
+          "amazon": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          },
+          "ebay": {
+            "price": 499,
+            "packs": 0,
+            "candidates": 3
+          },
+          "shopee_mall": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          },
+          "tokopedia": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          }
+        }
+      },
+      "action": "updated"
+    },
+    "XRTB-P006": {
+      "product_id": "cd749ac1-8e5e-4a01-9354-7f49928e74ea",
+      "name": "Ratchet Strap · 25mm × 5m · 800kg baseline",
+      "before": {
+        "status": "no-research-blob"
+      },
+      "after": {
+        "status": "present",
+        "measurementStatus": "not_found",
+        "derivedPresent": false,
+        "perChannel": {
+          "amazon": {
+            "price": null,
+            "packs": 1,
+            "candidates": 0
+          },
+          "ebay": {
+            "price": null,
+            "packs": 3,
+            "candidates": 0
+          },
+          "shopee_mall": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          },
+          "tokopedia": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          }
+        }
+      },
+      "action": "updated"
+    },
+    "XRTB-P007": {
+      "product_id": "1448e711-7130-4f30-bbaa-6deda08a1a6b",
+      "name": "16oz Claw Hammer · wood/hickory handle baseline",
+      "before": {
+        "status": "no-research-blob"
+      },
+      "after": {
+        "status": "present",
+        "measurementStatus": "weight_verified",
+        "derivedPresent": false,
+        "perChannel": {
+          "amazon": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          },
+          "ebay": {
+            "price": 949,
+            "packs": 0,
+            "candidates": 3
+          },
+          "shopee_mall": {
+            "price": null,
+            "packs": 0,
+            "candidates": 0
+          },
+          "tokopedia": {
+            "price": 192,
+            "packs": 0,
+            "candidates": 3
+          }
+        }
+      },
+      "action": "updated"
+    }
+  }
+}

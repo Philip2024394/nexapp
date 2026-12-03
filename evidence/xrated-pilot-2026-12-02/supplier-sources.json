@@ -1,0 +1,118 @@
+{
+  "manifest": "X-Rated 10-product pilot · supplier source evidence",
+  "sealed": "2026-12-02",
+  "scope": "sandbox DRAFT pilot · HQ-only reference · NEVER rendered customer-facing",
+  "recovery_note": [
+    "Owner directive 2026-12-02 (cycle 2): recover the original supplier research for XRTB-P001..P010; do not invent URLs; mark MISSING if a source cannot be verified.",
+    "In-repo search executed within scope (no broad disk scan):",
+    "  · evidence/xrated-pilot-2026-12-02/ (pilot-selection.json, seed-run artefacts) — no supplier URLs recorded; each product carries only a reference string of the form 'supplier-sources.json#<SKU>' (i.e. a forward reference to THIS file that was never created).",
+    "  · scripts/_seed-xrated-pilot-10-products-2026-12-02.mjs — propagates the same reference strings into nex_product.spec.__pilot.supplier_evidence_ref; carries no URLs.",
+    "  · docs/ tree — no XRTB-P00x research files; the two xratedbelts-com-* docs are DNS / vanity-domain cycles, not supplier research.",
+    "  · Prior session transcripts under C:/Users/Victus/.claude/projects/C--Users-Victus/*.jsonl contain Biggo.id / Tokopedia / Shopee / Alibaba URLs, but every extracted URL is a marketplace SEARCH-page URL from the earlier 48-lead trade-catalogue pipeline (laser levels, helm safety, carpenter pencils, celana cordura, etc.) — NOT a direct supplier-product URL for the 10 pilot SKUs. Pilot-selection.json itself states 'description_source: visible-feature description from research photographs' — photographs existed but their origin URLs were not committed to any in-repo artefact.",
+    "Conclusion: original supplier URLs for XRTB-P001..XRTB-P010 were NOT preserved in-repo and cannot be recovered without re-doing supplier research. Per owner rule, no URL is invented. All 10 rows are marked MISSING below.",
+    "The one trademark avoidance hint that WAS preserved (XRTB-P002 · 'HASSTON PROHEX brand name NOT used on customer-facing name') is recorded in its product entry as a brand_hint field · it is a brand identity trace, NOT a supplier URL, and the HQ chip MUST NOT present it as a working link.",
+    "Cycle 3 update · 2026-12-02 · Fresh supplier research pass authorised by owner (Option 1). Two background agents ran per the authorised tooling (WebFetch + WebSearch under the 2026-12-02 Option-A grant). Outcome: WebFetch was DENIED by the harness on every marketplace product-page URL both agents attempted — amazon.co.uk, ebay.co.uk, alibaba.com, shopee.co.id, tokopedia.com. Agents collected CANDIDATE URLs + prices from WebSearch snippets only; nothing could be VERIFIED by opening the actual product page. Consequently zero URLs promote to VERIFIED in this manifest and the HQ button remains non-clickable for every pilot SKU — correct per the owner's never-fabricate rule. Candidate URLs, weights, dimensions, pricing scenarios and preliminary commercial recommendations are preserved in the companion artefact 'commercial-research.json' in this same directory, organised for next-cycle verification. Decision needed before any URL can reach VERIFIED: Option B (Browser Use / Skyvern) OR re-wire the Option-A WebFetch grant.",
+    "Cycle 4 update · 2026-12-02 · Owner directive to backfill supplier URLs as part of the 'admin product-card supplier URL + per-product chat panel + HQ editor' rule (sealed same day). Research agent attempted controlled Option-A WebFetch against the four approved domains (shopee.co.id priority; tokopedia.com, biggo.id, alibaba.com fallback). Result: 8/8 fetches denied at the harness permission layer. Not a CAPTCHA/anti-bot block — the harness itself responded 'Permission to use WebFetch has been denied' for every approved domain. Tokopedia hung to a 60 s timeout, effectively the same gate. Per owner never-fabricate rule, zero URLs promoted to VERIFIED. All 10 rows remain MISSING. Admin plumbing for the supplier panel + HQ edit link + chat injection was implemented in the same cycle so that the moment VERIFIED URLs are populated (by raised Option-A permission OR Option-B Browser Use / Skyvern OR manual owner-supplied URLs), the HQ card button and admin chat panel light up without further code change."
+  ],
+  "cycle_3_companion_artefact": "commercial-research.json",
+  "status_vocabulary": {
+    "MISSING": "No verifiable supplier URL exists in-repo. HQ chip remains a non-link reference label.",
+    "VERIFIED": "A direct supplier-product URL was recovered and manually re-opened to confirm it still resolves to the intended product class. Only VERIFIED rows get wired as a working HTML link.",
+    "DEAD": "A URL exists in prior research but the destination page is 404 / removed / redirected to an unrelated product. Not wired as a link."
+  },
+  "products": [
+    {
+      "sku": "XRTB-P001",
+      "product_uuid": "041c5445-ce11-49e2-9080-be7d6cf0cad8",
+      "name_sealed": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "recovery_notes": "Pilot-selection.json carries no supplier URL and no brand hint for this product. 'research_pending' lists density_gcm3, thread_count_rating, certifications — all absent from the recorded research."
+    },
+    {
+      "sku": "XRTB-P002",
+      "product_uuid": "1fc4aa42-5353-4c71-ab1f-54e64309133c",
+      "name_sealed": "12-inch Combination Square — Hardened Steel Blade, Cast Body",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "brand_hint": "HASSTON PROHEX · recorded in pilot-selection.json as a trademark avoidance note · NOT a supplier URL; do NOT wire as a link.",
+      "recovery_notes": "Original research photograph implied a HASSTON PROHEX combination square but the source listing URL was not committed."
+    },
+    {
+      "sku": "XRTB-P003",
+      "product_uuid": "6d39f442-1526-47a5-bcba-da97d31f5430",
+      "name_sealed": "Microfibre Cleaning Cloths — 5 Pack, 30×30cm",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "recovery_notes": "No supplier URL, no brand hint. 'research_pending': gsm_weight, wash_cycles, colourfastness."
+    },
+    {
+      "sku": "XRTB-P004",
+      "product_uuid": "d3e8655c-b409-4d18-9505-994b46648daf",
+      "name_sealed": "8-inch Combination Pliers — Insulated Grips",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "recovery_notes": "No supplier URL preserved. Compliance note on the pilot entry explicitly says 'NO insulated/VDE claim on customer page unless cert sourced' — reinforces that no cert evidence was ever gathered."
+    },
+    {
+      "sku": "XRTB-P005",
+      "product_uuid": "e91da63c-e374-41b7-a69e-b603f67c2bde",
+      "name_sealed": "Rechargeable LED Head Torch — USB Charging",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "recovery_notes": "'research_pending' lists lumens_output, battery_mah, runtime_hours, ip_rating, charging_time — every one of the quality-defining metrics is unrecorded."
+    },
+    {
+      "sku": "XRTB-P006",
+      "product_uuid": "cd749ac1-8e5e-4a01-9354-7f49928e74ea",
+      "name_sealed": "Ratchet Strap — 25mm × 5m, 500kg Working Load",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING",
+      "recovery_notes": "The 500kg WLL claim in the product name is itself marked research-pending; no cert evidence URL was preserved."
+    },
+    {
+      "sku": "XRTB-P007",
+      "product_uuid": "1448e711-7130-4f30-bbaa-6deda08a1a6b",
+      "name_sealed": "16oz Claw Hammer — Fibreglass Handle",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING"
+    },
+    {
+      "sku": "XRTB-P008",
+      "product_uuid": "8b099f06-2922-47f6-a8b9-151663241064",
+      "name_sealed": "HSS Twist Drill Bit Set — 19 Pieces, 1-10mm",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING"
+    },
+    {
+      "sku": "XRTB-P009",
+      "product_uuid": "729a8e06-81f8-425b-abba-2c177ddbad9d",
+      "name_sealed": "32-inch Aluminium Spirit Level — Three Vials",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING"
+    },
+    {
+      "sku": "XRTB-P010",
+      "product_uuid": "1be4eabd-dbb9-43c0-acbe-d5a37937d462",
+      "name_sealed": "Masonry Brush Set — 3 Pieces, Mixed Bristle",
+      "supplier_name": null,
+      "supplier_url": null,
+      "evidence_status": "MISSING"
+    }
+  ],
+  "summary": {
+    "VERIFIED": 0,
+    "MISSING": 10,
+    "DEAD": 0,
+    "owner_action_required": "Supplier URLs for XRTB-P001..P010 cannot be populated without re-doing the supplier research step (Agent-A Shopee Mall discovery / Agent-B non-Mall Indo per the 2026-12-02 trade-catalogue expansion plan). Pilot remains blocked on this gate for the Supplier Source link requirement."
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "audit_recorded_at": "2026-12-03",
+  "owner_directive": "X-RATED PERMANENT INDUSTRY PRODUCT RESEARCH RULE sealed 2026-12-03 · industry-relevance gate precedes supplier verification, commercial scoring, multi-buy pricing, listing approval · ambiguous-use default UNVERIFIED · audit is report-only, never silently delete/alter/change-price",
+  "scope": "all five active Cycle-9 research candidates emitted under tests/e2e-hq-catalogue-c6/discovery/emitted/*.competitor-research.json",
+  "method": "7-field industry relevance test applied against each SKU's current research record · no new marketplace research performed · no production changes · no price changes · no sandbox DB writes",
+  "candidates": [
+    {
+      "sku": "XRTB-P001",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "industry_relevance_test": {
+        "intended_professional_user": "plumbers · heating / gas / pipework engineers · maintenance engineers",
+        "trade_or_worksite_application": "sealing threaded pipe joints (water / gas / general plumbing) during installation and maintenance",
+        "why_useful": "standard thread-sealing consumable on every plumbing / pipework install · reduces joint leaks · trade-staple item in a plumber's kit",
+        "construction_material_spec": "PTFE tape · 12 mm wide · 10 m length · white (standard plumber grade)",
+        "approved_category": "Category I · electrical / plumbing / building-maintenance supplies",
+        "automatic_reject_match": "none",
+        "ambiguous_use": false,
+        "direct_listing_url_held": "yes · Tokopedia + Amazon UK + eBay UK direct listings held",
+        "industry_relevance_evidence": "trade-staple plumbing consumable; competitor evidence on Amazon UK + eBay UK shows plumbing/trade listings exclusively"
+      },
+      "decision": "QUALIFIED",
+      "notes": "Clear trade product. Multi-buy pricing may proceed once approved landed cost is set."
+    },
+    {
+      "sku": "XRTB-P003",
+      "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+      "industry_relevance_test": {
+        "intended_professional_user": "UNRESOLVED · the current research record does not specify whether these cloths are intended for a professional worksite application (e.g. workshop / vehicle valeting / tool maintenance / industrial detailing) or domestic kitchen / household cleaning",
+        "trade_or_worksite_application": "UNRESOLVED",
+        "why_useful": "UNRESOLVED",
+        "construction_material_spec": "microfibre · 30×30 cm · 10-pack · no professional-grade material or construction claim recorded",
+        "approved_category": "Category L (professional cleaning / maintenance / industrial consumables intended for trade or worksite use) ONLY IF the professional application is evidenced · otherwise not an approved category",
+        "automatic_reject_match": "triggers caution · 'kitchen cloths / dish cloths / household cleaning accessories / general home accessories' are explicitly on the automatic-reject list under rule section 3",
+        "ambiguous_use": true,
+        "direct_listing_url_held": "Tokopedia listings held but seller segment / product positioning is general household cleaning, not trade/industrial",
+        "industry_relevance_evidence": "INSUFFICIENT · the research record does not establish a trade / worksite application, a professional-grade material claim, or a credible trade supplier listing"
+      },
+      "decision": "REJECTED · classify as INDUSTRY RELEVANCE UNVERIFIED",
+      "notes": "This is exactly the owner's canonical ambiguous-use example in the 2026-12-03 directive. Under rule section 4 the default is UNVERIFIED. The candidate must be held at UNVERIFIED and not advanced to supplier verification, commercial scoring, or multi-buy pricing until the professional-application evidence is researched and recorded. No deletion, no price change, no silent re-category. Flag for owner review: does X-Rated want to re-research this specifically for a professional workshop / detailing / tool-maintenance segment, or drop the candidate entirely?"
+    },
+    {
+      "sku": "XRTB-P005",
+      "name": "Rechargeable LED Head Torch · USB",
+      "industry_relevance_test": {
+        "intended_professional_user": "electricians · plumbers · roofers · scaffolders · maintenance engineers · site workers operating in low-light / confined spaces",
+        "trade_or_worksite_application": "hands-free illumination on-site · loft / underfloor / plant-room / cable-tray inspection · night and early-morning works",
+        "why_useful": "standard jobsite lighting kit · rechargeable USB removes battery-waste cost · head-mounted frees both hands for tooling",
+        "construction_material_spec": "LED emitter · USB-rechargeable lithium battery · head-strap mount (baseline spec recorded; derived measurement block pending Amazon/eBay fallback)",
+        "approved_category": "Category K · worksite lighting / batteries / practical jobsite accessories",
+        "automatic_reject_match": "none",
+        "ambiguous_use": false,
+        "direct_listing_url_held": "Tokopedia + eBay UK + Amazon UK direct listings held (partial; P005 has measurement_status=estimated per prior diagnostics)",
+        "industry_relevance_evidence": "trade-standard worksite lighting · competitor listings on Amazon UK + eBay UK positioned for trade / workshop / inspection use"
+      },
+      "decision": "QUALIFIED",
+      "notes": "Clear trade product. Measurement block is still ESTIMATED (prior diagnostics 2026-12-03); that is a measurement-evidence issue, not an industry-relevance issue."
+    },
+    {
+      "sku": "XRTB-P006",
+      "name": "Ratchet Strap · 25mm × 5m · 800kg baseline",
+      "industry_relevance_test": {
+        "intended_professional_user": "builders · scaffolders · roofers · delivery / transport operators · site workers securing loads to vans / trailers / scaffolds",
+        "trade_or_worksite_application": "load securing on site and in transit · material tie-down · pallet / tool / equipment transport",
+        "why_useful": "load-handling staple · 25 mm × 5 m 800 kg is standard trade spec for medium loads",
+        "construction_material_spec": "polyester webbing · steel ratchet mechanism · 25 mm × 5 m · 800 kg working load limit (baseline)",
+        "approved_category": "Category H · lifting / securing / cargo straps / load-handling accessories",
+        "automatic_reject_match": "none",
+        "ambiguous_use": false,
+        "direct_listing_url_held": "Tokopedia + Amazon UK + eBay UK direct listings held (P006 Tokopedia pool is COMPARABLE/CONFLICTING per prior diagnostics)",
+        "industry_relevance_evidence": "trade-standard load-securing accessory"
+      },
+      "decision": "QUALIFIED",
+      "notes": "Clear trade product. Tokopedia candidates currently sit in `withoutPrice` bucket after the 2026-12-03 diagnostics fix; that is a price-evidence issue, not an industry-relevance issue."
+    },
+    {
+      "sku": "XRTB-P007",
+      "name": "16oz Claw Hammer · wood/hickory handle baseline",
+      "industry_relevance_test": {
+        "intended_professional_user": "carpenters · builders · site workers · maintenance engineers",
+        "trade_or_worksite_application": "general-purpose framing / fitting / demolition hammer work · 16 oz with hickory handle is the canonical carpenter's hammer specification",
+        "why_useful": "trade-staple hand tool · hickory handle is specifically a trade / professional choice (vibration absorption, replaceable, long-life) · 16 oz is the standard working weight",
+        "construction_material_spec": "forged steel head · 16 oz · hickory (wood) handle · claw rear (baseline)",
+        "approved_category": "Category C · hand tools / professional trade tools",
+        "automatic_reject_match": "none",
+        "ambiguous_use": false,
+        "direct_listing_url_held": "Tokopedia direct listings held; Amazon UK candidates currently sit in `withoutPrice` bucket per prior diagnostics",
+        "industry_relevance_evidence": "canonical carpenter's / builder's hammer spec"
+      },
+      "decision": "QUALIFIED",
+      "notes": "Clear trade product. Amazon UK unpriced candidates are a price-evidence issue, not an industry-relevance issue."
+    }
+  ],
+  "summary": {
+    "qualified": ["XRTB-P001", "XRTB-P005", "XRTB-P006", "XRTB-P007"],
+    "rejected_as_unverified": ["XRTB-P003"],
+    "qualified_count": 4,
+    "unverified_count": 1,
+    "rejected_outright_count": 0,
+    "owner_review_items": [
+      {
+        "sku": "XRTB-P003",
+        "decision": "INDUSTRY RELEVANCE UNVERIFIED",
+        "reason": "Microfibre 30×30 10-pack is the owner's canonical ambiguous-use example in the 2026-12-03 directive · current research record does not establish a professional / worksite application, a trade-grade material claim, or a credible trade supplier listing",
+        "options_for_owner": [
+          "Option 1 · drop P003 from the Cycle-9 shortlist entirely (recommended if X-Rated's identity is strictly trade tools/PPE/materials rather than consumables)",
+          "Option 2 · re-research P003 with a trade-segment query set (e.g. professional detailing cloths · workshop microfibre · automotive refinishing cloth · lens / tool cleaning for calibrated equipment) and only re-admit if a professional application with evidence can be established"
+        ],
+        "actions_taken_this_audit": "none · no deletion · no category move · no price change · no sandbox write · UNVERIFIED classification exists only in this audit report until owner decides"
+      }
+    ]
+  },
+  "gate_interactions": {
+    "multi_buy_pricing": "per Part 18.6 of the master rulebook addendum, multi-buy tiers may NOT be computed for XRTB-P003 until it passes the industry-relevance gate · the 4 qualified SKUs are not blocked by this gate",
+    "existing_landed_cost_records": "unchanged by this audit · the landed-cost editor and the new multi-buy HQ block continue to operate on approved landed costs where present · for P003, if landed cost is already recorded, the HQ UI may still display COST PENDING at the owner's discretion until the industry-relevance gate is resolved (recommended operational posture)"
+  },
+  "constraints_honored": [
+    "no new marketplace research performed",
+    "no production reference touched (ijvqdvsvwtwxzcqmoqit untouched)",
+    "no sandbox DB writes",
+    "no credentials printed or persisted",
+    "no commits or pushes",
+    "no supplier contact · no CAPTCHA / auth / rate-limit bypass",
+    "no live listing altered",
+    "no price mutated",
+    "existing XRTB-P003 record preserved in-place · only flagged, not deleted",
+    "four-marketplace scope preserved (Shopee Mall ID · Tokopedia · Amazon UK · eBay UK)"
+  ],
+  "report_shape": {
+    "BUILT": "industry-relevance rule implemented as feedback memory (feedback_xrated_industry_relevance_rule_2026_12_03.md) · Part 18 addendum appended to master rulebook (project_xrated_master_discovery_research_rulebook_2026_12_02.md) · MEMORY.md index updated",
+    "WIRED": "gate is doctrine-wired · it precedes supplier verification, commercial scoring, listing approval and the 2026-12-03 multi-buy pricing doctrine · companion cross-references added bidirectionally",
+    "VERIFIED": "5 Cycle-9 candidates audited against the 7-field test · 4 QUALIFIED (P001 / P005 / P006 / P007) · 1 INDUSTRY RELEVANCE UNVERIFIED (P003) matching the owner's canonical microfibre example",
+    "REMAINING": "owner decision on P003 · Option 1 drop · Option 2 re-research with trade-segment query set · broader catalogue beyond the 5 Cycle-9 candidates is not in scope of this audit",
+    "BLOCKED": "no new research dispatched · no production change · no publication · no price change · no commit/push · all per owner directive"
+  }
+}

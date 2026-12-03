@@ -1,0 +1,498 @@
+{
+  "sku": "XRTB-P007",
+  "name": "16oz Claw Hammer · wood/hickory handle baseline",
+  "spec": {
+    "__competitor_research": {
+      "research_date": "2026-12-02T13:10:00Z",
+      "researched_by_account_id": "xrated-discovery-build-2026-12-02",
+      "fx": {
+        "rate_per_gbp": 23994,
+        "from_currency": "IDR",
+        "to_currency": "GBP",
+        "source": "xe.com mid-market 2026-12-02",
+        "recorded_at": "2026-12-02T12:16:00Z"
+      },
+      "ebay": {
+        "price_pence": 949,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.ebay.co.uk/itm/224533189444",
+        "match_quality": "verified",
+        "candidates": [
+          {
+            "price_pence": 949,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/224533189444",
+            "match_quality": "verified",
+            "brand_model": "Spear & Jackson",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 949,
+            "notes": "Spear & Jackson 16oz Claw Hammer - Hickory Handle - Adze Eye",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/224533189444",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 1499,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/196080128470",
+            "match_quality": "verified",
+            "brand_model": "OX Trade OX-T085116",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 1499,
+            "notes": "OX Tools OX-T085116 16oz Trade Hickory Handle Claw Hammer",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/196080128470",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 1526,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/389484536664",
+            "match_quality": "verified",
+            "brand_model": "Faithfull",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 1526,
+            "notes": "Faithfull Claw Hammer Hickory Shaft 454g (16oz)",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/389484536664",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": []
+      },
+      "amazon": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "shopee_mall": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "tokopedia": {
+        "price_pence": 192,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.tokopedia.com/mjssolution/palu-kambing-gagang-kayu-16-oz-gg-kayu-palu-martil-paku-tukang",
+        "match_quality": "verified",
+        "seller_name": "MJS SOLUTION",
+        "candidates": [
+          {
+            "price_pence": 192,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/mjssolution/palu-kambing-gagang-kayu-16-oz-gg-kayu-palu-martil-paku-tukang",
+            "match_quality": "verified",
+            "seller_name": "MJS SOLUTION",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 192,
+            "notes": "PALU KAMBING GAGANG KAYU 16 OZ palu martil paku tukang · IDR 46,000 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/mjssolution/palu-kambing-gagang-kayu-16-oz-gg-kayu-palu-martil-paku-tukang",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 225,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/sssteelindo/palu-kambing-gagang-kayu-fiber-16-oz-kayu",
+            "match_quality": "verified",
+            "seller_name": "SSSteelindo",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 225,
+            "notes": "PALU KAMBING GAGANG KAYU / FIBER - 16 OZ, KAYU · IDR 54,000 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/sssteelindo/palu-kambing-gagang-kayu-fiber-16-oz-kayu",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 350,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/wintechofc/0-50kg-16oz-claw-hammer-fiberglass-handle-palu-cakar",
+            "match_quality": "verified",
+            "seller_name": "WintechOS",
+            "brand_model": "HARDEN",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T13:10:00Z",
+            "last_verified_price_pence": 350,
+            "notes": "0.50kg / 16oz Palu Cakar / Claw Hammer Fiberglass Handle HARDEN · IDR 84,000 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": 454,
+              "length_mm": null,
+              "width_mm": null,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/wintechofc/0-50kg-16oz-claw-hammer-fiberglass-handle-palu-cakar",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": []
+      },
+      "measurement_status": "weight_verified"
+    }
+  },
+  "diagnostics": {
+    "counts": {
+      "tokopedia": {
+        "total": 3,
+        "exact": 3,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      },
+      "shopee_mall": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 0
+      },
+      "amazon_uk": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 3,
+        "withoutPriceBreakdown": {
+          "exact": 3,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      },
+      "ebay_uk": {
+        "total": 4,
+        "exact": 4,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 4
+      }
+    },
+    "picked": {
+      "tokopedia": {
+        "primary": {
+          "directListingUrl": "https://www.tokopedia.com/mjssolution/palu-kambing-gagang-kayu-16-oz-gg-kayu-palu-martil-paku-tukang",
+          "originalTitle": "PALU KAMBING GAGANG KAYU 16 OZ palu martil paku tukang",
+          "englishDescription": "Claw hammer 16oz with wooden handle, carpenter's use",
+          "sellerName": "MJS SOLUTION",
+          "marketplace": "tokopedia",
+          "priceIdr": 46000,
+          "retrievedAt": "2026-12-02T13:10:00Z",
+          "specs": {
+            "weight_oz": 16,
+            "type": "claw hammer (palu kambing)",
+            "handle": "wooden"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "notes": "'Palu kambing' = claw hammer (goat-foot/claw style). Hickory NOT claimed · generic hardwood.",
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.tokopedia.com/sssteelindo/palu-kambing-gagang-kayu-fiber-16-oz-kayu",
+            "originalTitle": "PALU KAMBING GAGANG KAYU / FIBER - 16 OZ, KAYU",
+            "englishDescription": "Claw hammer 16oz · wooden-handle variant",
+            "sellerName": "SSSteelindo",
+            "marketplace": "tokopedia",
+            "priceIdr": 54000,
+            "retrievedAt": "2026-12-02T13:10:00Z",
+            "specs": {
+              "weight_oz": 16,
+              "type": "claw hammer",
+              "handle": "wooden"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          },
+          {
+            "directListingUrl": "https://www.tokopedia.com/wintechofc/0-50kg-16oz-claw-hammer-fiberglass-handle-palu-cakar",
+            "originalTitle": "0.50kg / 16oz Palu Cakar / Claw Hammer Fiberglass Handle HARDEN",
+            "englishDescription": "HARDEN brand 16oz claw hammer, fibreglass handle — does NOT meet wooden-handle preference",
+            "sellerName": "WintechOS",
+            "marketplace": "tokopedia",
+            "priceIdr": 84000,
+            "priceWas": 200000,
+            "retrievedAt": "2026-12-02T13:10:00Z",
+            "specs": {
+              "weight_oz": 16,
+              "type": "claw hammer",
+              "handle": "fibreglass",
+              "brandModel": "HARDEN"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "notes": "Fibreglass handle conflicts with target preference 'wood/hickory'. Will classify as CONFLICTING_SPECIFICATIONS on material.",
+            "matchClassification": "EXACT_MATCH"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "primary": null,
+        "alternatives": []
+      },
+      "amazon_uk": {
+        "primary": null,
+        "alternatives": []
+      },
+      "ebay_uk": {
+        "primary": {
+          "directListingUrl": "https://www.ebay.co.uk/itm/224533189444",
+          "originalTitle": "Spear & Jackson 16oz Claw Hammer - Hickory Handle - Adze Eye",
+          "englishDescription": "Spear & Jackson 16oz claw hammer with hickory handle, adze eye, £9.49",
+          "sellerName": null,
+          "marketplace": "ebay_uk",
+          "priceGbp": 9.49,
+          "retrievedAt": "2026-12-02T13:10:00Z",
+          "specs": {
+            "weight_oz": 16,
+            "type": "claw hammer",
+            "handle": "hickory",
+            "brandModel": "Spear & Jackson"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/196080128470",
+            "originalTitle": "OX Tools OX-T085116 16oz Trade Hickory Handle Claw Hammer",
+            "englishDescription": "OX Trade 16oz hickory-handle claw hammer, £14.99",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 14.99,
+            "retrievedAt": "2026-12-02T13:10:00Z",
+            "specs": {
+              "weight_oz": 16,
+              "type": "claw hammer",
+              "handle": "hickory",
+              "brandModel": "OX Trade OX-T085116"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          },
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/389484536664",
+            "originalTitle": "Faithfull Claw Hammer Hickory Shaft 454g (16oz)",
+            "englishDescription": "Faithfull 16oz / 454g claw hammer with hickory shaft, £15.26",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 15.26,
+            "retrievedAt": "2026-12-02T13:10:00Z",
+            "specs": {
+              "weight_oz": 16,
+              "weight_g": 454,
+              "type": "claw hammer",
+              "handle": "hickory",
+              "brandModel": "Faithfull"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          }
+        ]
+      }
+    }
+  }
+}

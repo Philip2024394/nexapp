@@ -1,0 +1,410 @@
+{
+  "cycle": 9,
+  "startedAt": "2026-12-02T19:29:46.110Z",
+  "products": [
+    {
+      "sku": "XRTB-P001",
+      "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+      "targetSpec": {
+        "width_mm": 12,
+        "length_m": 10,
+        "colour": "white",
+        "material": "PTFE",
+        "pack": 1
+      },
+      "results": {
+        "ebay_uk": [
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/257012139658",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-257012139658.png",
+            "elapsedMs": 15533,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/265848103381",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-265848103381.png",
+            "elapsedMs": 17983,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/257003721987",
+            "finalUrl": null,
+            "httpStatus": 404,
+            "pageTitle": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 12MM X 10M | eBay UK",
+            "bodyInnerTextLength": 3411,
+            "extracted": {
+              "title": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 12MM X 10M",
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": "--not specified",
+              "brandText": null,
+              "sellerText": "BusinessRegistered as a business seller"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-257003721987.png",
+            "elapsedMs": 13582,
+            "status": "BLOCKED",
+            "reason": "http_404"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/325275261288",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-325275261288.png",
+            "elapsedMs": 16499,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/186948164715",
+            "finalUrl": null,
+            "httpStatus": 200,
+            "pageTitle": "Plumbing Tape 12mm x 10m Water Pipe Seal White Thread Sealant Pack Of 10 | eBay UK",
+            "bodyInnerTextLength": 9488,
+            "extracted": {
+              "title": "Plumbing Tape 12mm x 10m Water Pipe Seal White Thread Sealant Pack Of 10",
+              "priceText": "£8.99",
+              "shippingText": "Postage:\nMay not post to Indonesia. Read item description or contact seller for postage options. See details\nfor postage\nLocated in: Rugby, United Kingdom",
+              "conditionText": "New\nNew",
+              "brandText": null,
+              "sellerText": "MJ Print Designs\n(4100)\nBusiness"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-186948164715.png",
+            "elapsedMs": 11049,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/115994318245",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-115994318245.png",
+            "elapsedMs": 17303,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/387096663561",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-387096663561.png",
+            "elapsedMs": 16664,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/226678690364",
+            "finalUrl": null,
+            "httpStatus": 200,
+            "pageTitle": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 10m x 12mm WRAS | eBay UK",
+            "bodyInnerTextLength": 8156,
+            "extracted": {
+              "title": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 10m x 12mm WRAS",
+              "priceText": "£2.08 each",
+              "shippingText": "Postage:\nDoesn't post to Indonesia. See details\nfor postage\nLocated in: Harrow, United Kingdom",
+              "conditionText": "New\nNew",
+              "brandText": null,
+              "sellerText": "E2Trade\n(31475)\nBusiness"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-226678690364.png",
+            "elapsedMs": 10476,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/276516048188",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-276516048188.png",
+            "elapsedMs": 17334,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/205813343772",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-205813343772.png",
+            "elapsedMs": 16892,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          }
+        ],
+        "amazon_uk": [
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B00FEPESHM",
+            "httpStatus": 200,
+            "pageTitle": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 6134,
+            "extracted": {
+              "title": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm",
+              "priceText": "£1.30",
+              "brandText": "Brand: Bisan",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B00FEPESHM.png",
+            "elapsedMs": 10374,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B007L3HO8K",
+            "httpStatus": 200,
+            "pageTitle": "PTFE Pipe Thread Seal Tape - 10m x 0.075mm x 12mm : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 5973,
+            "extracted": {
+              "title": "PTFE Pipe Thread Seal Tape - 10m x 0.075mm x 12mm",
+              "priceText": null,
+              "brandText": "Brand: Newsome",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B007L3HO8K.png",
+            "elapsedMs": 8384,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0120YN064",
+            "httpStatus": 200,
+            "pageTitle": "Faithfull TAPEPTF10 12 m x 12 mm White PTFE Tape Pack of 10 Rolls : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 13182,
+            "extracted": {
+              "title": "Faithfull TAPEPTF10 12 m x 12 mm White PTFE Tape Pack of 10 Rolls",
+              "priceText": "£11.95",
+              "brandText": "Visit the Faithfull Store",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0120YN064.png",
+            "elapsedMs": 8496,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0779GB8W1",
+            "httpStatus": 200,
+            "pageTitle": "Dickie Dyer 951652 PTFE Thread Seal Tape,Black/White,10pk 12 mm x 12m : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 12629,
+            "extracted": {
+              "title": "951652 PTFE Thread Seal Tape,Black/White,10pk 12 mm x 12m",
+              "priceText": "£15.95",
+              "brandText": "Visit the DICKIE DYER Store",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0779GB8W1.png",
+            "elapsedMs": 7413,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B08GC9LH21",
+            "httpStatus": 200,
+            "pageTitle": "ARPDJK 10 Pack PTFE Thread Seal Tape, 12mm x 10m (1/2 inch) Teflon Threaded Sealing Tape, Pipe Sealant Tape for Plumbers Plumbing Leak Water - White : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 13474,
+            "extracted": {
+              "title": "10 Pack PTFE Thread Seal Tape, 12mm x 10m (1/2 inch) Teflon Threaded Sealing Tape, Pipe Sealant Tape for Plumbers Plumbing Leak Water - White",
+              "priceText": "£11.95",
+              "brandText": "Brand: ARPDJK",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B08GC9LH21.png",
+            "elapsedMs": 8726,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B09BMX8W9V",
+            "httpStatus": 200,
+            "pageTitle": "ShiSheng 15Pcs PTFE Thread Seal Tape Water Plumbing Tape 12mm * 10m PTFE Sealing Tape Sealant Tape Waterproof Thread Sealing Tape for Plumbing Pipes Joint Thread Pipes : Amazon.co.uk: Business, Industry & Science",
+            "bodyInnerTextLength": 10792,
+            "extracted": {
+              "title": "ShiSheng 15Pcs PTFE Thread Seal Tape Water Plumbing Tape 12mm * 10m PTFE Sealing Tape Sealant Tape Waterproof Thread Sealing Tape for Plumbing Pipes Joint Thread Pipes",
+              "priceText": "£399",
+              "brandText": "Brand: ShiSheng",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B09BMX8W9V.png",
+            "elapsedMs": 6401,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B00904QUAG",
+            "httpStatus": 200,
+            "pageTitle": "All Trade Direct 2 X Ptfe White Thread Seal Tape 12Mx12Mm Teflon Plumber Plumbing Joint Water Oil : Amazon.co.uk: DIY & Tools",
+            "bodyInnerTextLength": 11004,
+            "extracted": {
+              "title": "2 X Ptfe White Thread Seal Tape 12Mx12Mm Teflon Plumber Plumbing Joint Water Oil",
+              "priceText": "£8.99",
+              "brandText": "Brand: All Trade Direct",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B00904QUAG.png",
+            "elapsedMs": 7680,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          }
+        ],
+        "shopee_my_id": [
+          {
+            "marketplace": "shopee_my_id",
+            "requestedUrl": "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753",
+            "httpStatus": 200,
+            "pageTitle": "Jual Seal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack | Shopee Indonesia",
+            "bodyInnerTextLength": 1915,
+            "bodyHead": "lompat ke konten utama\nSeller Centre\nMulai Berjualan\nDownload\nIkuti kami di\nBantuan\nBahasa Indonesia\nDaftar\nLog In\nShopping Cart Please log in to view cart / add items to cart\nShopee\nPerlengkapan Rumah\nRenovasi Rumah\nPerekat & Tape\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\nShare:\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\nLaporkan\nPengiriman\nJaminan Shopee\nBebas Pengembalian • COD-Cek Dulu • Proteksi Kualitas Produk\nKuantitas\nMasukkan Keranjang\nBeli Sekarang\nChat Sekarang\nKunjungi Toko\nPersentase Chat Dibalas\n-\nBergabung\n \nProduk\nN/A\nWaktu Chat Dibalas\n-\nPengikut\nN/A\nSpesifikasi Produk\nKategori\nShopee\nPerlengkapan Rumah\nRenovasi Rumah\nPerekat & Tape\nMerek\n-\nJenis Pita\nAnti-Slip\nJenis Garansi\nTidak Garansi\nMasa Garansi\nTidak Garansi\nProduk Custom\nTidak\nFormulasi\nseal tape\nAsal Produk\n-\nDikirim Dari\nKOTA SURABAYA\nDeskripsi Produk\n\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\n\nSealtape\n\nUkuran 1/2 Inch\n\n12mm x 0.1mm x 10m\n\nHarga 1 pack isi 48 pcs\n\nKETENTUAN TOKO:\n\nKAMI TIDAK MENERIMA KOMPLAIN DAN RETUR TANPA DISERTAI BUKTI VIDEO UNBOXING PAKET,YANG MENUNJUKAN DENGAN J",
+            "extracted": {
+              "title": "Seal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack",
+              "priceText": "lompat ke konten utama\nSeller Centre\nMulai Berjualan\nDownload\nIkuti kami di\nBantuan\nBahasa Indonesia\nDaftar\nLog In\nShopping Cart Please log in to view cart / add items to cart\nShopee\nPerlengkapan Rumah\nRenovasi Rumah\nPerekat & Tape\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\nShare:\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\nLaporkan\nPengiriman\nJaminan Shopee\nBebas Pengembalian • COD-Cek Dulu • Proteksi Kualitas Produk\nKuantitas\nMasukkan Keranjang\nBeli Sekarang\nChat Sekarang\nKunjungi Toko\nPersentase Chat Dibalas\n-\nBergabung\n \nProduk\nN/A\nWaktu Chat Dibalas\n-\nPengikut\nN/A\nSpesifikasi Produk\nKategori\nShopee\nPerlengkapan Rumah\nRenovasi Rumah\nPerekat & Tape\nMerek\n-\nJenis Pita\nAnti-Slip\nJenis Garansi\nTidak Garansi\nMasa Garansi\nTidak Garansi\nProduk Custom\nTidak\nFormulasi\nseal tape\nAsal Produk\n-\nDikirim Dari\nKOTA SURABAYA\nDeskripsi Produk\n\nSeal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack\n\nSealtape\n\nUkuran 1/2 Inch\n\n12mm x 0.1mm x 10m\n\nHarga 1 pack isi 48 pcs\n\nKETENTUAN TOKO:\n\nKAMI TIDAK MENERIMA KOMPLAIN DAN RETUR TANPA DISERTAI BUKTI VIDEO UNBOXING PAKET,YANG MENUNJUKAN DENGAN JELAS PAKET BELUM TERBUKA,NO RESI,NO ORDER,DAN BUKTI JIKA PAKET BENAR BENAR DARI TOKO KAMI. KOMPLAIN AKAN KAMI PROSES 1X24 JAM SETELAH BARANG SAMPAI KE CUSTOMER.\n\nLAYANAN PELANGGAN\nBantuan\nMetode Pembayaran\nShopeePay\nKoin Shopee\nLacak Pesanan Pembeli\nLacak Pengiriman Penjual\nGratis Ongkir\nPengembalian Barang & Dana\nGaransi Shopee\nHubungi Kami\nJELAJAHI SHOPEE\nTentang Kami\nKarir\nKebijakan Shopee\nKebijakan Privasi\nBlog\nShopee Mall\nSeller Centre\nFlash Sale\nKontak Media\nPEMBAYARAN\nPENGIRIMAN\nIKUTI KAMI\nFacebook\nInstagram\nTwitter\nLinkedIn\nKampus Shopee\nKEAMANAN\nDOWNLOAD APLIKASI SHOPEE\n© Shopee 2026. Hak Cipta Dilindungi\nNegara:\nArgentina\nSingapura\nIndonesia\nThailand\nMalaysia\nVietnam\nFilipina\nBrazil\nMéxico\nTaiwan"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-shopee-1796239748436.png",
+            "elapsedMs": 6052,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          }
+        ],
+        "tokopedia": [
+          {
+            "marketplace": "tokopedia",
+            "requestedUrl": "https://www.tokopedia.com/lexahome/seal-tape-ptfe-siltip-isolasi-drat-kran-pipa-air-anti-bocor-1733025269123155328",
+            "httpStatus": 200,
+            "pageTitle": "",
+            "bodyInnerTextLength": 0,
+            "bodyHead": "",
+            "extracted": {
+              "title": null,
+              "priceText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-tokopedia-1796239768777.png",
+            "elapsedMs": 20177,
+            "status": "INSUFFICIENT_EVIDENCE",
+            "reason": null
+          },
+          {
+            "marketplace": "tokopedia",
+            "requestedUrl": "https://www.tokopedia.com/himeksindo/thread-seal-tape-ptfe-teflon-12mm-0-5-w-x-0-075mm-t-x-p10m-soligen",
+            "httpStatus": 200,
+            "pageTitle": "Jual Thread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen - - himeksindo | Tokopedia",
+            "bodyInnerTextLength": 1032,
+            "bodyHead": "Download Tokopedia App\nTentang Tokopedia\nMulai Berjualan\nPromo\nTokopedia Care\nKategori\nMasuk\nDaftar\nHomePertukanganLedengLem PipaThread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen\nAtur jumlah dan catatan\njumlah\n\nStok Total: 81\n\nMin. pembelian 4 pcs\n\nSubtotal\n\nRp20.000\n\nThread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen\nRp5.000\n\nDetail Produk\n\nThread Seal Tape, Selotip untuk sambungan drat /thread pada sistem sambungan pipa. Biasa dipasang pada Drat Laki (male thread) yg berguna unuk memberikan kemudahan dalam buka pasang dan menghindari kerusakan drat akibat gesekan antar metal. Bahan terbuat dari PTFE (teflon). Ukuran: Lebar (w) 12mm (0.5 #34;) x ketebalan (T) 0.075mm x Panjang (L) 10m. Density 0.35g/cm3. 1 Dos isi 47 buah /roll. Merk Soligen. Kwalitas sudah ternama. Video di bawah ini hanya sbg petunjuk cara pasang seal tape ke thread (drat luar) pada sambungan pipa. Mengenai kwalitas tergantung masing2 merk seal tape-nya.\n\nAda masalah dengan produk ini?\nLaporkan\nULASAN PEMBELI",
+            "extracted": {
+              "title": "Thread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen",
+              "priceText": "Download Tokopedia App\nTentang Tokopedia\nMulai Berjualan\nPromo\nTokopedia Care\nKategori\nMasuk\nDaftar\nHomePertukanganLedengLem PipaThread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen\nAtur jumlah dan catatan\njumlah\n\nStok Total: 81\n\nMin. pembelian 4 pcs\n\nSubtotal\n\nRp20.000\n\nThread Seal Tape, PTFE/Teflon 12mm(0.5\")W x 0.075mm T x P10m, Soligen\nRp5.000\n\nDetail Produk\n\nThread Seal Tape, Selotip untuk sambungan drat /thread pada sistem sambungan pipa. Biasa dipasang pada Drat Laki (male thread) yg berguna unuk memberikan kemudahan dalam buka pasang dan menghindari kerusakan drat akibat gesekan antar metal. Bahan terbuat dari PTFE (teflon). Ukuran: Lebar (w) 12mm (0.5 #34;) x ketebalan (T) 0.075mm x Panjang (L) 10m. Density 0.35g/cm3. 1 Dos isi 47 buah /roll. Merk Soligen. Kwalitas sudah ternama. Video di bawah ini hanya sbg petunjuk cara pasang seal tape ke thread (drat luar) pada sambungan pipa. Mengenai kwalitas tergantung masing2 merk seal tape-nya.\n\nAda masalah dengan produk ini?\nLaporkan\nULASAN PEMBELI"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-tokopedia-1796239780293.png",
+            "elapsedMs": 11546,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "tokopedia",
+            "requestedUrl": "https://www.tokopedia.com/stoid/sealtape-seal-tape-siltip-solatip-pipa-kran-pelapis-drat-kran-anti-bocor-pelapis-kran-ptfe-thread-seal-tape-12-mm-1-2-x-0-075-mm-x-10-m-1730479377660282687",
+            "httpStatus": 200,
+            "pageTitle": "Jual Sealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape - - STO.ID | Tokopedia",
+            "bodyInnerTextLength": 1086,
+            "bodyHead": "Download Tokopedia App\nTentang Tokopedia\nMulai Berjualan\nPromo\nTokopedia Care\nKategori\nMasuk\nDaftar\nHomePertukanganLedengLem PipaSealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape\nAtur jumlah dan catatan\n\nTerpilih:\n1 PCS Seal Tape\n\njumlah\n\nStok: Sisa 10\n\nSubtotal\n\nRp8.100\n\nSealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape\nRp8.100\n\nPilih varian: 1 PCS Seal Tape\n\n1 PCS Seal Tape\nPaket 2 PCS Sealtape\n\nDetail Produk\n\nSeal tape Isolasi kran\n\n\nIsolasi / lakban putih untuk mencegah kebocoran pada sambungan drat pipa / keran\n\n\nUkuran: 12 MM (1/2\") x 0.075 MM x 10 M\nMassa Jenis: 0.35 G/CM3\nUntuk Ledeng/Plumbing\nKualitas bagus, bahan tebal\nPTFE Thread Seal Tape Premium\n\n\nDigunakan untuk melapisi drat peralatan seperti keran/fitting/ nipple / dll untuk mencegah kebocoran\n\n\n\nAda masalah dengan produk ini?\nLaporkan\nTentang Produk Ini\nBaca Selengkapnya\nULASAN PEMBELI",
+            "extracted": {
+              "title": "Sealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape",
+              "priceText": "Download Tokopedia App\nTentang Tokopedia\nMulai Berjualan\nPromo\nTokopedia Care\nKategori\nMasuk\nDaftar\nHomePertukanganLedengLem PipaSealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape\nAtur jumlah dan catatan\n\nTerpilih:\n1 PCS Seal Tape\n\njumlah\n\nStok: Sisa 10\n\nSubtotal\n\nRp8.100\n\nSealtape Seal Tape Siltip Solatip Pipa Kran / Pelapis Drat Kran Anti Bocor / Pelapis Kran PTFE Thread Seal Tape 12 MM (1/2\") x 0.075 MM x 10 M - 1 PCS Seal Tape\nRp8.100\n\nPilih varian: 1 PCS Seal Tape\n\n1 PCS Seal Tape\nPaket 2 PCS Sealtape\n\nDetail Produk\n\nSeal tape Isolasi kran\n\n\nIsolasi / lakban putih untuk mencegah kebocoran pada sambungan drat pipa / keran\n\n\nUkuran: 12 MM (1/2\") x 0.075 MM x 10 M\nMassa Jenis: 0.35 G/CM3\nUntuk Ledeng/Plumbing\nKualitas bagus, bahan tebal\nPTFE Thread Seal Tape Premium\n\n\nDigunakan untuk melapisi drat peralatan seperti keran/fitting/ nipple / dll untuk mencegah kebocoran\n\n\n\nAda masalah dengan produk ini?\nLaporkan\nTentang Produk Ini\nBaca Selengkapnya\nULASAN PEMBELI"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-tokopedia-1796239785950.png",
+            "elapsedMs": 5482,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          }
+        ]
+      }
+    }
+  ]
+}

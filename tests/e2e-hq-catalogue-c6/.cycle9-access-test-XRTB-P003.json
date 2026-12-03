@@ -1,0 +1,319 @@
+{
+  "cycle": 9,
+  "startedAt": "2026-12-02T19:35:02.817Z",
+  "products": [
+    {
+      "sku": "XRTB-P003",
+      "name": "Microfibre Cleaning Cloths · 30×30cm · 10-pack baseline",
+      "targetSpec": {
+        "size_cm": "30x30",
+        "pack": 10,
+        "material": "microfibre"
+      },
+      "results": {
+        "ebay_uk": [
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/175692673145",
+            "finalUrl": null,
+            "httpStatus": 404,
+            "pageTitle": "10PK Microfibre Cleaning Cloths 30cm x 30cm Reusable Dish Cloths | eBay UK",
+            "bodyInnerTextLength": 3300,
+            "extracted": {
+              "title": "10PK Microfibre Cleaning Cloths 30cm x 30cm Reusable Dish Cloths",
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": "--not specified",
+              "brandText": null,
+              "sellerText": "BusinessRegistered as a business seller"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-175692673145.png",
+            "elapsedMs": 13523,
+            "status": "BLOCKED",
+            "reason": "http_404"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/237005651472",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-237005651472.png",
+            "elapsedMs": 16689,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/127599288408",
+            "finalUrl": null,
+            "httpStatus": 200,
+            "pageTitle": "10 Pack Microfibre Cleaning Cloths Lint Free Reusable Washable Black | eBay UK",
+            "bodyInnerTextLength": 6558,
+            "extracted": {
+              "title": "10 Pack Microfibre Cleaning Cloths Lint Free Reusable Washable Black",
+              "priceText": "£7.83",
+              "shippingText": "Postage:May not post to Indonesia. Read item description or contact seller for postage options. See detailsfor postageLocated in: London, United Kingdom",
+              "conditionText": "NewNewMore information - About this item condition",
+              "brandText": null,
+              "sellerText": "mavihatari(662)PrivateRegistered as a private sellerConsumer protection regulations resulting from EU consumer law are therefore not applicable. eBay buyer protection still applies to most purchases."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-127599288408.png",
+            "elapsedMs": 8585,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/237005651080",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-237005651080.png",
+            "elapsedMs": 16149,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/128137378158",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-128137378158.png",
+            "elapsedMs": 17088,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/168082161457",
+            "finalUrl": null,
+            "httpStatus": 200,
+            "pageTitle": "Pack of 10 Extra-Large Microfibre Glass Cleaning Cloth Mirror Window Heavy Duty | eBay UK",
+            "bodyInnerTextLength": 8913,
+            "extracted": {
+              "title": "Pack of 10 Extra-Large Microfibre Glass Cleaning Cloth Mirror Window Heavy Duty",
+              "priceText": "£11.50 each",
+              "shippingText": "Postage:\n£41.01 eBay International Shipping. See details\nfor postage\nLocated in: BT746JF, United Kingdom",
+              "conditionText": "New\nNew",
+              "brandText": null,
+              "sellerText": "XtremeAuto\n(568074)\nBusiness"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-168082161457.png",
+            "elapsedMs": 12130,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/190977787156",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-190977787156.png",
+            "elapsedMs": 16925,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          },
+          {
+            "marketplace": "ebay_uk",
+            "requestedUrl": "https://www.ebay.co.uk/itm/335750920046",
+            "finalUrl": null,
+            "httpStatus": 403,
+            "pageTitle": "Error Page | eBay",
+            "bodyInnerTextLength": 155,
+            "extracted": {
+              "title": null,
+              "priceText": null,
+              "shippingText": null,
+              "conditionText": null,
+              "brandText": null,
+              "sellerText": null
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-ebay-335750920046.png",
+            "elapsedMs": 17421,
+            "status": "BLOCKED",
+            "reason": "http_403"
+          }
+        ],
+        "amazon_uk": [
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0CPB1JF2T",
+            "httpStatus": 200,
+            "pageTitle": "Microfibre Cloth Pack of 10 - Reusable Microfibre Cleaning Cloths - Cleaning Supplies- 30cm by 30cm : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 7736,
+            "extracted": {
+              "title": "Microfibre Cloth Pack of 10 - Reusable Microfibre Cleaning Cloths - Cleaning Supplies- 30cm by 30cm",
+              "priceText": "£9.20",
+              "brandText": "Brand: Generic",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0CPB1JF2T.png",
+            "elapsedMs": 9906,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0DFYXD289",
+            "httpStatus": 200,
+            "pageTitle": "Assorted Microfibre Cleaning Cloths, 10 Pack, 30 x 30 cm | Absorbent, lint-free and washable cloths for kitchens, cars, windows, offices and everyday cleaning. : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 16632,
+            "extracted": {
+              "title": "Assorted Microfibre Cleaning Cloths, 10 Pack, 30 x 30 cm",
+              "priceText": "£5.00",
+              "brandText": "Visit the 1ABOVE Store",
+              "availabilityText": "In stock\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0DFYXD289.png",
+            "elapsedMs": 6854,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0DK4R2NSW",
+            "httpStatus": 200,
+            "pageTitle": "Pack of 10 Microfibre Cleaning Cloths 30 x 30 cm Black All-Purpose Cloths Soft Cleaning Cloth Microfibre Cloths Absorbent Kitchen Towels Tea Towels Lint-Free Washable Cleaning Cloths for Home Car : Amazon.co.uk: Business, Industry & Science",
+            "bodyInnerTextLength": 12835,
+            "extracted": {
+              "title": "Pack of 10 Microfibre Cleaning Cloths 30 x 30 cm Black All-Purpose Cloths Soft Cleaning Cloth Microfibre Cloths Absorbent Kitchen Towels Tea Towels Lint-Free Washable Cleaning Cloths for Home Car",
+              "priceText": "£6.99",
+              "brandText": "Brand: SMTCM",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0DK4R2NSW.png",
+            "elapsedMs": 6470,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B09LM7J6QS",
+            "httpStatus": 200,
+            "pageTitle": "Beaface Microfibre Cleaning Cloths 10 Pack, Glass Cleaning Cloths Lint Free Scratch Free for Glass Windows Screens Mirrors, 30 x 30cm Blue (Blue) : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 19499,
+            "extracted": {
+              "title": "Microfibre Cleaning Cloths 10 Pack, Glass Cleaning Cloths Lint Free Scratch Free for Glass Windows Screens Mirrors, 30 x 30cm Blue (Blue)",
+              "priceText": "£7.59",
+              "brandText": "Brand: Beaface",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B09LM7J6QS.png",
+            "elapsedMs": 6599,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0CWQPWF8M",
+            "httpStatus": 200,
+            "pageTitle": "Microfibre Cloths, Pack of 10, Thickened Magic Cleaning Cloth, Clean Microfibre Cleaning Products Cloths, Reusable, Extremely Soft for Windows, Glass, Cars, Kitchens, Bathrooms, 30 x 30 cm : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 9277,
+            "extracted": {
+              "title": "Microfibre Cloths, Pack of 10, Thickened Magic Cleaning Cloth, Clean Microfibre Cleaning Products Cloths, Reusable, Extremely Soft for Windows, Glass, Cars, Kitchens, Bathrooms, 30 x 30 cm",
+              "priceText": null,
+              "brandText": "Brand: Baimuni",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0CWQPWF8M.png",
+            "elapsedMs": 8168,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B00DVIDNT8",
+            "httpStatus": 200,
+            "pageTitle": "SBS Microfiber Cloths 30 x 30 cm Choice of Colour for 10 pieces : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 7440,
+            "extracted": {
+              "title": "SBS Microfiber Cloths 30 x 30 cm Choice of Colour for 10 pieces",
+              "priceText": null,
+              "brandText": "Brand: SBS",
+              "availabilityText": "Currently unavailable.\nWe don't know when or if this item will be back in stock."
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B00DVIDNT8.png",
+            "elapsedMs": 8349,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B0CYBSBR2R",
+            "httpStatus": 200,
+            "pageTitle": "REXO - Microfibre Cloth 30x30cm Pack Of 10 Lint Free And Streak Free 300gsm Cleaning Cloths Wipes For Home Furniture Polish, Kitchen, Car Cleaning, Bathroom, Window, Glass, Mirror And More (Mixed) : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 18075,
+            "extracted": {
+              "title": "REXO - Microfibre Cloth 30x30cm Pack Of 10 Lint Free And Streak Free 300gsm Cleaning Cloths Wipes For Home Furniture Polish, Kitchen, Car Cleaning, Bathroom, Window, Glass, Mirror And More (Mixed)",
+              "priceText": "£6.99",
+              "brandText": "Visit the REXO Store",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B0CYBSBR2R.png",
+            "elapsedMs": 8114,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          },
+          {
+            "marketplace": "amazon_uk",
+            "requestedUrl": "https://www.amazon.co.uk/dp/B08L3LJSR9",
+            "httpStatus": 200,
+            "pageTitle": "S&S-Shop 10 Microfibre Cloths 30 x 30 cm Yellow Washable Soft Microfibre Cloths Microfibre Cloth Cleaning Cloths Car Polishing Cleaning Cloths Household Cloths : Amazon.co.uk: Home & Kitchen",
+            "bodyInnerTextLength": 5781,
+            "extracted": {
+              "title": "S&S-Shop 10 Microfibre Cloths 30 x 30 cm Yellow Washable Soft Microfibre Cloths Microfibre Cloth Cleaning Cloths Car Polishing Cleaning Cloths Household Cloths",
+              "priceText": null,
+              "brandText": "Brand: S&S-Shop",
+              "availabilityText": "This item cannot be dispatched to your selected delivery location. Please choose a different delivery location.\n"
+            },
+            "screenshot": "C:\\Users\\Victus\\nexapp\\tests\\e2e-hq-catalogue-c6\\.cycle9-screenshot-amazon-B08L3LJSR9.png",
+            "elapsedMs": 9809,
+            "status": "VERIFIED_CANDIDATE",
+            "reason": null
+          }
+        ],
+        "shopee_my_id": [],
+        "tokopedia": []
+      }
+    }
+  ]
+}

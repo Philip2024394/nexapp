@@ -1,0 +1,278 @@
+{
+  "sku": "XRTB-P005",
+  "name": "Rechargeable LED Head Torch · USB",
+  "spec": {
+    "__competitor_research": {
+      "research_date": "2026-12-02T12:50:00Z",
+      "researched_by_account_id": "xrated-discovery-build-2026-12-02",
+      "fx": {
+        "rate_per_gbp": 23994,
+        "from_currency": "IDR",
+        "to_currency": "GBP",
+        "source": "xe.com mid-market 2026-12-02",
+        "recorded_at": "2026-12-02T12:16:00Z"
+      },
+      "ebay": {
+        "price_pence": 499,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.ebay.co.uk/itm/395526241267",
+        "match_quality": "approximate",
+        "candidates": [
+          {
+            "price_pence": 499,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/395526241267",
+            "match_quality": "approximate",
+            "pack_quantity": 1,
+            "quality_spec": "waterproof (claim only)",
+            "checked_at": "2026-12-02T12:50:00Z",
+            "last_verified_price_pence": 499,
+            "notes": "Waterproof LED Head Torch with USB Rechargeable Super Bright",
+            "match_classification": "comparable_alternative"
+          },
+          {
+            "price_pence": 589,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/147679085318",
+            "match_quality": "approximate",
+            "pack_quantity": 1,
+            "quality_spec": "IPX6 (claim only)",
+            "checked_at": "2026-12-02T12:50:00Z",
+            "last_verified_price_pence": 589,
+            "notes": "500 Lumens LED Headlamp Headlight USB Rechargeable Head Torch Light Waterproof",
+            "match_classification": "comparable_alternative"
+          },
+          {
+            "price_pence": 995,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/225811516152",
+            "match_quality": "approximate",
+            "pack_quantity": 1,
+            "quality_spec": "IPX6 (claim only); 350000LM is marketing hyperbole, not a real spec",
+            "checked_at": "2026-12-02T12:50:00Z",
+            "last_verified_price_pence": 995,
+            "notes": "T6 LED ZOOM TORCH HEADLAMP USB RECHARGEABLE HEAD LIGHT LAMP 350000LM WATERPROOF",
+            "match_classification": "comparable_alternative"
+          }
+        ],
+        "pack_offers": []
+      },
+      "amazon": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "shopee_mall": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "tokopedia": {
+        "match_quality": "not_researched",
+        "candidates": [],
+        "pack_offers": []
+      },
+      "derived_measurements": {
+        "weight_g": 68,
+        "length_mm": null,
+        "width_mm": null,
+        "height_mm": null,
+        "package_weight_g": null,
+        "package_length_mm": null,
+        "package_width_mm": null,
+        "package_height_mm": null,
+        "dimensions": null,
+        "source": "derived",
+        "source_candidate_url": "https://www.amazon.co.uk/Rechargeable-Torch-Light-1200Mah-Battery/dp/B01M0E9W1A",
+        "source_marketplace": "amazon",
+        "derived_at": "2026-12-03T05:32:59.368Z",
+        "derivation_basis": "UK competitor listing · IDN primary did not surface these fields. Material/handle guardrails applied.",
+        "disagreement": null,
+        "disagreement_note": null
+      },
+      "measurement_status": "estimated"
+    }
+  },
+  "diagnostics": {
+    "counts": {
+      "tokopedia": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 3,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 3,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      },
+      "shopee_mall": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 0
+      },
+      "amazon_uk": {
+        "total": 0,
+        "exact": 0,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 0,
+        "alternatives": 0,
+        "withoutPrice": 2,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 2,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 2
+      },
+      "ebay_uk": {
+        "total": 3,
+        "exact": 0,
+        "alternative": 3,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      }
+    },
+    "picked": {
+      "tokopedia": {
+        "primary": null,
+        "alternatives": []
+      },
+      "shopee_mall": {
+        "primary": null,
+        "alternatives": []
+      },
+      "amazon_uk": {
+        "primary": null,
+        "alternatives": []
+      },
+      "ebay_uk": {
+        "primary": {
+          "directListingUrl": "https://www.ebay.co.uk/itm/395526241267",
+          "originalTitle": "Waterproof LED Head Torch with USB Rechargeable Super Bright",
+          "englishDescription": "Waterproof USB rechargeable LED head torch · unbranded",
+          "sellerName": null,
+          "marketplace": "ebay_uk",
+          "priceGbp": 4.99,
+          "retrievedAt": "2026-12-02T12:50:00Z",
+          "specs": {
+            "charging": "USB rechargeable",
+            "type": "LED headlamp",
+            "waterproof": "waterproof (unspecified grade)"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": "waterproof (claim only)",
+          "certificationVerified": "claim_only",
+          "deliveryCopy": null,
+          "priceNote": "£4.99 Best Offer (super bright unbranded)",
+          "matchClassification": "COMPARABLE_ALTERNATIVE"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/147679085318",
+            "originalTitle": "500 Lumens LED Headlamp Headlight USB Rechargeable Head Torch Light Waterproof",
+            "englishDescription": "500-lumen USB rechargeable head torch · IPX6 · 2.5 h charge",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 5.89,
+            "retrievedAt": "2026-12-02T12:50:00Z",
+            "specs": {
+              "charging": "USB rechargeable",
+              "type": "LED headlamp",
+              "lumens_claimed": 500,
+              "waterproof": "IPX6"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": "IPX6 (claim only)",
+            "certificationVerified": "claim_only",
+            "deliveryCopy": null,
+            "matchClassification": "COMPARABLE_ALTERNATIVE"
+          },
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/225811516152",
+            "originalTitle": "T6 LED ZOOM TORCH HEADLAMP USB RECHARGEABLE HEAD LIGHT LAMP 350000LM WATERPROOF",
+            "englishDescription": "T6 LED zoom head torch · USB rechargeable · IPX6 claim · £9.95",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 9.95,
+            "retrievedAt": "2026-12-02T12:50:00Z",
+            "specs": {
+              "charging": "USB rechargeable",
+              "type": "LED T6 zoom headlamp",
+              "waterproof": "IPX6"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": "IPX6 (claim only); 350000LM is marketing hyperbole, not a real spec",
+            "certificationVerified": "claim_only",
+            "deliveryCopy": null,
+            "matchClassification": "COMPARABLE_ALTERNATIVE"
+          }
+        ]
+      }
+    }
+  }
+}

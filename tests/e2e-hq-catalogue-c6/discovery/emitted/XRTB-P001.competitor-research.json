@@ -1,0 +1,637 @@
+{
+  "sku": "XRTB-P001",
+  "name": "PTFE Thread Seal Tape — 12mm × 10m White",
+  "spec": {
+    "__competitor_research": {
+      "research_date": "2026-12-02T12:30:00Z",
+      "researched_by_account_id": "xrated-discovery-build-2026-12-02",
+      "fx": {
+        "rate_per_gbp": 23994,
+        "from_currency": "IDR",
+        "to_currency": "GBP",
+        "source": "xe.com mid-market 2026-12-02",
+        "recorded_at": "2026-12-02T12:16:00Z"
+      },
+      "ebay": {
+        "price_pence": 273,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.ebay.co.uk/itm/235873642888",
+        "match_quality": "verified",
+        "candidates": [
+          {
+            "price_pence": 273,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/235873642888",
+            "match_quality": "verified",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 273,
+            "notes": "White PTFE Tape 12mmx10m Plumbing Tape Plumbers Tape",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/235873642888",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 169,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/226678690364",
+            "match_quality": "approximate",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "quality_spec": "WRAS approved",
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 169,
+            "notes": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 10m x 12mm WRAS",
+            "match_classification": "comparable_alternative",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/226678690364",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 495,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.ebay.co.uk/itm/257012139658",
+            "match_quality": "verified",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 495,
+            "notes": "PTFE Thread Seal Tape 10m x 12mm White Plumbers Tape for Leak-Proof Pipe Sealing",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.ebay.co.uk/itm/257012139658",
+              "source_marketplace": "ebay",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": []
+      },
+      "amazon": {
+        "price_pence": 299,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.amazon.co.uk/Water-Plumbers-Teflon-Thread-0-075mm/dp/B00FEPESHM",
+        "match_quality": "verified",
+        "candidates": [
+          {
+            "price_pence": 299,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.amazon.co.uk/Water-Plumbers-Teflon-Thread-0-075mm/dp/B00FEPESHM",
+            "match_quality": "verified",
+            "brand_model": "Bisan",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 299,
+            "notes": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.amazon.co.uk/Water-Plumbers-Teflon-Thread-0-075mm/dp/B00FEPESHM",
+              "source_marketplace": "amazon",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": [
+          {
+            "pack_quantity": 6,
+            "currency": "GBP",
+            "listing_url": "https://www.amazon.co.uk/Plumbers-Slealant-Waterproof-Bathroom-Kitchen/dp/B0DMVBZYGR",
+            "marketplace": "amazon",
+            "match_classification": "comparable_alternative"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "price_pence": 312,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753",
+        "match_quality": "approximate",
+        "candidates": [
+          {
+            "price_pence": 312,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753",
+            "match_quality": "approximate",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 312,
+            "notes": "Seal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack · IDR 74,958 @ 23994 IDR/GBP",
+            "match_classification": "comparable_alternative",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753",
+              "source_marketplace": "shopee_mall",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": []
+      },
+      "tokopedia": {
+        "price_pence": 7,
+        "currency": "GBP",
+        "delivery_mode": "unknown",
+        "listing_url": "https://www.tokopedia.com/rtbtools/seal-tape-1-2-inch-10-meter-sealtape-isolasi-pipa-kran-10meter",
+        "match_quality": "verified",
+        "seller_name": "Royal Teknik Bangunan",
+        "candidates": [
+          {
+            "price_pence": 7,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/rtbtools/seal-tape-1-2-inch-10-meter-sealtape-isolasi-pipa-kran-10meter",
+            "match_quality": "verified",
+            "seller_name": "Royal Teknik Bangunan",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 7,
+            "notes": "Seal Tape Premium Isolasi Kran Pipa Air 1/2” inch 10 Meter / Lakban Keran Sealtape P.T.F.E · IDR 1,780 @ 23994 IDR/GBP",
+            "match_classification": "exact_match",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/rtbtools/seal-tape-1-2-inch-10-meter-sealtape-isolasi-pipa-kran-10meter",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 12,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/selangpedia/seal-tape-sutaa-ptfe-original-1-2-inch-10-meter-pelindung-drat-kran-fitting-anti-kebocoran-aman-berkualitas-premium-1729807627532928564",
+            "match_quality": "approximate",
+            "seller_name": "Selangpedia",
+            "brand_model": "SUTAA",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 12,
+            "notes": "Seal Tape SUTAA PTFE Original 1/2\" inch 10 meter Pelindung Drat Kran & Fitting Anti Kebocoran Aman Berkualitas Premium · IDR 2,999 @ 23994 IDR/GBP",
+            "match_classification": "comparable_alternative",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/selangpedia/seal-tape-sutaa-ptfe-original-1-2-inch-10-meter-pelindung-drat-kran-fitting-anti-kebocoran-aman-berkualitas-premium-1729807627532928564",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          },
+          {
+            "price_pence": 21,
+            "currency": "GBP",
+            "delivery_mode": "unknown",
+            "listing_url": "https://www.tokopedia.com/bombax/seal-tape-pipa-air-isolasi-solasi-solatip-seltip-kran-pipa-drat-baut-1731143098580371119",
+            "match_quality": "approximate",
+            "seller_name": "bombaxstore",
+            "material": "PTFE",
+            "pack_quantity": 1,
+            "checked_at": "2026-12-02T12:30:00Z",
+            "last_verified_price_pence": 21,
+            "notes": "Seal Tape Pipa Air Isolasi Solasi Solatip Seltip Kran Pipa Drat Baut · IDR 5,000 @ 23994 IDR/GBP",
+            "match_classification": "comparable_alternative",
+            "measurements": {
+              "weight_g": null,
+              "length_mm": 10000,
+              "width_mm": 12,
+              "height_mm": null,
+              "package_weight_g": null,
+              "package_length_mm": null,
+              "package_width_mm": null,
+              "package_height_mm": null,
+              "dimensions": null,
+              "source": "seller",
+              "source_candidate_url": "https://www.tokopedia.com/bombax/seal-tape-pipa-air-isolasi-solasi-solatip-seltip-kran-pipa-drat-baut-1731143098580371119",
+              "source_marketplace": "tokopedia",
+              "derived_at": null,
+              "derivation_basis": null,
+              "disagreement": null,
+              "disagreement_note": null
+            }
+          }
+        ],
+        "pack_offers": []
+      },
+      "measurement_status": "dimensions_verified"
+    }
+  },
+  "diagnostics": {
+    "counts": {
+      "tokopedia": {
+        "total": 5,
+        "exact": 1,
+        "alternative": 4,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 5
+      },
+      "shopee_mall": {
+        "total": 1,
+        "exact": 0,
+        "alternative": 1,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 0,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 1
+      },
+      "amazon_uk": {
+        "total": 1,
+        "exact": 1,
+        "alternative": 0,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 0,
+        "withoutPrice": 1,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 1,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 2
+      },
+      "ebay_uk": {
+        "total": 3,
+        "exact": 2,
+        "alternative": 1,
+        "nonMatchingPack": 0,
+        "insufficient": 0,
+        "conflicting": 0,
+        "picked": 1,
+        "alternatives": 2,
+        "withoutPrice": 0,
+        "withoutPriceBreakdown": {
+          "exact": 0,
+          "alternative": 0,
+          "nonMatchingPack": 0,
+          "insufficient": 0,
+          "conflicting": 0
+        },
+        "rawScored": 3
+      }
+    },
+    "picked": {
+      "tokopedia": {
+        "primary": {
+          "directListingUrl": "https://www.tokopedia.com/rtbtools/seal-tape-1-2-inch-10-meter-sealtape-isolasi-pipa-kran-10meter",
+          "originalTitle": "Seal Tape Premium Isolasi Kran Pipa Air 1/2” inch 10 Meter / Lakban Keran Sealtape P.T.F.E",
+          "englishDescription": "PTFE seal tape, 1/2 inch (12mm) × 10 meter, white, single roll",
+          "sellerName": "Royal Teknik Bangunan",
+          "marketplace": "tokopedia",
+          "priceIdr": 1780,
+          "retrievedAt": "2026-12-02T12:30:00Z",
+          "specs": {
+            "width_mm": 12,
+            "length_m": 10,
+            "material": "PTFE",
+            "colour": "white"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.tokopedia.com/selangpedia/seal-tape-sutaa-ptfe-original-1-2-inch-10-meter-pelindung-drat-kran-fitting-anti-kebocoran-aman-berkualitas-premium-1729807627532928564",
+            "originalTitle": "Seal Tape SUTAA PTFE Original 1/2\" inch 10 meter Pelindung Drat Kran & Fitting Anti Kebocoran Aman Berkualitas Premium",
+            "englishDescription": "SUTAA brand PTFE seal tape, 1/2 inch × 10m",
+            "sellerName": "Selangpedia",
+            "marketplace": "tokopedia",
+            "priceIdr": 2999,
+            "retrievedAt": "2026-12-02T12:30:00Z",
+            "specs": {
+              "width_mm": 12,
+              "length_m": 10,
+              "material": "PTFE",
+              "brandModel": "SUTAA"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "COMPARABLE_ALTERNATIVE"
+          },
+          {
+            "directListingUrl": "https://www.tokopedia.com/bombax/seal-tape-pipa-air-isolasi-solasi-solatip-seltip-kran-pipa-drat-baut-1731143098580371119",
+            "originalTitle": "Seal Tape Pipa Air Isolasi Solasi Solatip Seltip Kran Pipa Drat Baut",
+            "englishDescription": "PTFE seal tape 12mm × 0.075mm × 10m, water-leak sealant",
+            "sellerName": "bombaxstore",
+            "marketplace": "tokopedia",
+            "priceIdr": 5000,
+            "retrievedAt": "2026-12-02T12:30:00Z",
+            "specs": {
+              "width_mm": 12,
+              "length_m": 10,
+              "thickness_mm": 0.075,
+              "material": "PTFE"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "COMPARABLE_ALTERNATIVE"
+          }
+        ]
+      },
+      "shopee_mall": {
+        "primary": {
+          "directListingUrl": "https://shopee.co.id/Seal-Tape-PTFE-1-2-Inch-x-10-Meter-Sealtape-Selotip-12-mm-Isolasi-Kran-Pipa-1-Pack-i.534692685.25852753753",
+          "originalTitle": "Seal Tape PTFE 1/2 Inch x 10 Meter Sealtape Selotip 12 mm Isolasi Kran Pipa 1 Pack",
+          "englishDescription": "PTFE seal tape 12mm × 10m, 1-pack (Shopee listing — Mall status not confirmed from snippet)",
+          "sellerName": null,
+          "marketplace": "shopee_mall",
+          "priceIdr": 74958,
+          "priceWas": 144150,
+          "retrievedAt": "2026-12-02T12:30:00Z",
+          "specs": {
+            "width_mm": 12,
+            "length_m": 10,
+            "material": "PTFE"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "mallStatusConfirmed": false,
+          "notes": "Per sealed doctrine, Mall status not assumed from snippet — requires live confirmation.",
+          "matchClassification": "COMPARABLE_ALTERNATIVE"
+        },
+        "alternatives": []
+      },
+      "amazon_uk": {
+        "primary": {
+          "directListingUrl": "https://www.amazon.co.uk/Water-Plumbers-Teflon-Thread-0-075mm/dp/B00FEPESHM",
+          "originalTitle": "Bisan Water Plumbers Teflon White PTFE Tape Thread Seal Leak Fix 10m x 12mm x 0.075mm",
+          "englishDescription": "Bisan PTFE thread seal tape 10m × 12mm × 0.075mm, white, 1 roll",
+          "sellerName": null,
+          "marketplace": "amazon_uk",
+          "priceGbp": 2.99,
+          "retrievedAt": "2026-12-02T12:30:00Z",
+          "specs": {
+            "width_mm": 12,
+            "length_m": 10,
+            "thickness_mm": 0.075,
+            "material": "PTFE",
+            "colour": "white",
+            "brandModel": "Bisan"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": []
+      },
+      "ebay_uk": {
+        "primary": {
+          "directListingUrl": "https://www.ebay.co.uk/itm/235873642888",
+          "originalTitle": "White PTFE Tape 12mmx10m Plumbing Tape Plumbers Tape",
+          "englishDescription": "White PTFE tape, 12mm × 10m, single roll",
+          "sellerName": null,
+          "marketplace": "ebay_uk",
+          "priceGbp": 2.73,
+          "retrievedAt": "2026-12-02T12:30:00Z",
+          "specs": {
+            "width_mm": 12,
+            "length_m": 10,
+            "material": "PTFE",
+            "colour": "white"
+          },
+          "packQuantity": 1,
+          "stock": {
+            "inStock": null
+          },
+          "ratings": {
+            "averageOutOf5": null,
+            "count": null
+          },
+          "certificationClaim": null,
+          "certificationVerified": "not_verified",
+          "deliveryCopy": null,
+          "matchClassification": "EXACT_MATCH"
+        },
+        "alternatives": [
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/226678690364",
+            "originalTitle": "PTFE Teflon Threaded Sealing Tape Adhesive Plumbers Water Tight 10m x 12mm WRAS",
+            "englishDescription": "WRAS-approved PTFE sealing tape, 10m × 12mm, £1.69 ea when buying 4+",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 1.69,
+            "priceNote": "£1.69 each when buying 4+",
+            "retrievedAt": "2026-12-02T12:30:00Z",
+            "specs": {
+              "width_mm": 12,
+              "length_m": 10,
+              "material": "PTFE"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": "WRAS approved",
+            "certificationVerified": "claim_only",
+            "deliveryCopy": null,
+            "matchClassification": "COMPARABLE_ALTERNATIVE"
+          },
+          {
+            "directListingUrl": "https://www.ebay.co.uk/itm/257012139658",
+            "originalTitle": "PTFE Thread Seal Tape 10m x 12mm White Plumbers Tape for Leak-Proof Pipe Sealing",
+            "englishDescription": "PTFE thread seal tape 10m × 12mm white, 1 roll",
+            "sellerName": null,
+            "marketplace": "ebay_uk",
+            "priceGbp": 4.95,
+            "retrievedAt": "2026-12-02T12:30:00Z",
+            "specs": {
+              "width_mm": 12,
+              "length_m": 10,
+              "material": "PTFE",
+              "colour": "white"
+            },
+            "packQuantity": 1,
+            "stock": {
+              "inStock": null
+            },
+            "ratings": {
+              "averageOutOf5": null,
+              "count": null
+            },
+            "certificationClaim": null,
+            "certificationVerified": "not_verified",
+            "deliveryCopy": null,
+            "matchClassification": "EXACT_MATCH"
+          }
+        ]
+      }
+    }
+  }
+}
