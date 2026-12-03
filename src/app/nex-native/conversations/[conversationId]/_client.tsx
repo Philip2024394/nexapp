@@ -46,6 +46,13 @@ import {
 // hydration-mismatch root cause without forcing en-US on Indonesian
 // users.
 import { useLang } from "@/lib/nex/i18n/I18nProvider";
+// Owner directive 2026-12-02 · admin-only supplier button rendered
+// inline next to product-attachment bubbles when the viewer is the
+// merchant side of the conversation. The button component is already
+// sealed for its MISSING / DEAD / UNKNOWN / VERIFIED states and
+// enforces external-link safety (target=_blank, rel=noopener noreferrer
+// nofollow) plus the two-step confirm pattern.
+import { SupplierSourceButton } from "@/components/nex-native/hq/supplier-source-button";
 
 const BIZ_CATEGORY_ICON: Record<string, string> = {
   "product-brand": "👜",
@@ -145,6 +152,22 @@ interface Props {
   // foreign shop). Client paints a soft explainer so the customer
   // knows the context card didn't materialise · they can still chat.
   readonly productResolutionFailed?: boolean;
+  // Owner directive 2026-12-02 · supplier panel admin-only payload.
+  // Server-side filled ONLY when viewerSide === "business" so the
+  // buyer-side payload is always {}. Keyed by product id (not sku) ·
+  // the client renders the supplier button inline next to each product
+  // bubble whose id is present as a key here.
+  readonly adminSupplierSourcesByProductId?: Record<
+    string,
+    {
+      readonly sku: string;
+      readonly productUuid: string | null;
+      readonly supplierName: string | null;
+      readonly supplierUrl: string | null;
+      readonly evidenceStatus: "VERIFIED" | "MISSING" | "DEAD" | "UNKNOWN";
+      readonly brandHint: string | null;
+    }
+  >;
 }
 
 type MessageRow = Props["initialMessages"][number];
@@ -171,6 +194,7 @@ export function BusinessConversationClient({
   // chips) that may mount on this surface later.
   scannedAccountId: _scannedAccountId,
   viewerAccountId: _viewerAccountId,
+  adminSupplierSourcesByProductId = {},
 }: Props): React.JSX.Element {
   const router = useRouter();
   // Phase B.7 · NEX Universal Locale Foundation · the resolved
@@ -789,12 +813,34 @@ export function BusinessConversationClient({
                 }}
               >
                 {isProductCard && productEnvelope ? (
-                  <ProductCardBubble
-                    name={productEnvelope.name ?? "Product"}
-                    pricePence={productEnvelope.price_pence ?? 0}
-                    currency={productEnvelope.currency ?? "IDR"}
-                    imageUrl={productEnvelope.image_url ?? null}
-                  />
+                  <>
+                    <ProductCardBubble
+                      name={productEnvelope.name ?? "Product"}
+                      pricePence={productEnvelope.price_pence ?? 0}
+                      currency={productEnvelope.currency ?? "IDR"}
+                      imageUrl={productEnvelope.image_url ?? null}
+                    />
+                    {/* Owner directive 2026-12-02 · admin-only supplier
+                        panel beneath the product bubble. Renders only
+                        for the merchant/admin side of the conversation
+                        AND only when a supplier record is present for
+                        this product. Buyer-side never receives entries
+                        (the server loader skips the map build when
+                        viewerSide !== "business"). */}
+                    {viewerSide === "business" &&
+                    productEnvelope.product_id &&
+                    adminSupplierSourcesByProductId[
+                      productEnvelope.product_id
+                    ] ? (
+                      <AdminSupplierPanel
+                        record={
+                          adminSupplierSourcesByProductId[
+                            productEnvelope.product_id
+                          ]
+                        }
+                      />
+                    ) : null}
+                  </>
                 ) : m.attachment_type === "product" ? (
                   // Encrypted product share · we can't decrypt the
                   // product envelope on this device · render a muted
@@ -1463,6 +1509,77 @@ function ProductCardBubble({
         <div style={{ fontSize: 12, opacity: 0.8 }}>
           {currency} {displayPrice}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Admin supplier panel (admin-only · beneath product bubble) ─────
+//
+// Owner directive 2026-12-02 · when a buyer enquires about a product
+// through X-Rated Chat, the merchant/admin side of the conversation
+// gets a one-click "Open supplier page" button inline with the product
+// bubble. The server loader (page.tsx) populates
+// `adminSupplierSourcesByProductId` ONLY when viewerSide === "business"
+// so the buyer-side payload is always empty — no supplier info can
+// reach the buyer. This component is mounted inside the message render
+// loop gated on `viewerSide === "business"` plus a map hit.
+//
+// Reuses the sealed `SupplierSourceButton` client component so the
+// MISSING / DEAD / UNKNOWN states render identically to the HQ shop
+// card. Status text (supplier name + evidence state) is shown as a
+// short caption above the button so the admin knows which source the
+// link points at.
+function AdminSupplierPanel({
+  record,
+}: {
+  record: {
+    readonly sku: string;
+    readonly productUuid: string | null;
+    readonly supplierName: string | null;
+    readonly supplierUrl: string | null;
+    readonly evidenceStatus: "VERIFIED" | "MISSING" | "DEAD" | "UNKNOWN";
+    readonly brandHint: string | null;
+  };
+}): React.JSX.Element {
+  // Caption line · admin sees supplier name (if any) + evidence status.
+  // Never shown to a buyer because this component only renders for the
+  // merchant side.
+  const captionBits: string[] = [];
+  if (record.supplierName) captionBits.push(record.supplierName);
+  captionBits.push(record.evidenceStatus.toLowerCase());
+  return (
+    <div
+      data-nex-admin-supplier-panel
+      style={{
+        marginTop: 4,
+        marginBottom: 2,
+        padding: "6px 8px",
+        borderRadius: 8,
+        background: "rgba(198,161,91,0.08)",
+        border: "1px dashed rgba(198,161,91,0.5)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+        fontSize: 11,
+      }}
+    >
+      <div
+        style={{
+          fontSize: 10,
+          opacity: 0.85,
+          letterSpacing: 0.3,
+          textTransform: "uppercase",
+          fontWeight: 700,
+        }}
+      >
+        Admin only · supplier
+      </div>
+      <div style={{ opacity: 0.85 }}>
+        {record.sku} · {captionBits.join(" · ")}
+      </div>
+      <div>
+        <SupplierSourceButton sku={record.sku} record={record} compact />
       </div>
     </div>
   );

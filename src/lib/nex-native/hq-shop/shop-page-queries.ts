@@ -22,6 +22,12 @@
 import "server-only";
 import { nexSupabaseAdmin } from "../supabase-admin";
 import { NEX_HQ_SENTINEL_ACCOUNT_ID } from "../hq-direct-channel/hq-direct-service";
+import { parseCompetitorResearch } from "../competitor-research/parse";
+import type { CompetitorResearch } from "../competitor-research/types";
+import { parseLandedCost } from "../landed-cost/parse";
+import type { LandedCostRecord } from "../landed-cost/types";
+import { parseBulkPricingIntel } from "../bulk-pricing-intel/parse";
+import type { BulkPricingIntel } from "../bulk-pricing-intel/types";
 
 const UUID_SHAPE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -90,6 +96,184 @@ export async function fetchTopViewedProducts(
     productName: nameMap.get(productId) ?? null,
     views,
   }));
+}
+
+/** Return a Map<productId, viewCount> for every product in a shop that
+ *  has at least one non-bot page view in the window. Products with zero
+ *  views are simply absent from the map (callers render `0` or a dash).
+ *  Default window 30 days, matches fetchTopViewedProducts for parity.
+ *  Pre-migration-303 returns an empty map.
+ *
+ *  Owner directive 2026-12-02 Cycle 7 · the dedicated HQ products page
+ *  needs a per-card traffic badge for ALL products (not just top-N), so
+ *  this unbounded-by-rank helper is separate from fetchTopViewedProducts. */
+export async function fetchAllProductViewCounts(
+  businessId: string,
+  opts: { readonly days?: number } = {},
+): Promise<ReadonlyMap<string, number>> {
+  const empty: ReadonlyMap<string, number> = new Map();
+  if (!UUID_SHAPE.test(businessId)) return empty;
+  const days = Math.max(1, Math.min(opts.days ?? 30, 365));
+  const since = new Date(
+    Date.now() - days * 24 * 60 * 60 * 1000,
+  ).toISOString();
+
+  const { data, error } = await nexSupabaseAdmin
+    .from("nex_page_view")
+    .select("product_id")
+    .eq("business_id", businessId)
+    .eq("page_type", "product")
+    .eq("bot_likely", false)
+    .gte("viewed_at", since)
+    .not("product_id", "is", null)
+    .limit(50_000);
+  if (error || !data) return empty;
+
+  const counts = new Map<string, number>();
+  for (const r of data as Array<{ product_id: string | null }>) {
+    if (!r.product_id) continue;
+    counts.set(r.product_id, (counts.get(r.product_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+// ─── All shop products (status-agnostic) ────────────────────────────
+//
+// Owner directive 2026-12-02 Step 3: "HQ product-management area must
+// let administrators open the live customer-facing product page via
+// actual URL · inspect main image + full gallery · check title,
+// description, specifications, category · check pricing, variants,
+// stock · identify exact product when customer asks."
+//
+// The top-viewed panel only lists products with view activity. This
+// helper returns ALL products for a shop (including drafts + archived)
+// so the admin can click View Listing on any of them. Service-role
+// read; caller MUST HQ-gate before calling.
+
+export interface ShopProductRow {
+  readonly id: string;
+  readonly name: string | null;
+  readonly sku: string | null;
+  readonly status: "draft" | "live" | "archived";
+  readonly pricePence: number | null;
+  readonly currency: string | null;
+  readonly departmentId: string | null;
+  readonly categoryId: string | null;
+  /** Owner directive 2026-12-02 Cycle 6+ Phase E · current
+   *  nex_product_section the product is filed under (customer-facing
+   *  shop category). Null when the product is unassigned. Used by the
+   *  HQ Admin Details category-move dropdown. */
+  readonly sectionId: string | null;
+  readonly stockStatus: string | null;
+  readonly imageUrl: string | null;
+  readonly isPilot: boolean;
+  readonly createdAt: string | null;
+  /** Owner directive 2026-12-02 Step 4 · HQ-only reference to the
+   *  internal supplier research record (NEVER a customer-facing URL).
+   *  Pulled from `spec.__pilot.supplier_evidence_ref` when present.
+   *  Panel 2b renders this as a strictly-HQ "Supplier source · admin
+   *  only" chip in a visually distinct region from the ProductListingLink,
+   *  per the sealed contract at
+   *  `src/lib/nex-native/product-ui/view-listing-link.tsx:31-37`. */
+  readonly supplierEvidenceRef: string | null;
+  /** Admin-only competitor research record · parsed from
+   *  `spec.__competitor_research`. Always present (`EMPTY_RESEARCH`
+   *  placeholder when the admin hasn't researched this product yet)
+   *  so the UI never has to branch on existence. MUST NOT cross the
+   *  public boundary — stripped by
+   *  `scrubCompetitorResearchFromSpec`. */
+  readonly competitorResearch: CompetitorResearch;
+  /** Admin-only landed-cost + 45% markup recommendation · parsed from
+   *  `spec.__landed_cost` (rulebook Parts 7 + 8). Always present
+   *  (`EMPTY_LANDED_COST` placeholder when the admin hasn't recorded
+   *  costs yet) so the UI never has to branch on existence. MUST NOT
+   *  cross the public boundary — stripped by
+   *  `scrubLandedCostFromSpec`. The recommended price is advisory ·
+   *  the server action deliberately refuses to touch
+   *  `nex_product.price_pence`. */
+  readonly landedCost: LandedCostRecord;
+  /** Admin-only per-tier bulk pricing intelligence · parsed from
+   *  `spec.__bulk_pricing_intel` (Cycle 6 Phase C). Always present
+   *  (`EMPTY_BULK_PRICING_INTEL` placeholder when the admin hasn't
+   *  recorded tier intel yet). MUST NOT cross the public boundary —
+   *  stripped by `scrubBulkPricingIntelFromSpec`. Tiers carry per-
+   *  piece cost + markup + non-standard flag · the editor NEVER
+   *  mutates `price_pence` nor the buyer-facing wholesale tiers. */
+  readonly bulkPricingIntel: BulkPricingIntel;
+  /** Raw spec blob · needed at HQ render time so the search-URL
+   *  builder can pick disambiguating attributes (size, material,
+   *  etc.). Must stay inside HQ-gated surfaces only. */
+  readonly spec: Record<string, unknown> | null;
+}
+
+export async function fetchAllShopProductsForHq(
+  businessId: string,
+  opts: { readonly limit?: number } = {},
+): Promise<readonly ShopProductRow[]> {
+  if (!UUID_SHAPE.test(businessId)) return [];
+  const limit = Math.max(1, Math.min(opts.limit ?? 100, 500));
+
+  const { data, error } = await nexSupabaseAdmin
+    .from("nex_product")
+    .select(
+      "id, name, sku, status, price_pence, currency, department_id, category_id, section_id, stock_status, image_url, spec, created_at",
+    )
+    .eq("business_id", businessId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !data) return [];
+
+  type Raw = {
+    id: string;
+    name: string | null;
+    sku: string | null;
+    status: "draft" | "live" | "archived";
+    price_pence: number | null;
+    currency: string | null;
+    department_id: string | null;
+    category_id: string | null;
+    section_id: string | null;
+    stock_status: string | null;
+    image_url: string | null;
+    spec: Record<string, unknown> | null;
+    created_at: string | null;
+  };
+
+  return (data as Raw[]).map((r) => {
+    const pilotBlob =
+      r.spec &&
+      typeof r.spec === "object" &&
+      "__pilot" in r.spec &&
+      typeof (r.spec as Record<string, unknown>).__pilot === "object"
+        ? ((r.spec as Record<string, unknown>).__pilot as Record<string, unknown>)
+        : null;
+    const supplierRef =
+      pilotBlob &&
+      typeof pilotBlob.supplier_evidence_ref === "string" &&
+      pilotBlob.supplier_evidence_ref.length > 0
+        ? (pilotBlob.supplier_evidence_ref as string)
+        : null;
+    return {
+      id: r.id,
+      name: r.name,
+      sku: r.sku,
+      status: r.status,
+      pricePence: r.price_pence,
+      currency: r.currency,
+      departmentId: r.department_id,
+      categoryId: r.category_id,
+      sectionId: r.section_id,
+      stockStatus: r.stock_status,
+      imageUrl: r.image_url,
+      isPilot: pilotBlob != null,
+      createdAt: r.created_at,
+      supplierEvidenceRef: supplierRef,
+      competitorResearch: parseCompetitorResearch(r.spec),
+      landedCost: parseLandedCost(r.spec),
+      bulkPricingIntel: parseBulkPricingIntel(r.spec),
+      spec: r.spec,
+    };
+  });
 }
 
 // ─── Shop contacts (counterparties) ─────────────────────────────────

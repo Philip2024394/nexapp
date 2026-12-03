@@ -23,3 +23,9 @@ export {
   formatProductRefNumber,
 } from "./ref-badge";
 export type { ProductRefBadgeProps } from "./ref-badge";
+
+export { ProductListingLink } from "./view-listing-link";
+export type {
+  ProductListingLinkProps,
+  ProductListingLinkStatus,
+} from "./view-listing-link";

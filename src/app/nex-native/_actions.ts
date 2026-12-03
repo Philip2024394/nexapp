@@ -76,6 +76,14 @@ import {
   isSubmittedLocalQuoteAuthentic,
 } from "@/lib/nex-native/delivery/local-delivery-quote";
 import type { LocalRadiusEntryT } from "@/lib/nex-native/catalogue/delivery-spec";
+// Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+// server-side verification imports. The cart submission reader uses
+// these to re-derive the authoritative tier against the product's
+// approved landed cost and refuses to trust the client's claimed
+// unit / total price. A tampered client that lowers the price is
+// hard-rejected at the ITEM_VERIFY_ERROR boundary.
+import { parseLandedCost } from "@/lib/nex-native/landed-cost/parse";
+import { verifyMultiBuyLine } from "@/lib/nex-native/multi-buy/verify";
 // 2026-10-27 · admin-tier action code at lines ~6934 / 6939 / 6977 /
 // 7815 uses the NEX-native service-role client directly for auth
 // listing + nex_account updates. The import had been dropped; four
@@ -3475,6 +3483,17 @@ export async function sendCartOrderAction(
     // Price always starts at 0 · the authoritative lookup below sets
     // it · we never read it.price_pence from the client payload.
     let price = 0;
+    // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+    // frozen tier snapshot hoisted to the loop body so it is readable
+    // when we build the `items.push` record below. Stays null for menu
+    // items and for products with no claimed / approved multi-buy tier.
+    let frozenMultiBuy: {
+      readonly tierQuantity: 1 | 3 | 10;
+      readonly markupBps: number;
+      readonly unitPricePence: number;
+      readonly totalPricePence: number;
+      readonly approvedAt: string;
+    } | null = null;
     if (kind === "product") {
       let product;
       try {
@@ -3496,6 +3515,103 @@ export async function sendCartOrderAction(
         redirect("/nex-native/cart?send_error=" + ITEM_VERIFY_ERROR);
       }
       price = product.price_pence;
+
+      // Lane F · F-A · classify this product's delivery kind from the
+      // (continued below after the multi-buy verification block so the
+      //  delivery classifier still runs when a multi-buy tier applies.)
+      // ------------------------------------------------------------
+      // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine
+      // ------------------------------------------------------------
+      // When the product has an APPROVED landed cost AND the client
+      // sent a multi-buy claim, re-derive the authoritative tier
+      // against that cost and:
+      //   (a) REFUSE the submit if the claim mismatches the server-
+      //       derived tier (TIER_MISMATCH · UNIT_PRICE_MISMATCH ·
+      //       TOTAL_PRICE_MISMATCH · MARKUP_MISMATCH) · tampering
+      //       detection is hard-reject at ITEM_VERIFY_ERROR.
+      //   (b) OVERRIDE `price` with the verifier's authoritative
+      //       unit price so the subtotal below and the order-line
+      //       snapshot that leaves this loop both carry the agreed
+      //       tier price · NOT the product's base `price_pence`.
+      //   (c) Carry the FROZEN tier fields onto the item so the
+      //       encrypted order plaintext preserves the agreed price.
+      //
+      // When landed cost is PROVISIONAL / absent AND the client
+      // claimed a multi-buy tier we hard-reject · a client must not
+      // be able to invent a tier price for a product whose cost the
+      // owner has not sealed yet.
+      //
+      // When neither side mentions multi-buy (menu items + legacy
+      // flat-price products) this block is a NO-OP · the loop falls
+      // through unchanged.
+      const claimsMultiBuy =
+        it.multi_buy_tier_quantity !== undefined ||
+        it.multi_buy_unit_price_pence !== undefined ||
+        it.multi_buy_total_price_pence !== undefined ||
+        it.multi_buy_markup_bps !== undefined ||
+        it.multi_buy_status !== undefined;
+      if (claimsMultiBuy) {
+        const landed = parseLandedCost(product.spec ?? null);
+        const approvedUnitCostPence =
+          landed.isProvisional === false &&
+          typeof landed.landedUnitCostPence === "number" &&
+          landed.landedUnitCostPence > 0
+            ? landed.landedUnitCostPence
+            : null;
+        const narrowPositiveInt = (x: unknown): number | undefined => {
+          if (typeof x !== "number") return undefined;
+          if (!Number.isFinite(x)) return undefined;
+          if (!Number.isInteger(x)) return undefined;
+          if (x <= 0) return undefined;
+          return x;
+        };
+        const narrowTierQuantity = (
+          x: unknown,
+        ): 1 | 3 | 10 | undefined => {
+          if (x === 1 || x === 3 || x === 10) return x;
+          return undefined;
+        };
+        const verified = verifyMultiBuyLine(
+          approvedUnitCostPence,
+          {
+            quantity,
+            tierQuantity: narrowTierQuantity(it.multi_buy_tier_quantity),
+            markupBps: narrowPositiveInt(it.multi_buy_markup_bps),
+            unitPricePence: narrowPositiveInt(it.multi_buy_unit_price_pence),
+            totalPricePence: narrowPositiveInt(
+              it.multi_buy_total_price_pence,
+            ),
+          },
+          new Date(),
+        );
+        if (!verified.ok) {
+          // Any failure (COST_PENDING · INVALID_QUANTITY · TIER_MISMATCH
+          // · *_MISMATCH · NO_TIER_FOR_QUANTITY) refuses the submit.
+          // A COST_PENDING refusal for a client that claimed a tier
+          // price without the owner having sealed the cost is the
+          // intended defence · prevents a tampered client inventing
+          // a Buy-N price before the owner approved the cost.
+          console.warn(
+            "[cart-order] multi-buy verification failed",
+            id.slice(0, 8),
+            verified.reason,
+          );
+          redirect("/nex-native/cart?send_error=" + ITEM_VERIFY_ERROR);
+        }
+        // Verifier returned authoritative tier · use its numbers.
+        // `approvedAt` is captured HERE (server submit time) rather
+        // than the compute-time timestamp on the quote · this is the
+        // instant the owner's shop locked the agreed price for THIS
+        // order, which is what the order record needs for audit.
+        price = verified.unitPricePence;
+        frozenMultiBuy = {
+          tierQuantity: verified.authoritativeTier.quantity,
+          markupBps: verified.authoritativeTier.markupBps,
+          unitPricePence: verified.unitPricePence,
+          totalPricePence: verified.totalPricePence,
+          approvedAt: new Date().toISOString(),
+        };
+      }
 
       // Lane F · F-A · classify this product's delivery kind from the
       // sealed `spec.__delivery.local.radii` shape. Non-empty radii →
@@ -3617,6 +3733,22 @@ export async function sendCartOrderAction(
       perks_note: perksNote,
       note,
       image_url: imageUrl,
+      // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine
+      // · thread the SERVER-VERIFIED tier snapshot through to the
+      // order record. Values came from `verifyMultiBuyLine` above ·
+      // never from the client's claim. Spread-only when a tier was
+      // resolved · menu items + flat-price products leave these
+      // fields absent so the legacy shape is preserved.
+      ...(frozenMultiBuy
+        ? {
+            multi_buy_tier_quantity: frozenMultiBuy.tierQuantity,
+            multi_buy_markup_bps: frozenMultiBuy.markupBps,
+            multi_buy_unit_price_pence: frozenMultiBuy.unitPricePence,
+            multi_buy_total_price_pence: frozenMultiBuy.totalPricePence,
+            multi_buy_approved_at: frozenMultiBuy.approvedAt,
+            multi_buy_status: "READY" as const,
+          }
+        : {}),
     });
     subtotal += price * quantity;
   }

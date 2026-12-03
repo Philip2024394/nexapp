@@ -67,6 +67,17 @@ export interface EncryptedCartOrderInput {
     readonly quantity: number;
     readonly image_url: string | null;
     readonly variants: ReadonlyArray<string>;
+    /** Universal multi-buy snapshot (owner-sealed 2026-12-03). Frozen
+     *  at add-to-cart time · verified server-side against the DB
+     *  approved cost before the order is written. Optional so menu
+     *  items and legacy flat-price products keep sending the same
+     *  shape unchanged. */
+    readonly multi_buy_tier_quantity?: 1 | 3 | 10;
+    readonly multi_buy_markup_bps?: number;
+    readonly multi_buy_unit_price_pence?: number;
+    readonly multi_buy_total_price_pence?: number;
+    readonly multi_buy_approved_at?: string;
+    readonly multi_buy_status?: "READY" | "COST_PENDING";
   }>;
   /** Buyer identity · name + email are REQUIRED. */
   readonly buyer: {
@@ -227,6 +238,27 @@ export async function sendEncryptedCartOrder(
       quantity: it.quantity,
       image_url: it.image_url,
       variants: [...it.variants],
+      // Universal multi-buy snapshot · owner-sealed 2026-12-03. The
+      // encrypted plaintext IS the authoritative merchant record of
+      // the order. Freezing the tier metadata here guarantees that
+      // "changing a product's price later must not change an existing
+      // customer's order" (owner directive). Server-side validation
+      // in sendCartOrderAction rejects the whole submit before this
+      // body is encrypted if the snapshot doesn't match the DB
+      // approved cost, so the client cannot slip a tampered price
+      // past the gate.
+      ...(it.multi_buy_tier_quantity !== undefined
+        ? {
+            multi_buy_tier_quantity: it.multi_buy_tier_quantity,
+            multi_buy_markup_bps: it.multi_buy_markup_bps ?? null,
+            multi_buy_unit_price_pence:
+              it.multi_buy_unit_price_pence ?? null,
+            multi_buy_total_price_pence:
+              it.multi_buy_total_price_pence ?? null,
+            multi_buy_approved_at: it.multi_buy_approved_at ?? null,
+            multi_buy_status: it.multi_buy_status ?? null,
+          }
+        : {}),
     })),
     subtotal_pence: subtotalPence,
     item_count: itemCount,

@@ -68,6 +68,7 @@ const GROUP_HEAD_COLOR = "rgba(15, 23, 42, 0.55)";
 // entries still render tidily.
 const DEFAULT_GROUP_FOR_LABEL: Readonly<Record<string, string>> = {
   "Item Ref #": "Identification",
+  Availability: "Identification",
   Condition: "Identification",
   Origin: "Identification",
   Brand: "Identification",

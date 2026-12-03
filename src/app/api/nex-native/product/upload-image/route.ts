@@ -28,6 +28,7 @@
 
 import { NextResponse } from "next/server";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
+import { isAdminSession } from "@/lib/nex-native/app/admin";
 import { listBusinessesByOwner } from "@/lib/nex-native/business-service";
 import { uploadProductImage } from "@/lib/nex-native/product-service";
 import {
@@ -107,7 +108,10 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  // Ownership gate.
+  // Ownership gate · merchant-owner OR NEX HQ admin (NEX_ADMIN_EMAILS).
+  // Owner directive 2026-12-02 · HQ admin must be able to upload for any
+  // business catalogue (e.g. X-Rated Belts owner editing from HQ).
+  const isHqAdmin = isAdminSession(session);
   let ownedIds: ReadonlySet<string>;
   try {
     const raw = await listBusinessesByOwner(session.account.id);
@@ -118,7 +122,7 @@ export async function POST(req: Request): Promise<Response> {
       { status: 500 },
     );
   }
-  if (!ownedIds.has(businessId)) {
+  if (!ownedIds.has(businessId) && !isHqAdmin) {
     return NextResponse.json({ ok: false, code: "business-not-owned" }, { status: 403 });
   }
 

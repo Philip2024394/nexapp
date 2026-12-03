@@ -44,6 +44,7 @@ import {
   fetchTopViewedProducts,
   fetchShopContactsMetadata,
   fetchShopMessageInboxMeta,
+  fetchAllShopProductsForHq,
 } from "@/lib/nex-native/hq-shop/shop-page-queries";
 import {
   ShopFounderComposer,
@@ -89,13 +90,18 @@ export default async function HqShopPage({
   // 3. Parallel reads · analytics + contacts + inbox metadata + top
   //    products. Each helper is tolerant of missing tables / RLS by
   //    returning an empty result instead of throwing.
-  const [hourly, summary, topProducts, contacts, inbox] = await Promise.all([
+  const [hourly, summary, topProducts, allProducts, contacts, inbox] = await Promise.all([
     fetchBusinessHourlyBuckets(shop.id, { hours: 24 }),
     fetchBusinessPageViewSummary(shop.id, { days: 30 }),
     fetchTopViewedProducts(shop.id, { days: 30, limit: 10 }),
+    fetchAllShopProductsForHq(shop.id, { limit: 100 }),
     fetchShopContactsMetadata(shop.owner_account_id, { limit: 100 }),
     fetchShopMessageInboxMeta(shop.id, { limit: 50 }),
   ]);
+
+  // Cycle 7 · supplier source records are only needed where product
+  // cards render; that moved to `/nex-native/hq/shops/[slug]/products`.
+  // The overview page no longer needs them.
 
   const hourlyPoints: readonly HourlyPoint[] = hourly.map((b) => ({
     hourIso: b.hourIso,
@@ -283,6 +289,66 @@ export default async function HqShopPage({
               ))}
             </ol>
           )}
+        </Panel>
+
+        {/* Panel 2b · Product catalogue · owner directive 2026-12-02
+            Cycle 7: product cards moved to their OWN dedicated page
+            `/nex-native/hq/shops/[slug]/products` so they render at
+            full width (4 across on desktop) instead of being crammed
+            into one of this page's grid columns. Overview keeps a
+            summary + link so an admin on this page has a one-click
+            jump to the catalogue. */}
+        <Panel
+          title="Product catalogue"
+          subtitle="Dedicated page · clear 4-across cards · search · edit · research"
+          dataAttr="data-nex-hq-shop-panel-products-link"
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 10,
+            }}
+          >
+            <div style={{ fontSize: 13, color: INK }}>
+              <div
+                style={{
+                  fontWeight: 800,
+                  fontSize: 22,
+                  color: ACCENT,
+                  letterSpacing: "0.02em",
+                }}
+                data-nex-hq-shop-products-total
+              >
+                {allProducts.length}
+              </div>
+              <div
+                style={{ fontSize: 11, color: INK_MUTED, marginTop: 2 }}
+              >
+                Products in this shop (all statuses)
+              </div>
+            </div>
+            <Link
+              href={`/nex-native/hq/shops/${encodeURIComponent(shop.slug)}/products`}
+              data-nex-hq-shop-products-open
+              style={{
+                padding: "10px 16px",
+                borderRadius: 10,
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                background: ACCENT,
+                color: "#07152A",
+                textDecoration: "none",
+                boxShadow: "0 2px 6px rgba(0,175,255,0.35)",
+              }}
+            >
+              Open product catalogue →
+            </Link>
+          </div>
         </Panel>
 
         {/* Panel 3 · Inbox metadata */}

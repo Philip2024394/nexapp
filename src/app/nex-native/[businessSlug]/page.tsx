@@ -28,6 +28,17 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import * as businessService from "@/lib/nex-native/business-service";
 import { extractColors } from "@/lib/nex-native/catalogue/colors-spec";
+// Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+// storefront grid chip. Compute the Buy-1/3/10 ladder server-side
+// from the admin-only `__landed_cost` substrate, pick the DEEPEST
+// READY tier (prefer Buy 10 · fall back to Buy 3) and pass just the
+// public fields down to CoverProductCard. The scrub via
+// `toPublicMultiBuyQuote` keeps the approved unit cost + gross profit
+// off the public payload.
+import { parseLandedCost } from "@/lib/nex-native/landed-cost/parse";
+import { computeMultiBuyQuote } from "@/lib/nex-native/multi-buy/compute";
+import { toPublicMultiBuyQuote } from "@/lib/nex-native/multi-buy/public";
+import { MULTI_BUY_STATUS } from "@/lib/nex-native/multi-buy/types";
 // Owner directive 2026-11-13 · the public shop country flag was
 // hard-coded to "IE" so Indonesian shops (Rosa / Tri) rendered with
 // the 🇮🇪 flag. Load the owner account so we can read their
@@ -364,6 +375,10 @@ export default async function PublicShopPage({
   // the index-0 card) renders its own image instead of being
   // clobbered by the belt placeholder. XRTB-001 still has image_url
   // NULL so it continues to pick up the branded placeholder.
+  // Owner-sealed 2026-12-03 · computed once per page load. Pure
+  // function · same cost in = same tiers out. Non-X-Rated products
+  // without `__landed_cost` resolve to `null` and skip the chip.
+  const now = new Date();
   const coverProducts: CoverProduct[] = products.map((p, index) => ({
     id: p.id,
     slug: null,
@@ -399,6 +414,35 @@ export default async function PublicShopPage({
         return ["#6B1E2C", "#4B2E1F", "#0A0A0A", "#B48A5E"];
       }
       return undefined;
+    })(),
+    // Owner-sealed 2026-12-03 · deepest READY tier for the compact
+    // storefront chip. Parse admin-only `__landed_cost` substrate →
+    // require a non-provisional approved unit cost (no provisional
+    // chips rendered) → compute Buy-1/3/10 ladder → scrub via
+    // `toPublicMultiBuyQuote` → pick Buy 10 when present, else Buy 3,
+    // else null (Buy 1 alone means no savings worth advertising).
+    multiBuyBestTier: (() => {
+      const landed = parseLandedCost(p.spec ?? null);
+      const approvedUnitCostPence =
+        landed.isProvisional === false &&
+        typeof landed.landedUnitCostPence === "number" &&
+        landed.landedUnitCostPence > 0
+          ? landed.landedUnitCostPence
+          : null;
+      if (approvedUnitCostPence === null) return null;
+      const quote = toPublicMultiBuyQuote(
+        computeMultiBuyQuote(approvedUnitCostPence, now),
+      );
+      if (quote.status !== MULTI_BUY_STATUS.READY) return null;
+      const buy10 = quote.tiers.find((t) => t.quantity === 10);
+      const buy3 = quote.tiers.find((t) => t.quantity === 3);
+      const best = buy10 ?? buy3 ?? null;
+      if (!best) return null;
+      return {
+        quantity: best.quantity as 3 | 10,
+        unitPricePence: best.unitPricePence,
+        savingVsBuy1Bps: best.savingVsBuy1Bps,
+      };
     })(),
   }));
 

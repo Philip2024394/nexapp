@@ -79,6 +79,40 @@ const NAV: readonly NavItem[] = [
     glyph: "🗺",
     match: (p) => p.startsWith("/nex-native/hq/journey-map"),
   },
+  // Owner directive 2026-12-02 · pinned shortcut to the X-Rated Tool
+  // Belts admin surface so the admin can jump straight to the shop
+  // overview or the dedicated product catalogue without going via
+  // Members › Shops. Deliberately scoped to the one business slug —
+  // `_hq-nav.tsx:11-14` keeps dynamic `[params]` routes out of the
+  // generic nav; this is an explicit, named exception.
+  //
+  // Cycle 7 · promoted from a single leaf to a section so the new
+  // dedicated "Products" page has its own left-menu entry.
+  {
+    kind: "section",
+    key: "x-rated-tool-belts",
+    label: "X-Rated Belts",
+    glyph: "🛠",
+    homeHref: "/nex-native/hq/shops/x-rated-tool-belts",
+    match: (p) => p.startsWith("/nex-native/hq/shops/x-rated-tool-belts"),
+    children: [
+      {
+        kind: "leaf",
+        href: "/nex-native/hq/shops/x-rated-tool-belts",
+        label: "Overview",
+        match: (p) =>
+          p === "/nex-native/hq/shops/x-rated-tool-belts" ||
+          p === "/nex-native/hq/shops/x-rated-tool-belts/",
+      },
+      {
+        kind: "leaf",
+        href: "/nex-native/hq/shops/x-rated-tool-belts/products",
+        label: "Products",
+        match: (p) =>
+          p.startsWith("/nex-native/hq/shops/x-rated-tool-belts/products"),
+      },
+    ],
+  },
   {
     kind: "section",
     key: "founder-engineering",

@@ -20,6 +20,7 @@
 import { NextResponse } from "next/server";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { listBusinessesByOwner } from "@/lib/nex-native/business-service";
+import { isAdminSession } from "@/lib/nex-native/app/admin";
 import { uploadProductCoverVideo } from "@/lib/nex-native/product-service";
 import {
   guardUploadVideo,
@@ -59,6 +60,9 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ ok: false, code: "invalid-input", message: "file is required" }, { status: 400 });
   }
 
+  // Ownership gate · merchant-owner OR NEX HQ admin (NEX_ADMIN_EMAILS).
+  // Owner directive 2026-12-02 · HQ admin uploads for any catalogue.
+  const isHqAdmin = isAdminSession(session);
   let ownedIds: ReadonlySet<string>;
   try {
     const raw = await listBusinessesByOwner(session.account.id);
@@ -69,7 +73,7 @@ export async function POST(req: Request): Promise<Response> {
       { status: 500 },
     );
   }
-  if (!ownedIds.has(businessId)) {
+  if (!ownedIds.has(businessId) && !isHqAdmin) {
     return NextResponse.json({ ok: false, code: "business-not-owned" }, { status: 403 });
   }
 

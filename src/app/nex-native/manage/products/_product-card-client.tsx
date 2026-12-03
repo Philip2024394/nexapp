@@ -18,6 +18,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ProductListingLink } from "@/lib/nex-native/product-ui";
 
 export interface ProductCardViewModel {
   readonly id: string;
@@ -175,13 +176,22 @@ export function ProductCardClient({ product }: ProductCardClientProps): React.JS
           ) : null}
 
           {/* ─── Action row ─── */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: "auto" }}>
+          <div
+            style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: "auto" }}
+            data-nex-product-card-actions
+          >
             <Link
               href={`/nex-native/manage/products/${encodeURIComponent(product.id)}/edit`}
               style={pillLinkStyle(NEX.cyan)}
             >
               Edit
             </Link>
+
+            <ProductListingLink
+              productId={product.id}
+              status={product.status}
+              compact
+            />
 
             {product.status !== "archived" ? (
               <>

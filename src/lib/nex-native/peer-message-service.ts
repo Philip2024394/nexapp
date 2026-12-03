@@ -277,6 +277,21 @@ export interface NexPeerCartOrderItem {
   perks_note?: string | null;
   note: string | null;
   image_url: string | null;
+  /** Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+   *  frozen tier snapshot. The server-side verifier re-derives these
+   *  from the product's approved unit cost before writing the order ·
+   *  whatever lands here is AUTHORITATIVE and independent of any
+   *  later landed-cost / sell-price edits by the admin. The encrypted
+   *  peer-message body carries this snapshot forward so the buyer
+   *  and the shop owner both see the same agreed price in chat. All
+   *  fields are OPTIONAL · menu items and products without an
+   *  approved multi-buy quote keep the legacy flat-price shape. */
+  multi_buy_tier_quantity?: 1 | 3 | 10;
+  multi_buy_markup_bps?: number;
+  multi_buy_unit_price_pence?: number;
+  multi_buy_total_price_pence?: number;
+  multi_buy_approved_at?: string;
+  multi_buy_status?: "READY" | "COST_PENDING";
 }
 
 export interface NexPeerCartOrderDeliveryAddress {

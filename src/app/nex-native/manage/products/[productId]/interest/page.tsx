@@ -34,6 +34,8 @@ import { notFound, redirect } from "next/navigation";
 import { resolveSessionWithDevOverride as resolveNexAppSessionFromContext } from "@/lib/nex-native/app/dev-impersonation";
 import * as productService from "@/lib/nex-native/product-service";
 import { getPerProductInterestSummary } from "@/lib/nex-native/seller-insights/seller-insight-service";
+import { getSupplierSourceBySku } from "@/lib/nex-native/hq-shop/supplier-source-service";
+import { SupplierSourceButton } from "@/components/nex-native/hq/supplier-source-button";
 import { InterestDashboard } from "./_interest-dashboard";
 
 export const runtime = "nodejs";
@@ -104,11 +106,50 @@ export default async function ProductInterestPage({
     throw new Error("unreachable");
   }
 
+  // Owner directive 2026-12-02 (cycle 2) · shop owner sees the "Open
+  // supplier page" button on the buyer-interest surface so when a new
+  // customer order / enquiry lands they can jump straight to the
+  // supplier page this product was sourced from. Rendered in a server-
+  // component wrapper above the InterestDashboard so the component
+  // doesn't need prop plumbing.
+  const supplierRecord = await getSupplierSourceBySku(product.sku);
+
   return (
-    <InterestDashboard
-      productId={product.id}
-      productName={product.name}
-      summary={result.data}
-    />
+    <>
+      <div
+        data-nex-interest-supplier-header
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 8,
+          alignItems: "center",
+          padding: "10px 16px",
+          borderBottom: "1px solid rgba(139, 169, 209, 0.14)",
+          background: "rgba(5, 15, 30, 0.72)",
+        }}
+      >
+        <span
+          style={{
+            fontSize: 10,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: "#8BA9D1",
+            fontWeight: 700,
+          }}
+        >
+          Supplier source · admin only
+        </span>
+        <SupplierSourceButton
+          sku={product.sku}
+          record={supplierRecord}
+          compact
+        />
+      </div>
+      <InterestDashboard
+        productId={product.id}
+        productName={product.name}
+        summary={result.data}
+      />
+    </>
   );
 }

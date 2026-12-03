@@ -27,6 +27,8 @@ import { redirect } from "next/navigation";
 import { resolveSessionWithDevOverride as resolveNexAppSessionFromContext } from "@/lib/nex-native/app/dev-impersonation";
 import * as businessService from "@/lib/nex-native/business-service";
 import * as productService from "@/lib/nex-native/product-service";
+import { getSupplierSourcesForSkus } from "@/lib/nex-native/hq-shop/supplier-source-service";
+import { SupplierSourceButton } from "@/components/nex-native/hq/supplier-source-button";
 import { ProductCardClient, type ProductCardViewModel } from "./_product-card-client";
 
 export const runtime = "nodejs";
@@ -83,6 +85,14 @@ export default async function ManageProductsPage({
   // computed for the filter pills.
   const allProducts = await productService.listProductsByBusiness(business.id);
   const products = filter === "all" ? allProducts : allProducts.filter((p) => p.status === filter);
+
+  // Owner directive 2026-12-02 (cycle 2) · bulk-load supplier source
+  // records so each product card can expose the "Open supplier page"
+  // button to the shop owner. HQ-only data path · only the shop
+  // owner reaches this route (dispatcher + manage/layout gate above).
+  const supplierSources = await getSupplierSourcesForSkus(
+    products.map((p) => p.sku),
+  );
   const counts = {
     all: allProducts.length,
     live: allProducts.filter((p) => p.status === "live").length,
@@ -199,7 +209,33 @@ export default async function ManageProductsPage({
             }}
           >
             {products.map((product) => (
-              <ProductCardClient key={product.id} product={toCardVM(product)} />
+              <div
+                key={product.id}
+                data-nex-manage-product-row
+                data-nex-product-id={product.id}
+                style={{ display: "flex", flexDirection: "column", gap: 6 }}
+              >
+                <ProductCardClient product={toCardVM(product)} />
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    paddingLeft: 4,
+                    alignItems: "center",
+                  }}
+                >
+                  <SupplierSourceButton
+                    sku={product.sku}
+                    record={
+                      product.sku
+                        ? supplierSources.get(product.sku) ?? null
+                        : null
+                    }
+                    compact
+                  />
+                </div>
+              </div>
             ))}
           </div>
         )}

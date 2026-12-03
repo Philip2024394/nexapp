@@ -16,6 +16,12 @@ import {
   NEX_CART_STORAGE_KEY,
   type NexCartItem,
 } from "@/lib/nex-native/cart-types";
+import {
+  selectPublicTierForQuantity,
+  type PublicMultiBuyQuote,
+  type PublicMultiBuyTier,
+} from "@/lib/nex-native/multi-buy/public";
+import { MULTI_BUY_STATUS } from "@/lib/nex-native/multi-buy/types";
 
 export interface AddToCartItemInit {
   kind: "product" | "menu_item";
@@ -39,6 +45,14 @@ export interface AddToCartItemInit {
   perks?: string[];
   perks_note?: string | null;
   qty?: number;
+  /** Universal multi-buy · owner-sealed 2026-12-03. When the product
+   *  carries an approved landed cost, the server emits a public
+   *  (cost-scrubbed) three-tier quote. The button re-selects the
+   *  tier for the resulting line quantity (after dedupe bump) so a
+   *  2-unit line topped up by 3 flips from Buy 1 to Buy 3 cleanly ·
+   *  then freezes the matching unit price / total on the cart line.
+   *  Non-X-Rated products omit this and keep the flat `price_pence`. */
+  multi_buy_quote?: PublicMultiBuyQuote;
 }
 
 export function AddToCartButton({
@@ -144,10 +158,69 @@ export function AddToCartButton({
             .sort()
             .join("|")}` === tDedupeKey,
         );
+
+        // Universal multi-buy snapshot resolver (owner-sealed 2026-12-03).
+        // · When the caller passes a `multi_buy_quote`, re-derive the
+        //   tier against the FINAL line quantity (after dedupe bump),
+        //   then freeze the unit price + total matching that tier onto
+        //   the cart line. `price_pence` is set to the tier unit price
+        //   so the legacy `qty × price_pence` cart math continues to
+        //   produce the correct per-line subtotal unchanged.
+        // · When the quote is COST_PENDING, the add is REFUSED — we do
+        //   NOT silently fall back to any invented price. This matches
+        //   the HQ UI's "COST PENDING" chip and prevents a tampered /
+        //   stale client from completing a purchase at the old flat
+        //   price after an admin flipped the product to pending.
+        const existingQty =
+          tExistingIdx >= 0 ? arr[tExistingIdx]!.quantity || 1 : 0;
+        const finalQty = existingQty + tQtyToAdd;
+
+        let appliedTier: PublicMultiBuyTier | null = null;
+        if (t.multi_buy_quote) {
+          if (t.multi_buy_quote.status !== MULTI_BUY_STATUS.READY) {
+            // Refuse the entire add · caller shows COST PENDING in-UI.
+            throw new Error("MULTI_BUY_COST_PENDING");
+          }
+          appliedTier = selectPublicTierForQuantity(
+            t.multi_buy_quote,
+            finalQty,
+          );
+          if (appliedTier === null) {
+            throw new Error("MULTI_BUY_NO_TIER_FOR_QUANTITY");
+          }
+        }
+
+        const effectiveUnitPricePence =
+          appliedTier !== null ? appliedTier.unitPricePence : t.price_pence;
+        const effectiveTotalPricePence =
+          appliedTier !== null
+            ? appliedTier.unitPricePence * finalQty
+            : effectiveUnitPricePence * finalQty;
+
+        const multiBuySnapshot: Partial<NexCartItem> =
+          appliedTier !== null && t.multi_buy_quote
+            ? {
+                multi_buy_tier_quantity: appliedTier.quantity,
+                multi_buy_markup_bps: appliedTier.markupBps,
+                multi_buy_unit_price_pence: appliedTier.unitPricePence,
+                multi_buy_total_price_pence: effectiveTotalPricePence,
+                multi_buy_approved_at: t.multi_buy_quote.computedAt,
+                multi_buy_status: MULTI_BUY_STATUS.READY,
+              }
+            : {};
+
         if (tExistingIdx >= 0) {
           arr[tExistingIdx] = {
             ...arr[tExistingIdx]!,
-            quantity: (arr[tExistingIdx]!.quantity || 1) + tQtyToAdd,
+            quantity: finalQty,
+            // When a multi-buy tier applies, overwrite price_pence so
+            // the cart subtotal math reflects the new tier. For legacy
+            // flat-price lines we leave price_pence untouched · the
+            // existing per-unit price from the first add remains.
+            ...(appliedTier !== null
+              ? { price_pence: effectiveUnitPricePence }
+              : {}),
+            ...multiBuySnapshot,
           };
         } else {
           arr.push({
@@ -164,7 +237,7 @@ export function AddToCartButton({
             shop_lat: t.shop_lat ?? null,
             shop_lng: t.shop_lng ?? null,
             name: t.name,
-            price_pence: t.price_pence,
+            price_pence: effectiveUnitPricePence,
             currency: t.currency,
             image_url: t.image_url,
             quantity: tQtyToAdd,
@@ -173,6 +246,7 @@ export function AddToCartButton({
             perks_note: t.perks_note ?? null,
             note: null,
             added_at: Date.now(),
+            ...multiBuySnapshot,
           });
         }
       }

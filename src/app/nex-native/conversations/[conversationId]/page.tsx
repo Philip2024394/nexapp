@@ -45,6 +45,10 @@ import * as chatThemeService from "@/lib/nex-native/chat-theme-service";
 import { getAccountById } from "@/lib/nex-native/account-service";
 import { getProfileByAccountId } from "@/lib/nex-native/account-profile-service";
 import { listBusinessMessages } from "@/lib/nex-native/business-message-service";
+import {
+  getSupplierSourcesForSkus,
+  type SupplierSourceRecord,
+} from "@/lib/nex-native/hq-shop/supplier-source-service";
 // Owner directive 2026-11-13 (iter 14) · fallback flag resolver ·
 // when nex_business.operating_country_code is missing (sandbox has
 // not applied migration 286) we derive the ISO2 from the owner's
@@ -164,6 +168,44 @@ export default async function BusinessConversationPage({
     conversationId,
     session.account.id,
   );
+
+  // ── Admin-only · supplier sources per product ─────────────────────
+  // Owner directive 2026-12-02 · when the viewer is the MERCHANT side
+  // of this conversation, inject the per-product supplier source so the
+  // admin chat view can render a "Open supplier page" button inline
+  // next to each product bubble. Load only for business-side viewers so
+  // the buyer-side payload NEVER carries supplier info.
+  //
+  // Keyed by product_id (not sku) so the client doesn't need to know
+  // product-SKU mapping. Serialisable to a plain object for the client
+  // boundary (SupplierSourceRecord contains only primitive fields).
+  const adminSupplierSourcesByProductId: Record<string, SupplierSourceRecord> =
+    {};
+  if (viewerParticipant.side === "business") {
+    try {
+      // Load products with sku (listProductsByBusiness returns live only;
+      // we also need archived/draft for admin lookup).
+      const allShopProducts = await productService
+        .listProductsByBusiness(conversation.business_id)
+        .catch(() => products);
+      const productsWithSku = allShopProducts.filter(
+        (p): p is typeof p & { sku: string } =>
+          typeof (p as { sku?: unknown }).sku === "string" &&
+          (p as { sku?: string }).sku!.length > 0,
+      );
+      const skus = productsWithSku.map((p) => p.sku);
+      if (skus.length > 0) {
+        const skuMap = await getSupplierSourcesForSkus(skus);
+        for (const p of productsWithSku) {
+          const rec = skuMap.get(p.sku);
+          if (rec) adminSupplierSourcesByProductId[p.id] = rec;
+        }
+      }
+    } catch {
+      // Fail-soft · admin chat still renders, supplier panel just stays
+      // in its "no record" state. Never block message rendering.
+    }
+  }
 
   // ── Resolve the optional ?product=<id> context card ────────────────
   // Owner directive 2026-11-14 · "More Details" on the Product Detail
@@ -607,6 +649,11 @@ export default async function BusinessConversationPage({
            server lookup. Closes _universal-chat-controls.test.ts §D. */
         scannedAccountId={null}
         viewerAccountId={session.account.id}
+        /* Owner directive 2026-12-02 · supplier panel for the merchant
+           side only. Buyer-side renders receive an EMPTY object (we
+           compute the map conditionally above). Serialisable to the
+           client boundary · SupplierSourceRecord is all primitives. */
+        adminSupplierSourcesByProductId={adminSupplierSourcesByProductId}
       />
     </main>
   );

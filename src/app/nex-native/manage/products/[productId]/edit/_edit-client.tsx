@@ -66,6 +66,40 @@ import { NexInput, NexTextarea } from "@/lib/nex-native/nex-keyboard";
 import type { SpecFieldConfig } from "@/lib/nex-native/catalogue/specs/types";
 import type { DepartmentId } from "@/lib/nex-native/catalogue/departments";
 import { NEX_FONT_SANS } from "@/lib/nex-native/design-tokens";
+import type {
+  MetricState,
+  PerProductInterestSummary,
+} from "@/lib/nex-native/seller-insights/seller-insight-types";
+
+/**
+ * Permanent X-Rated pricing rule · owner-sealed 2026-12-02.
+ *   SELLING PRICE = SUPPLIER PURCHASE COST × 1.45
+ * This is a 45% MARKUP applied to cost, NOT a 45% gross margin.
+ *   Example: cost 100000 IDR → markup 45000 IDR → selling 145000 IDR.
+ *   Gross margin on that selling price = 45000 / 145000 ≈ 31.03%.
+ * Do NOT confuse "markup %" with "margin %" anywhere in code or copy.
+ */
+const X_RATED_MARKUP_FACTOR = 1.45 as const;
+const X_RATED_MARKUP_PERCENT_LABEL = "45%";
+
+function computeMarkedUpSellingPriceIdr(sourcePriceIdr: number): number {
+  return Math.round(sourcePriceIdr * X_RATED_MARKUP_FACTOR);
+}
+
+function formatIdr(n: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(n);
+}
+
+function metricNumber(m: MetricState): string {
+  if (m.state === "available") {
+    return new Intl.NumberFormat("en-GB").format(m.count);
+  }
+  return "—";
+}
 
 const INK = "#102033";
 const INK_DIM = "#4A6080";
@@ -74,6 +108,41 @@ const RIM = "rgba(0, 175, 255, 0.18)";
 const BG = "#FFFFFF";
 const RED = "#C8102E";
 const AMBER = "#B86E00";
+
+// Owner directive 2026-12-02 Cycle 7 · "edit product page is showing
+// white color for product cards when select". In HQ-admin embedded
+// mode the form renders over the HQ dark charcoal drawer, so field
+// surfaces + text need to flip to a dark-readable palette. The
+// standalone merchant edit page is unaffected (embedded=false keeps
+// the original light values).
+interface EditFormTheme {
+  readonly ink: string;
+  readonly inkDim: string;
+  readonly rim: string;
+  readonly bg: string;
+  readonly divider: string;
+}
+
+const LIGHT_THEME: EditFormTheme = {
+  ink: INK,
+  inkDim: INK_DIM,
+  rim: RIM,
+  bg: BG,
+  divider: RIM,
+};
+
+const DARK_THEME: EditFormTheme = {
+  ink: "#F2EFE7",
+  inkDim: "#9F9A8B",
+  rim: "#3A4150",
+  bg: "#0F1114",
+  divider: "#2D333E",
+};
+
+const EditFormThemeCtx = React.createContext<EditFormTheme>(LIGHT_THEME);
+function useEditFormTheme(): EditFormTheme {
+  return React.useContext(EditFormThemeCtx);
+}
 
 const COMMON_INPUT: React.CSSProperties = {
   padding: "10px 12px",
@@ -87,6 +156,15 @@ const COMMON_INPUT: React.CSSProperties = {
   width: "100%",
   boxSizing: "border-box",
 };
+
+function buildCommonInput(theme: EditFormTheme): React.CSSProperties {
+  return {
+    ...COMMON_INPUT,
+    background: theme.bg,
+    color: theme.ink,
+    border: `1.5px solid ${theme.rim}`,
+  };
+}
 
 export interface EditProductFormClientProps {
   readonly productId: string;
@@ -124,7 +202,44 @@ export interface EditProductFormClientProps {
     readonly returns: ReturnsDraft;
     readonly colors: ColorsEditorValue;
     readonly coverVideo: CoverVideoDraft;
+    /**
+     * Admin-only supplier purchase cost (whole rupiah IDR, NOT pence).
+     * Null when never recorded. Only rendered in `embedded` HQ-admin mode.
+     * Persisted into `spec.__supplier.source_price_idr` when the admin saves.
+     */
+    readonly sourcePriceIdr: number | null;
   };
+  /**
+   * Optional embedded-mode hooks. When present, the form delegates
+   * navigation to the host surface instead of driving the Next router
+   * directly. Used by the HQ admin slide-out drawer so a successful save
+   * closes the drawer + refreshes the HQ shop page rather than navigating
+   * the whole app away to the merchant product-detail route.
+   *
+   *  · onSaved  — called with the saved product id after a successful
+   *    updateProductAction. If omitted, falls back to
+   *    router.push(/manage/products/[id]) + router.refresh().
+   *  · onCancel — called by the × close button. If omitted, falls back
+   *    to router.back().
+   */
+  readonly onSaved?: (productId: string) => void;
+  readonly onCancel?: () => void;
+  /**
+   * When true, the form renders in "page area" mode for embedding inside
+   * the HQ admin full-page drawer: wider content column, no router-back
+   * close button (the host provides one), padding adjusted to sit flush
+   * inside a dedicated panel. Default false preserves the merchant edit
+   * route exactly as it was.
+   */
+  readonly embedded?: boolean;
+  /**
+   * Admin-only interest stats (views, taps, saves, enquiries, completed
+   * orders). Rendered at the top of the form in `embedded` HQ-admin mode.
+   * `null` means the stats fetcher returned a denial or threw · the
+   * editor still renders without the row. Buyer identities are never
+   * included · aggregate counts only.
+   */
+  readonly adminStats?: PerProductInterestSummary | null;
 }
 
 export function EditProductFormClient(props: EditProductFormClientProps): React.JSX.Element {
@@ -155,6 +270,20 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
   const [returns, setReturns] = React.useState<ReturnsDraft>(props.initial.returns);
   const [colors, setColors] = React.useState<ColorsEditorValue>(props.initial.colors);
   const [coverVideo, setCoverVideo] = React.useState<CoverVideoDraft>(props.initial.coverVideo);
+  // Admin-only supplier purchase cost · stored as a string while editing
+  // so the input accepts empty / typing states, parsed at submit.
+  const [sourcePriceIdrText, setSourcePriceIdrText] = React.useState<string>(
+    props.initial.sourcePriceIdr === null
+      ? ""
+      : String(props.initial.sourcePriceIdr),
+  );
+  const parsedSourcePriceIdr: number | null = React.useMemo(() => {
+    const t = sourcePriceIdrText.trim();
+    if (t === "") return null;
+    const n = Number(t);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.round(n);
+  }, [sourcePriceIdrText]);
   // Infer the initial variant type from the pre-filled data:
   // · any colour entries → "colour"
   // · any variant row    → use its stored axis (default "size")
@@ -175,6 +304,10 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
   );
   const [submitting, setSubmitting] = React.useState<null | "save" | "publish" | "archive">(null);
   const [error, setError] = React.useState<string | null>(null);
+  // Preview-before-save · owner directive 2026-12-02. Opens a modal
+  // rendering the current (unsaved) form values as the customer-facing
+  // listing would show them · no persistence, no round-trip.
+  const [showPreview, setShowPreview] = React.useState(false);
 
   const canSubmit = name.trim().length > 0 && price.trim().length > 0 && !Number.isNaN(Number(price));
 
@@ -221,34 +354,62 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
           variantType !== "none" && variantType !== "colour"
             ? toVariantPayload(variants).map((v) => ({ ...v, attribute: variantType }))
             : [],
+        // Admin-only field. Server-side gate drops it silently for non-admins
+        // so it's safe to always forward · the merchant form never mounts the
+        // input, so the state defaults match the stored value and no churn
+        // happens unless the admin touches it.
+        //   · "" (empty)  → null  → clear __supplier block
+        //   · valid number → persist as spec.__supplier.source_price_idr
+        //   · invalid text → null (parser rejected) → treated as clear
+        // When embedded=false (merchant route), state was seeded from the
+        // stored value so parsedSourcePriceIdr round-trips unchanged.
+        sourcePriceIdr: parsedSourcePriceIdr,
       });
       if (!result.ok) {
         setError(`${result.code}: ${result.message}`);
         setSubmitting(null);
         return;
       }
-      router.push(`/nex-native/manage/products/${result.data.productId}`);
-      router.refresh();
+      if (props.onSaved) {
+        props.onSaved(result.data.productId);
+      } else {
+        router.push(`/nex-native/manage/products/${result.data.productId}`);
+        router.refresh();
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setSubmitting(null);
     }
   };
 
+  const embedded = props.embedded === true;
+  const theme = embedded ? DARK_THEME : LIGHT_THEME;
+  const commonInput = buildCommonInput(theme);
   return (
+    <EditFormThemeCtx.Provider value={theme}>
     <main
       style={{
-        minHeight: "100dvh",
-        background: "#F7F9FC",
-        color: INK,
+        minHeight: embedded ? "auto" : "100dvh",
+        background: embedded ? "transparent" : "#F7F9FC",
+        color: theme.ink,
         fontFamily: "Inter, system-ui, sans-serif",
-        padding: 24,
+        padding: embedded ? 32 : 24,
       }}
     >
-      <div style={{ maxWidth: 640, margin: "0 auto", position: "relative" }}>
+      <div
+        style={{
+          maxWidth: embedded ? 1200 : 640,
+          margin: "0 auto",
+          position: "relative",
+        }}
+      >
+        {embedded ? null : (
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => {
+            if (props.onCancel) props.onCancel();
+            else router.back();
+          }}
           aria-label="Close"
           style={{
             position: "absolute",
@@ -271,6 +432,30 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
         >
           ×
         </button>
+        )}
+        {embedded ? (
+          <AdminMarkupAndStatsBanner
+            sourcePriceIdrText={sourcePriceIdrText}
+            onSourcePriceChange={setSourcePriceIdrText}
+            parsedSourcePriceIdr={parsedSourcePriceIdr}
+            onApplyMarkup={(recommendedSellingIdr) => {
+              // Confirm before overwriting so an admin can't lose a manually-
+              // set selling price by accidentally tapping Apply · owner rule
+              // 2026-12-02 ("no silent overwrite").
+              const currentPrice = price.trim();
+              const currentIsNum =
+                currentPrice !== "" && !Number.isNaN(Number(currentPrice));
+              const message = currentIsNum
+                ? `Replace current price ${currency} ${Number(currentPrice).toLocaleString()} with ${currency} ${recommendedSellingIdr.toLocaleString()} (supplier cost × 1.45)?`
+                : `Set price to ${currency} ${recommendedSellingIdr.toLocaleString()} (supplier cost × 1.45)?`;
+              if (window.confirm(message)) {
+                setPrice(String(recommendedSellingIdr));
+              }
+            }}
+            stats={props.adminStats ?? null}
+            currency={currency}
+          />
+        ) : null}
         <div style={{ marginBottom: 12 }}>
           <StatusChip status={status} />
         </div>
@@ -280,10 +465,10 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Field label="Product name" required>
-            <NexInput type="text" value={name} onChange={(next) => setName(next)} maxLength={120} style={COMMON_INPUT} />
+            <NexInput type="text" value={name} onChange={(next) => setName(next)} maxLength={120} style={commonInput} />
           </Field>
           <Field label="Stock status">
-            <select value={stockStatus} onChange={(e) => setStockStatus(e.target.value as EditProductFormClientProps["initial"]["stockStatus"])} style={COMMON_INPUT}>
+            <select value={stockStatus} onChange={(e) => setStockStatus(e.target.value as EditProductFormClientProps["initial"]["stockStatus"])} style={commonInput}>
               <option value="in_stock">In stock</option>
               <option value="low_stock">Low stock</option>
               <option value="sold_out">Sold out</option>
@@ -297,7 +482,7 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
               onChange={(next) => setDispatchTime(next)}
               placeholder="e.g. Ships within 2 business days"
               maxLength={120}
-              style={COMMON_INPUT}
+              style={commonInput}
             />
           </Field>
           <Field label="Description">
@@ -306,7 +491,7 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
               onChange={(next) => setDescription(next.slice(0, 500))}
               rows={3}
               maxLength={500}
-              style={{ ...COMMON_INPUT, resize: "vertical", minHeight: 70 }}
+              style={{ ...commonInput, resize: "vertical", minHeight: 70 }}
             />
             <div
               style={{
@@ -329,11 +514,11 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
                 min={0}
                 step="0.01"
                 planes={["numbers"]}
-                style={COMMON_INPUT}
+                style={commonInput}
               />
             </Field>
             <Field label="Price">
-              <select value={currency} onChange={(e) => setCurrency(e.target.value)} style={COMMON_INPUT}>
+              <select value={currency} onChange={(e) => setCurrency(e.target.value)} style={commonInput}>
                 <option value="IDR">IDR</option>
                 <option value="USD">USD</option>
                 <option value="EUR">EUR</option>
@@ -354,18 +539,18 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
           />
 
           {/* ── VARIANTS · type selector + slide-down ──────────── */}
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: INK }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: theme.ink }}>
               Variants
             </h2>
-            <p style={{ fontSize: 11.5, color: INK_DIM, margin: "4px 0 10px", lineHeight: 1.5 }}>
+            <p style={{ fontSize: 11.5, color: theme.inkDim, margin: "4px 0 10px", lineHeight: 1.5 }}>
               Does this product come in different versions? Pick one type.
             </p>
             <Field label="Variant type">
               <select
                 value={variantType}
                 onChange={(e) => setVariantType(e.target.value as typeof variantType)}
-                style={COMMON_INPUT}
+                style={commonInput}
               >
                 <option value="none">No variants</option>
                 <option value="colour">Colour</option>
@@ -392,10 +577,10 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
             ) : null}
           </div>
 
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             <DeliveryEditor scope={market.scope} value={delivery} onChange={setDelivery} productCurrency={currency} />
           </div>
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             {/* W14 (2026-11-18) · hide the legacy single-tier
                 WholesaleBlock and render the multi-tier editor instead.
                 The identity sub-block of IdentityWholesaleEditor stays
@@ -408,26 +593,26 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
               hideWholesale
             />
           </div>
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             <MultiTierWholesaleEditor
               value={multiTierDraft}
               onChange={setMultiTierDraft}
               currency={currency}
             />
           </div>
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             <ReturnsEditor
               value={returns} onChange={setReturns}
               destinationIsos={exportDestinationIsos}
             />
           </div>
 
-          <div style={{ marginTop: 10, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 10, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, marginBottom: 12 }}>{props.categoryLabel} details</h2>
             <SpecFormBuilder fields={props.fields} value={spec} onChange={setSpec} />
           </div>
 
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${RIM}` }}>
+          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
             <MarketSelector value={market} onChange={setMarket} />
           </div>
 
@@ -438,6 +623,14 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
           ) : null}
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 10 }}>
+            <button
+              type="button"
+              onClick={() => setShowPreview(true)}
+              disabled={submitting !== null}
+              style={buttonStyle(INK, true, submitting === null)}
+            >
+              Preview
+            </button>
             <button
               type="button"
               onClick={() => submit("draft", "save")}
@@ -469,7 +662,272 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
           </div>
         </div>
       </div>
+      {showPreview ? (
+        <ProductPreviewModal
+          onClose={() => setShowPreview(false)}
+          name={name}
+          description={description}
+          price={price}
+          currency={currency}
+          images={images}
+          stockStatus={stockStatus}
+          dispatchTime={dispatchTime}
+          status={status}
+          categoryLabel={props.categoryLabel}
+          businessName={props.businessName}
+          variantType={variantType}
+          variants={variants}
+          colors={colors}
+          coverVideo={coverVideo}
+          spec={spec}
+          fields={props.fields}
+        />
+      ) : null}
     </main>
+    </EditFormThemeCtx.Provider>
+  );
+}
+
+/**
+ * Preview-before-save modal · owner directive 2026-12-02. Renders a
+ * read-only approximation of the customer-facing listing from the
+ * current (unsaved) form state. Nothing is persisted and no network
+ * call is made. The preview is intentionally rendered inline here
+ * rather than routing to the real listing page because the real
+ * listing page reads the stored row · it would show the OLD state,
+ * which defeats the purpose of "preview before save".
+ */
+function ProductPreviewModal(props: {
+  onClose: () => void;
+  name: string;
+  description: string;
+  price: string;
+  currency: string;
+  images: ProductImagesValue;
+  stockStatus: "in_stock" | "low_stock" | "sold_out" | "made_to_order";
+  dispatchTime: string;
+  status: "draft" | "live" | "archived";
+  categoryLabel: string;
+  businessName: string;
+  variantType: "none" | VariantAxis;
+  variants: readonly VariantDraft[];
+  colors: ColorsEditorValue;
+  coverVideo: CoverVideoDraft;
+  spec: Record<string, unknown>;
+  fields: readonly SpecFieldConfig[];
+}): React.JSX.Element {
+  const stored = productImagesToStored(props.images);
+  const mainImage = stored.image_url || stored.gallery_urls[0] || "";
+  const gallery = stored.gallery_urls.filter((u) => u && u !== mainImage);
+  const priceNum = Number(props.price);
+  const priceDisplay =
+    props.price.trim() !== "" && Number.isFinite(priceNum)
+      ? `${props.currency} ${priceNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      : "— no price —";
+  const stockLabel: Record<typeof props.stockStatus, string> = {
+    in_stock: "In stock",
+    low_stock: "Low stock",
+    sold_out: "Sold out",
+    made_to_order: "Made to order",
+  };
+  const specEntries = props.fields
+    .map((f) => {
+      const raw = props.spec[f.key];
+      if (raw === undefined || raw === null || raw === "") return null;
+      const value =
+        typeof raw === "string" || typeof raw === "number" || typeof raw === "boolean"
+          ? String(raw)
+          : JSON.stringify(raw);
+      return { key: f.key, label: f.label ?? f.key, value };
+    })
+    .filter((x): x is { key: string; label: string; value: string } => x !== null);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Listing preview"
+      onClick={props.onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(16,32,51,0.55)",
+        zIndex: 1000,
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        padding: "24px 16px",
+        overflowY: "auto",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: BG,
+          borderRadius: 16,
+          maxWidth: 520,
+          width: "100%",
+          padding: 20,
+          boxShadow: "0 10px 40px rgba(16,32,51,0.25)",
+          position: "relative",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: INK_DIM }}>
+            Preview · not yet saved
+          </div>
+          <button
+            type="button"
+            onClick={props.onClose}
+            aria-label="Close preview"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: "50%",
+              border: `1.5px solid ${RIM}`,
+              background: "#FFFFFF",
+              color: INK,
+              fontSize: 18,
+              lineHeight: 1,
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+        </div>
+        <div style={{ marginBottom: 8 }}>
+          <StatusChip status={props.status} />
+        </div>
+        {mainImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={mainImage}
+            alt={props.name || "Product image"}
+            style={{
+              width: "100%",
+              aspectRatio: "1 / 1",
+              objectFit: "cover",
+              borderRadius: 12,
+              background: "#F2F4F7",
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              width: "100%",
+              aspectRatio: "1 / 1",
+              borderRadius: 12,
+              background: "#F2F4F7",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: INK_DIM,
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            No image yet
+          </div>
+        )}
+        {gallery.length > 0 ? (
+          <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+            {gallery.slice(0, 6).map((u) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={u}
+                src={u}
+                alt=""
+                style={{
+                  width: 54,
+                  height: 54,
+                  objectFit: "cover",
+                  borderRadius: 8,
+                  background: "#F2F4F7",
+                }}
+              />
+            ))}
+          </div>
+        ) : null}
+        {props.coverVideo.url ? (
+          <div style={{ marginTop: 10, fontSize: 11.5, color: INK_DIM, fontWeight: 700 }}>
+            Cover video attached · {Math.max(1, Math.round(props.coverVideo.durationSeconds))}s
+          </div>
+        ) : null}
+        <h2 style={{ fontSize: 18, fontWeight: 800, margin: "12px 0 2px", color: INK }}>
+          {props.name.trim() || <span style={{ color: INK_DIM }}>— no name —</span>}
+        </h2>
+        <div style={{ fontSize: 11.5, color: INK_DIM, marginBottom: 6 }}>
+          {props.categoryLabel} · {props.businessName}
+        </div>
+        <div style={{ fontSize: 20, fontWeight: 800, color: ACCENT, marginBottom: 6 }}>
+          {priceDisplay}
+        </div>
+        <div style={{ fontSize: 12, color: INK_DIM, marginBottom: 10 }}>
+          {stockLabel[props.stockStatus]}
+          {props.dispatchTime.trim() ? ` · ${props.dispatchTime.trim()}` : ""}
+        </div>
+        {props.description.trim() ? (
+          <p style={{ fontSize: 13.5, lineHeight: 1.5, color: INK, margin: "0 0 12px", whiteSpace: "pre-wrap" }}>
+            {props.description.trim()}
+          </p>
+        ) : (
+          <p style={{ fontSize: 12, color: INK_DIM, fontStyle: "italic", margin: "0 0 12px" }}>
+            — no description —
+          </p>
+        )}
+        {props.variantType === "colour" && props.colors.entries.length > 0 ? (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: INK_DIM, marginBottom: 6 }}>
+              Colours
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {props.colors.entries
+                .filter((e: ColorEntryDraft) => e.name.trim() && /^#[0-9A-Fa-f]{6}$/.test(e.hex))
+                .map((e: ColorEntryDraft) => (
+                  <div key={e.hex + e.name} style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", border: `1px solid ${RIM}`, borderRadius: 999 }}>
+                    <span style={{ width: 14, height: 14, borderRadius: "50%", background: e.hex, border: `1px solid ${RIM}` }} />
+                    <span style={{ fontSize: 12, fontWeight: 700, color: INK }}>{e.name.trim()}</span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        ) : null}
+        {props.variantType !== "none" && props.variantType !== "colour" && props.variants.length > 0 ? (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: INK_DIM, marginBottom: 6 }}>
+              {props.variantType}
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {props.variants
+                .filter((v) => v.name.trim())
+                .map((v, i) => (
+                  <span key={`${v.name}-${i}`} style={{ padding: "4px 10px", border: `1px solid ${RIM}`, borderRadius: 999, fontSize: 12, fontWeight: 700, color: INK }}>
+                    {v.name.trim()}
+                  </span>
+                ))}
+            </div>
+          </div>
+        ) : null}
+        {specEntries.length > 0 ? (
+          <div style={{ marginBottom: 12, paddingTop: 10, borderTop: `1px solid ${RIM}` }}>
+            <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: INK_DIM, marginBottom: 6 }}>
+              {props.categoryLabel} details
+            </div>
+            <dl style={{ display: "grid", gridTemplateColumns: "140px 1fr", rowGap: 4, columnGap: 8, margin: 0, fontSize: 12.5 }}>
+              {specEntries.map((e) => (
+                <React.Fragment key={e.key}>
+                  <dt style={{ color: INK_DIM, fontWeight: 700 }}>{e.label}</dt>
+                  <dd style={{ margin: 0, color: INK, fontWeight: 600, overflowWrap: "anywhere" }}>{e.value}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+        <div style={{ fontSize: 10.5, color: INK_DIM, fontWeight: 700, fontStyle: "italic", marginTop: 12, paddingTop: 10, borderTop: `1px solid ${RIM}` }}>
+          This preview reflects your unsaved changes. Nothing has been written to the catalogue yet · close the preview and use Save changes or Publish live to apply.
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -689,13 +1147,244 @@ function toMarketPayload(v: MarketSelectorValue): { scope: "local" | "export" | 
 }
 
 function Field(props: { label: string; required?: boolean; children: React.ReactNode }): React.JSX.Element {
+  const theme = useEditFormTheme();
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 13, fontWeight: 700, color: INK }}>
+      <span style={{ fontSize: 13, fontWeight: 700, color: theme.ink }}>
         {props.label}
         {props.required ? <span style={{ color: RED, marginLeft: 4 }}>*</span> : null}
       </span>
       {props.children}
     </label>
+  );
+}
+
+/**
+ * HQ-admin banner: supplier cost input + 45% markup recommendation +
+ * interest stats. Rendered only in `embedded` mode by the drawer caller.
+ *
+ * The banner never silently overwrites the selling-price field · the
+ * "Apply 45% markup" button prompts confirmation. Owner-sealed
+ * 2026-12-02 pricing rule:
+ *   SELLING PRICE = SUPPLIER PURCHASE COST × 1.45
+ */
+function AdminMarkupAndStatsBanner(props: {
+  readonly sourcePriceIdrText: string;
+  readonly onSourcePriceChange: (next: string) => void;
+  readonly parsedSourcePriceIdr: number | null;
+  readonly onApplyMarkup: (recommendedSellingIdr: number) => void;
+  readonly stats: PerProductInterestSummary | null;
+  readonly currency: string;
+}): React.JSX.Element {
+  const hasCost =
+    props.parsedSourcePriceIdr !== null && props.parsedSourcePriceIdr > 0;
+  const markupIdr = hasCost
+    ? computeMarkedUpSellingPriceIdr(props.parsedSourcePriceIdr!) -
+      props.parsedSourcePriceIdr!
+    : 0;
+  const recommendedSellingIdr = hasCost
+    ? computeMarkedUpSellingPriceIdr(props.parsedSourcePriceIdr!)
+    : 0;
+  const currencyNote =
+    props.currency !== "IDR"
+      ? ` · note: product is priced in ${props.currency}, markup uses IDR`
+      : "";
+
+  return (
+    <section
+      aria-label="HQ admin · supplier cost + markup + interest stats"
+      data-nex-hq-admin-markup-banner
+      style={{
+        marginBottom: 16,
+        padding: 14,
+        borderRadius: 12,
+        border: "1px solid rgba(181,131,26,0.35)",
+        background: "linear-gradient(180deg, #FFFBF0 0%, #FFF6DF 100%)",
+        color: "#2A2416",
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div
+        style={{
+          fontSize: 10.5,
+          fontWeight: 700,
+          color: "#8A6A10",
+          textTransform: "uppercase",
+          letterSpacing: "0.12em",
+        }}
+      >
+        HQ admin · pricing + interest
+      </div>
+
+      {/* Row 1 · markup */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) auto auto auto auto",
+          gap: 10,
+          alignItems: "end",
+        }}
+      >
+        <Field label={`Supplier purchase cost (IDR)${currencyNote}`}>
+          <NexInput
+            type="number"
+            value={props.sourcePriceIdrText}
+            onChange={(next) => props.onSourcePriceChange(next)}
+            min={0}
+            step="1"
+            placeholder="e.g. 100000"
+            planes={["numbers"]}
+            style={{
+              ...COMMON_INPUT,
+              background: "#FFFFFF",
+              borderColor: "rgba(181,131,26,0.4)",
+            }}
+          />
+        </Field>
+        <MarkupStat
+          label={`Markup (${X_RATED_MARKUP_PERCENT_LABEL})`}
+          value={hasCost ? formatIdr(markupIdr) : "—"}
+        />
+        <MarkupStat
+          label="Recommended selling"
+          value={hasCost ? formatIdr(recommendedSellingIdr) : "—"}
+          emphasise
+        />
+        <MarkupStat
+          label="Markup rule"
+          value="× 1.45"
+          mono
+        />
+        <button
+          type="button"
+          disabled={!hasCost}
+          onClick={() => props.onApplyMarkup(recommendedSellingIdr)}
+          data-nex-apply-markup-button
+          style={{
+            padding: "10px 14px",
+            borderRadius: 10,
+            border: "1px solid rgba(181,131,26,0.4)",
+            background: hasCost ? "#B5831A" : "#D8CDA4",
+            color: "#FFFFFF",
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: hasCost ? "pointer" : "not-allowed",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Apply 45% markup
+        </button>
+      </div>
+
+      {/* Row 2 · interest stats */}
+      <div
+        aria-label="Interest stats (last 30 days)"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+          gap: 8,
+          padding: "10px 12px",
+          borderRadius: 10,
+          background: "rgba(255,255,255,0.65)",
+          border: "1px solid rgba(181,131,26,0.2)",
+        }}
+      >
+        <StatCell label="Views (30d)" m={props.stats?.views.events ?? null} />
+        <StatCell label="Taps (30d)" m={props.stats?.taps.events ?? null} />
+        <StatCell label="Saves (30d)" m={props.stats?.saves.events ?? null} />
+        <StatCell
+          label="Enquiries (30d)"
+          m={props.stats?.enquiries.events ?? null}
+        />
+        <StatCell
+          label="Completed orders (30d)"
+          m={props.stats?.completedOrders.events ?? null}
+        />
+      </div>
+    </section>
+  );
+}
+
+function MarkupStat(props: {
+  readonly label: string;
+  readonly value: string;
+  readonly emphasise?: boolean;
+  readonly mono?: boolean;
+}): React.JSX.Element {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        minWidth: 110,
+      }}
+    >
+      <span
+        style={{
+          fontSize: 10.5,
+          fontWeight: 700,
+          color: "#6E6552",
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+        }}
+      >
+        {props.label}
+      </span>
+      <span
+        style={{
+          fontSize: props.emphasise ? 15 : 13,
+          fontWeight: props.emphasise ? 800 : 700,
+          color: "#2A2416",
+          fontFamily: props.mono
+            ? "ui-monospace, Menlo, monospace"
+            : undefined,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {props.value}
+      </span>
+    </div>
+  );
+}
+
+function StatCell(props: {
+  readonly label: string;
+  readonly m: MetricState | null;
+}): React.JSX.Element {
+  const value = props.m ? metricNumber(props.m) : "—";
+  const unavailable = props.m?.state === "unavailable";
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+      }}
+    >
+      <span
+        style={{
+          fontSize: 10,
+          fontWeight: 700,
+          color: "#6E6552",
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+        }}
+      >
+        {props.label}
+      </span>
+      <span
+        title={unavailable ? `unavailable: ${(props.m as { reason: string }).reason}` : undefined}
+        style={{
+          fontSize: 16,
+          fontWeight: 800,
+          color: unavailable ? "#948A73" : "#2A2416",
+        }}
+      >
+        {value}
+      </span>
+    </div>
   );
 }

@@ -16,6 +16,9 @@ import { notFound, redirect } from "next/navigation";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { nexSupabaseAdmin } from "@/lib/nex-native/supabase-admin";
 import * as orderService from "@/lib/nex-native/order-service";
+import * as productService from "@/lib/nex-native/product-service";
+import { getSupplierSourceBySku } from "@/lib/nex-native/hq-shop/supplier-source-service";
+import { SupplierSourceButton } from "@/components/nex-native/hq/supplier-source-button";
 import { OrderDetailClient } from "./_client";
 
 export const runtime = "nodejs";
@@ -305,6 +308,18 @@ export default async function OrderDetailPage({
     slug: string | null;
   } | null;
 
+  // Owner directive 2026-12-02 (cycle 2) · admin-only supplier-source
+  // button on the order detail page. When a new customer order lands,
+  // the shop owner can jump straight to the supplier page the anchor
+  // product (order.product_id) was sourced from. Resolved server-side
+  // from the anchor product's SKU so the client doesn't need to know
+  // about the manifest. SKU lookup goes through the product service
+  // (ownership-safe · the order's product_id already belongs to this
+  // owner's business per the ownership guard above).
+  const anchorProduct = await productService.getProductById(order.product_id);
+  const anchorSku = anchorProduct?.sku ?? null;
+  const supplierRecord = await getSupplierSourceBySku(anchorSku);
+
   return (
     <>
       <style>{`html, body { background: ${PALETTE.bg}; }`}</style>
@@ -347,6 +362,36 @@ export default async function OrderDetailPage({
               ← All orders
             </Link>
           </nav>
+          <div
+            data-nex-order-supplier-header
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              alignItems: "center",
+              padding: "10px 14px",
+              borderRadius: 12,
+              border: `1px solid ${PALETTE.cardBorder}`,
+              background: "rgba(0, 0, 0, 0.22)",
+            }}
+          >
+            <span
+              style={{
+                fontSize: 10,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: PALETTE.accent,
+                fontWeight: 700,
+              }}
+            >
+              Supplier source · admin only
+            </span>
+            <SupplierSourceButton
+              sku={anchorSku}
+              record={supplierRecord}
+              compact
+            />
+          </div>
           <OrderDetailClient
             initialOrder={order}
             initialEvents={events}

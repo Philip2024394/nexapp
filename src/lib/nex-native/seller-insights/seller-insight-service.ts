@@ -367,6 +367,82 @@ export async function getPerProductInterestSummary(opts: {
   };
 }
 
+/** HQ-admin variant of per-product interest summary. Owner directive
+ *  2026-12-02 · HQ admin editing a product (e.g. inside the HQ shops
+ *  drawer) must see the same stats the merchant would see, without
+ *  weakening the seller-ownership gate on the regular seller path.
+ *
+ *  **Trust contract**: this function does NOT verify HQ admin status.
+ *  The caller MUST have already confirmed HQ admin authorization
+ *  (e.g. via `requireHqAdmin`) before invoking. The function signals
+ *  this responsibility by its name suffix `ForHqAdmin` and by
+ *  skipping `assertSellerOwnsBusiness` entirely. Never expose this
+ *  from a route whose caller is not pre-gated.
+ *
+ *  Count shape matches `getPerProductInterestSummary` exactly so the
+ *  UI can render the same component for both paths. Enquiry exclude-
+ *  sender is set to the business owner's account so an admin sees
+ *  the same filtered view a merchant would (self-sent messages
+ *  excluded, buyer messages counted). Buyer identities are still
+ *  not returned · only aggregate counts. */
+export async function getPerProductInterestSummaryForHqAdmin(opts: {
+  readonly productId: string;
+  readonly windowDays?: number;
+}): Promise<SellerInsightResult<PerProductInterestSummary>> {
+  const product = await productService.getProductById(opts.productId);
+  if (!product) {
+    return { ok: false, reason: { kind: "product-not-found" } };
+  }
+  const business = await businessService.getBusinessById(product.business_id);
+  if (!business) {
+    return { ok: false, reason: { kind: "business-not-found" } };
+  }
+
+  const windowDays = opts.windowDays ?? DEFAULT_WINDOW_DAYS;
+  const windowStart = windowStartIso(windowDays);
+
+  const [views, taps, saves, enquiries, completedOrders] = await Promise.all([
+    countDiscoverySignal({
+      signalType: "view",
+      businessId: product.business_id,
+      productId: product.id,
+      windowStart,
+    }),
+    countDiscoverySignal({
+      signalType: "tap",
+      businessId: product.business_id,
+      productId: product.id,
+      windowStart,
+    }),
+    countSavedProduct({ productId: product.id, windowStart }),
+    countEnquiryByProduct({
+      productId: product.id,
+      windowStart,
+      excludeSender: business.owner_account_id,
+    }),
+    countCompletedOrders({
+      businessId: product.business_id,
+      productId: product.id,
+      windowStart,
+    }),
+  ]);
+
+  return {
+    ok: true,
+    data: {
+      productId: product.id,
+      businessId: product.business_id,
+      windowDays,
+      windowStart,
+      views,
+      taps,
+      saves,
+      enquiries,
+      completedOrders,
+    },
+  };
+}
+
 /** Returns a per-business interest summary for the owning seller.
  *  Same access-control + fail-open-per-metric contract as the
  *  per-product variant. */

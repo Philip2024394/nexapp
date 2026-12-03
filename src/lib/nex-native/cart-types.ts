@@ -91,6 +91,32 @@ export interface NexCartItem {
   /** Per-item buyer note · optional. */
   note?: string | null;
   added_at: number;
+  /** --- Universal multi-buy pricing · owner-sealed 2026-12-03 ----------
+   * When the customer adds the line under a Buy 1 / Buy 3 / Buy 10 tier,
+   * these fields freeze the agreed snapshot at add-time. `price_pence`
+   * above is the UNIT price for the applied tier (so the existing cart
+   * math `qty × price_pence` keeps working unchanged).
+   *
+   *   multi_buy_tier_quantity   1 · 3 · 10 (tier threshold, not the
+   *                             chosen quantity)
+   *   multi_buy_markup_bps      5000 · 4000 · 3000
+   *   multi_buy_unit_price_pence duplicates price_pence for auditability
+   *   multi_buy_total_price_pence = unit_price_pence × quantity
+   *   multi_buy_approved_at     ISO timestamp from computeMultiBuyQuote
+   *   multi_buy_status          "READY" when a real tier was applied,
+   *                             "COST_PENDING" rows are refused at the
+   *                             AddToCart boundary and never land here.
+   *
+   * All fields are OPTIONAL · legacy carts and non-X-Rated products
+   * (menu items etc.) keep working without them. Server-side validation
+   * in sendCartOrderAction re-derives the quote from the DB approved
+   * cost and rejects any client-supplied snapshot that doesn't match. */
+  multi_buy_tier_quantity?: 1 | 3 | 10;
+  multi_buy_markup_bps?: number;
+  multi_buy_unit_price_pence?: number;
+  multi_buy_total_price_pence?: number;
+  multi_buy_approved_at?: string;
+  multi_buy_status?: "READY" | "COST_PENDING";
 }
 
 /** Payload the client serialises into cart_payload hidden input on
@@ -129,5 +155,15 @@ export interface NexCartSendPayload {
     perks_note?: string | null;
     note: string | null;
     image_url: string | null;
+    /** Universal multi-buy snapshot · owner-sealed 2026-12-03. Optional
+     *  so non-X-Rated lines (menu items, legacy flat-price products)
+     *  keep sending the same payload shape they do today. Server-side
+     *  re-validates against the DB approved cost before order write. */
+    multi_buy_tier_quantity?: 1 | 3 | 10;
+    multi_buy_markup_bps?: number;
+    multi_buy_unit_price_pence?: number;
+    multi_buy_total_price_pence?: number;
+    multi_buy_approved_at?: string;
+    multi_buy_status?: "READY" | "COST_PENDING";
   }>;
 }

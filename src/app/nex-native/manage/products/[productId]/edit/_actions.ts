@@ -20,6 +20,8 @@
 //   9 · updateProductBatch · single atomic UPDATE
 
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
+import { isAdminSession } from "@/lib/nex-native/app/admin";
+import { requireHqAdmin } from "@/lib/nex-native/hq-authorization";
 import { listBusinessesByOwner } from "@/lib/nex-native/business-service";
 import * as productService from "@/lib/nex-native/product-service";
 import {
@@ -121,7 +123,21 @@ export interface UpdateProductInput {
   readonly status?: Extract<NexProductStatus, "draft" | "live" | "archived">;
   /** Full desired variant list · diff-synced against existing rows. */
   readonly variants?: readonly UpdateProductVariantPayload[];
+  /**
+   * Admin-only supplier purchase cost in whole rupiah (IDR · NOT pence).
+   * Ignored unless the session is HQ admin. `undefined` leaves the stored
+   * value unchanged; `null` clears it; a number persists into
+   * `spec.__supplier.source_price_idr`. Non-admins passing this field are
+   * silently dropped — never a validation error, never a write.
+   */
+  readonly sourcePriceIdr?: number | null;
 }
+
+/** Reserved spec key for admin-only supplier metadata · mirror of the
+ *  constant in `lib/nex-native/hq-shop/edit-product-initial.ts`. Kept
+ *  inline here so the server action does not pull a deep import chain
+ *  for one string. */
+const SUPPLIER_SPEC_KEY = "__supplier" as const;
 
 function err(code: UpdateProductErrorCode, message: string): UpdateProductResult {
   return { ok: false, code, message };
@@ -161,7 +177,11 @@ export async function updateProductAction(
   }
   if (!existing) return err("product-not-found", "Product does not exist");
 
-  // 4 · Ownership
+  // 4 · Ownership · merchant-owner OR NEX HQ admin (NEX_ADMIN_EMAILS).
+  // Owner directive 2026-12-02 · HQ admin must be able to edit any product
+  // without owning the business (X-Rated Belts admin workflow). Server
+  // action re-validates independently of the page gate per hq-authorization
+  // doctrine ("independent gate per entry point").
   let ownedIds: ReadonlySet<string>;
   try {
     const raw = await listBusinessesByOwner(session.account.id);
@@ -169,7 +189,18 @@ export async function updateProductAction(
   } catch (e) {
     return err("internal", `ownership lookup failed: ${e instanceof Error ? e.message : String(e)}`);
   }
-  if (!ownedIds.has(existing.business_id)) {
+  // Owner directive 2026-12-02 · accept either admin signal. The HQ shops
+  // page (and the drawer's fetch action) gate on `requireHqAdmin` (hq_role
+  // column), while legacy pages gate on `isAdminSession` (NEX_ADMIN_EMAILS
+  // env allow-list). An admin authorised for one must not be denied by the
+  // other on the write path or saves fail with a cryptic
+  // "business-not-owned" that masks a role-model drift.
+  const isEmailAdmin = isAdminSession(session);
+  const isHqRoleAdmin = await requireHqAdmin(session.account.id)
+    .then(() => true)
+    .catch(() => false);
+  const isAnyAdmin = isEmailAdmin || isHqRoleAdmin;
+  if (!ownedIds.has(existing.business_id) && !isAnyAdmin) {
     return err("business-not-owned", "You do not own this business");
   }
 
@@ -263,6 +294,44 @@ export async function updateProductAction(
     }
     const video: CoverVideoT = vResult.data;
     specFinal = mergeCoverVideoIntoSpec(specFinal, video);
+  }
+
+  // 8h · Supplier purchase cost (admin-only · owner directive 2026-12-02).
+  // Enforces the X-Rated 45%-markup workflow by storing the admin-entered
+  // supplier price inside spec.__supplier. Non-admin callers silently drop
+  // the field · never a validation error (so a leaked field from a shared
+  // form cannot be used to probe admin status).
+  if (isAnyAdmin && input.sourcePriceIdr !== undefined) {
+    if (input.sourcePriceIdr === null) {
+      // Clear the whole __supplier block when admin blanks the input.
+      const { [SUPPLIER_SPEC_KEY]: _dropped, ...rest } = specFinal as Record<
+        string,
+        unknown
+      >;
+      void _dropped;
+      specFinal = rest;
+    } else {
+      const n = input.sourcePriceIdr;
+      if (!Number.isFinite(n) || n < 0) {
+        return err(
+          "invalid-input",
+          "sourcePriceIdr must be a non-negative number of whole rupiah",
+        );
+      }
+      const existingSupplier =
+        (specFinal as Record<string, unknown>)[SUPPLIER_SPEC_KEY];
+      const base =
+        existingSupplier && typeof existingSupplier === "object"
+          ? (existingSupplier as Record<string, unknown>)
+          : {};
+      specFinal = {
+        ...specFinal,
+        [SUPPLIER_SPEC_KEY]: {
+          ...base,
+          source_price_idr: Math.round(n),
+        },
+      };
+    }
   }
 
   // 9 · updateProductBatch
