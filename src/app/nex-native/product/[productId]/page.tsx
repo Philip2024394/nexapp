@@ -23,10 +23,28 @@ import * as productService from "@/lib/nex-native/product-service";
 import * as businessService from "@/lib/nex-native/business-service";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { stripWholesaleFromSpec } from "@/lib/nex-native/catalogue/strip-wholesale";
+import { scrubCompetitorResearchFromSpec } from "@/lib/nex-native/competitor-research/parse";
+import {
+  parseLandedCost,
+  scrubLandedCostFromSpec,
+} from "@/lib/nex-native/landed-cost/parse";
+import { scrubXratedCategoryFromSpec } from "@/lib/nex-native/xrated-quality-gates/product-category";
+// Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine.
+// Compute the Buy 1 / Buy 3 / Buy 10 tier ladder on the SERVER from
+// the admin-only approved unit cost in `__landed_cost`, then scrub
+// the result through `toPublicMultiBuyQuote` so the admin-only cost
+// value never crosses the client boundary. The scrubbed quote is
+// what the ProductPageClient renders + what travels on the cart line.
+import { computeMultiBuyQuote } from "@/lib/nex-native/multi-buy/compute";
+import { toPublicMultiBuyQuote } from "@/lib/nex-native/multi-buy/public";
 import {
   PRODUCT_FAMILY_LEAD_BY_PRODUCT_ID,
   resolveFamilyLeadId,
 } from "@/lib/nex-native/catalogue/product-family-overrides";
+import {
+  findDepartment,
+  type DepartmentId,
+} from "@/lib/nex-native/catalogue/departments";
 import { ProductPageClient } from "./_product-page-client";
 
 export const runtime = "nodejs";
@@ -59,13 +77,44 @@ export default async function Page({
 
   const product = await productService.getProductById(productId);
   if (!product) notFound();
-  // Only "live" products are publicly discoverable via canonical URL.
-  // Draft / archived remain reachable to their owner via manage
-  // surfaces.
-  if (product.status !== "live") notFound();
 
   const business = await businessService.getBusinessById(product.business_id);
   if (!business) notFound();
+
+  // Owner directive 2026-12-02 pilot Step 3 doctrine (sealed in
+  // src/lib/nex-native/product-ui/view-listing-link.tsx:82-91):
+  // "Draft products: same URL (RLS allows owner + HQ reads); the
+  // product page itself is responsible for handling draft presentation."
+  //
+  // Anonymous visitors still see notFound() for every non-live product
+  // — drafts must not leak via a casual URL guess. Authorised preview
+  // viewers (the shop owner OR an HQ admin) see the page with a clear
+  // draft banner so they can inspect the full customer-facing render
+  // without publishing.
+  //
+  // Archived products are NOT exposed via this bypass — archived
+  // products route to the admin edit surface via ProductListingLink
+  // (status === "archived") and must not resurface via the public URL.
+  const viewer = await resolveSessionWithDevOverride();
+  const isOwnerPreview =
+    viewer != null && viewer.account.id === business.owner_account_id;
+  // Resolve HQ admin lazily: only consult the role table when the
+  // viewer is authenticated AND the product is non-live AND the viewer
+  // is not already the owner. Keeps the live-product hot path cheap.
+  const isHqAdminPreview =
+    viewer != null && product.status === "draft" && !isOwnerPreview
+      ? await (async () => {
+          const { getHqRole } = await import(
+            "@/lib/nex-native/hq-authorization"
+          );
+          const role = await getHqRole(viewer.account.id);
+          return role === "admin";
+        })()
+      : false;
+  if (product.status !== "live" && !isOwnerPreview && !isHqAdminPreview) {
+    notFound();
+  }
+  const isDraftPreview = product.status === "draft";
 
   // Owner directive 2026-11-29 (second pass) · the storefront
   // Categories (All) view now collapses each section to one card.
@@ -184,9 +233,7 @@ export default async function Page({
     accessoryProduct = null;
   }
 
-  const viewer = await resolveSessionWithDevOverride();
-  const viewerIsOwner =
-    !!viewer && viewer.account.id === business.owner_account_id;
+  const viewerIsOwner = isOwnerPreview;
   // Cycle 7 2026-11-24 · Launch Gap A fix · the product page remains
   // browseable signed-out so visitors can discover the product, but
   // the purchase affordances (Ask Seller + Add to Cart) require a
@@ -198,6 +245,73 @@ export default async function Page({
 
   const outOfStock = product.stock_status === "sold_out";
   const priceLabel = formatPriceLabel(product.price_pence, product.currency);
+
+  // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+  // server-side quote computation. The approved unit cost lives in
+  // `spec.__landed_cost.landedUnitCostPence` and is admin-only · the
+  // raw cost MUST NOT reach the client payload. We:
+  //   1. parseLandedCost against the RAW spec (before the public
+  //      scrubbers run below · those strip __landed_cost entirely).
+  //   2. only feed the cost in when the landed record is APPROVED
+  //      (isProvisional === false AND landedUnitCostPence > 0). For
+  //      provisional/pending costs we pass `null` so compute returns
+  //      status: COST_PENDING and the storefront paints the "COST
+  //      PENDING" chip instead of a numeric tier.
+  //   3. scrub the result through `toPublicMultiBuyQuote` which drops
+  //      the admin-only `approvedUnitCostPence` + gross-profit fields.
+  //   4. thread the PUBLIC quote onto <ProductPageClient multiBuyQuote>.
+  //
+  // Non-X-Rated products that have never touched the landed-cost UI
+  // return an empty LandedCostRecord · `landedUnitCostPence` is null ·
+  // multiBuyQuote stays null and the client renders exactly its prior
+  // UI with no multi-buy panel. Backward-compatible by construction.
+  const landedCost = parseLandedCost(product.spec ?? null);
+  const approvedUnitCostPence =
+    landedCost.isProvisional === false &&
+    typeof landedCost.landedUnitCostPence === "number" &&
+    landedCost.landedUnitCostPence > 0
+      ? landedCost.landedUnitCostPence
+      : null;
+  const multiBuyQuote =
+    approvedUnitCostPence !== null
+      ? toPublicMultiBuyQuote(computeMultiBuyQuote(approvedUnitCostPence, new Date()))
+      : null;
+
+  // Owner directive 2026-12-02 (cycle 3) · readable customer-facing
+  // category label on the product detail page.
+  // ---------------------------------------------------------------
+  // `nex_product` carries `department_id` and `category_id` text
+  // columns. The product-service `getProductById` uses `select("*")`
+  // so these are present on the row at runtime, but `NexProductRow`
+  // (types.ts:802) does not declare them — hence the local, narrow
+  // cast. We render only when BOTH ids resolve to a real taxonomy
+  // entry · unmapped or null ids silently omit the breadcrumb so a
+  // legacy product without classification is never mislabelled.
+  //
+  // Taxonomy source is the sealed hardcoded module documented at
+  // `catalogue/departments.ts:1-25` (DB-backed replacement is Stage
+  // B · still awaiting migration approval).
+  const productWithTax = product as typeof product & {
+    department_id?: string | null;
+    category_id?: string | null;
+  };
+  const taxonomyLabels: { dept: string; category: string } | null = (() => {
+    const dId = productWithTax.department_id;
+    const cId = productWithTax.category_id;
+    if (typeof dId !== "string" || !dId) return null;
+    const dept = findDepartment(dId as DepartmentId);
+    if (!dept) return null;
+    if (typeof cId !== "string" || !cId) {
+      // Department known · category missing. Render dept alone so the
+      // buyer still gets an "I'm in Tools, DIY & Construction" cue.
+      return { dept: dept.label, category: "" };
+    }
+    const category = dept.categories.find((c) => c.id === cId);
+    return {
+      dept: dept.label,
+      category: category?.label ?? "",
+    };
+  })();
 
   return (
     <div
@@ -222,6 +336,64 @@ export default async function Page({
           background: "#FAF3E7",
         }}
       >
+        {isDraftPreview ? (
+          <div
+            data-nex-draft-preview-banner
+            role="note"
+            aria-label="Draft preview · this product is not published"
+            style={{
+              margin: "0 10px 10px",
+              padding: "8px 12px",
+              borderRadius: 8,
+              background: "rgba(245,158,11,0.10)",
+              border: "1px solid rgba(245,158,11,0.35)",
+              color: "#B45309",
+              fontSize: 12.5,
+              fontWeight: 600,
+              textAlign: "center",
+              fontFamily:
+                "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif",
+            }}
+          >
+            DRAFT PREVIEW · not published · visible only to the shop owner
+            and HQ admins
+          </div>
+        ) : null}
+        {taxonomyLabels ? (
+          <div
+            data-nex-product-category-breadcrumb
+            data-nex-product-department-id={productWithTax.department_id ?? ""}
+            data-nex-product-category-id={productWithTax.category_id ?? ""}
+            aria-label={`Category · ${taxonomyLabels.dept}${
+              taxonomyLabels.category ? ` · ${taxonomyLabels.category}` : ""
+            }`}
+            style={{
+              margin: "0 10px 10px",
+              padding: "6px 10px",
+              borderRadius: 999,
+              background: "rgba(0, 0, 0, 0.04)",
+              border: "1px solid rgba(0, 0, 0, 0.08)",
+              color: "#4A4238",
+              fontSize: 11.5,
+              fontWeight: 600,
+              letterSpacing: "0.02em",
+              textAlign: "center",
+              fontFamily:
+                "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif",
+            }}
+          >
+            <span style={{ opacity: 0.7 }}>in</span>
+            <span style={{ margin: "0 6px" }}>{taxonomyLabels.dept}</span>
+            {taxonomyLabels.category ? (
+              <>
+                <span style={{ opacity: 0.55 }}>·</span>
+                <span style={{ margin: "0 6px" }}>
+                  {taxonomyLabels.category}
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : null}
         <ProductPageClient
           product={{
             id: product.id,
@@ -241,7 +413,29 @@ export default async function Page({
             // for wholesale pricing lives behind the dedicated buyer
             // catalogue at `/[businessSlug]/wholesale` with approval
             // enforcement (migration 350).
-            spec: stripWholesaleFromSpec(product.spec ?? null),
+            // Owner directive 2026-12-02 · chain
+            // `scrubCompetitorResearchFromSpec` after wholesale strip so
+            // the admin-only `__competitor_research` JSONB subkey never
+            // crosses to the public product-detail payload. Admin pricing
+            // intelligence stays inside HQ.
+            // Rulebook Parts 7 + 8 · also chain `scrubLandedCostFromSpec`
+            // so the admin-only `__landed_cost` subkey (supplier cost,
+            // freight, duty, markup recommendation) never crosses to a
+            // public payload either.
+            // Owner directive 2026-12-02 Cycle 3 · also chain
+            // `scrubXratedCategoryFromSpec` so the admin-set
+            // `__xrated_category` tag (which drives the HQ quality-gate
+            // ribbon) never crosses to a public payload. Category
+            // selection is internal admin metadata; customers must not
+            // see "tool_belts_holders" / "gloves_ppe" style keys on
+            // the product-detail page.
+            spec: scrubXratedCategoryFromSpec(
+              scrubLandedCostFromSpec(
+                scrubCompetitorResearchFromSpec(
+                  stripWholesaleFromSpec(product.spec ?? null),
+                ),
+              ),
+            ),
             price_pence: product.price_pence,
             currency: product.currency,
             dispatch_time: product.dispatch_time,
@@ -266,6 +460,7 @@ export default async function Page({
           outOfStock={outOfStock}
           siblingProducts={siblingProducts}
           accessoryProduct={accessoryProduct}
+          multiBuyQuote={multiBuyQuote}
         />
       </main>
     </div>

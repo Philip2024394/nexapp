@@ -40,6 +40,18 @@ import { AddToCartButton, type AddToCartItemInit } from "../../_add-to-cart-butt
 // `variants: ["Colour: <name>"]` so each colour is its own line).
 import { extractColors } from "@/lib/nex-native/catalogue/colors-spec";
 import { extractSizes } from "@/lib/nex-native/catalogue/sizes-spec";
+// Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine. The
+// public quote prop (admin-safe shape · no approved unit cost inside)
+// drives both the tier info panel above Add-to-Cart and the tier
+// snapshot that travels on the cart line. `selectPublicTierForQuantity`
+// mirrors the server rule 1-2→Buy1 · 3-9→Buy3 · 10+→Buy10 so the
+// storefront and server verifier always pick the same tier for a
+// given quantity.
+import {
+  selectPublicTierForQuantity,
+  type PublicMultiBuyTier,
+} from "@/lib/nex-native/multi-buy/public";
+import { MULTI_BUY_STATUS } from "@/lib/nex-native/multi-buy/types";
 import {
   NEX_CART_STORAGE_KEY,
   type NexCartItem,
@@ -54,6 +66,7 @@ import {
   PRODUCT_IMAGE_RADIUS,
   ProductRefBadge,
   ProductStockBadge,
+  resolveStockBadge,
   formatProductRefNumber,
 } from "@/lib/nex-native/product-ui";
 // Cycle 7 2026-11-24 · Launch Gap A · signed-out click-time gate on
@@ -216,6 +229,20 @@ export interface ProductPageClientProps {
     readonly price_pence: number;
     readonly currency: string;
   } | null;
+  /** Universal multi-buy pricing · owner-sealed 2026-12-03.
+   *  When the server-side page resolves an APPROVED landed cost for
+   *  this product (spec.__landed_cost.landedUnitCostPence present and
+   *  isProvisional === false), it emits a public (cost-scrubbed)
+   *  three-tier quote and passes it here. The client renders a
+   *  quantity stepper that auto-selects Buy 1 / Buy 3 / Buy 10 per
+   *  the sealed tier rule (q∈[1,2]→Buy1, q∈[3,9]→Buy3, q≥10→Buy10)
+   *  and freezes the matching unit + total onto the cart line at
+   *  Add-to-Cart. When this prop is null the product page falls back
+   *  to the flat `product.price_pence` (menu items, non-X-Rated
+   *  products, or X-Rated products whose cost is still PROVISIONAL).
+   *  The raw approved cost NEVER leaves the server · only the
+   *  computed tier prices cross the boundary. */
+  readonly multiBuyQuote?: import("@/lib/nex-native/multi-buy/public").PublicMultiBuyQuote | null;
 }
 
 export function ProductPageClient({
@@ -230,6 +257,7 @@ export function ProductPageClient({
   colorVariants = null,
   siblingProducts = [],
   accessoryProduct = null,
+  multiBuyQuote = null,
 }: ProductPageClientProps): React.JSX.Element {
   const router = useRouter();
   const [demoNotice, setDemoNotice] = React.useState<string | null>(null);
@@ -457,12 +485,41 @@ export function ProductPageClient({
       null,
     [sizeEntries, selectedSizeName],
   );
-  const effectivePricePence =
+  // Owner-sealed 2026-12-03 · Universal Multi-Buy Pricing Doctrine ·
+  // tier resolution + price override.
+  //
+  // The storefront is only ever handed a SCRUBBED `PublicMultiBuyQuote`
+  // (the server stripped the approved unit cost before serialising) ·
+  // the tier selection rule is 1-2→Buy1, 3-9→Buy3, 10+→Buy10. When the
+  // product's cost is still PROVISIONAL the server emits an empty
+  // quote with `status: "COST_PENDING"` so the panel below can render
+  // the "COST PENDING" chip instead of a numeric tier.
+  //
+  // The base `price_pence` + sealed `__sizes` substrate stay the
+  // authoritative BUY-1 PENCE PRICE for products WITHOUT a multi-buy
+  // quote (menu items, non-X-Rated storefronts, legacy flat-price
+  // products). When a READY tier is selected we override with the
+  // tier's unit price so the price label, the Add-to-Cart snapshot
+  // and the subtotal all agree on one number.
+  const selectedMultiBuyTier = React.useMemo<PublicMultiBuyTier | null>(
+    () => {
+      if (!multiBuyQuote) return null;
+      return selectPublicTierForQuantity(multiBuyQuote, quantity);
+    },
+    [multiBuyQuote, quantity],
+  );
+  const baseEffectivePricePence =
     selectedSize?.price_pence ?? product.price_pence;
+  const effectivePricePence =
+    selectedMultiBuyTier?.unitPricePence ?? baseEffectivePricePence;
   const effectivePriceLabel = React.useMemo(() => {
-    // If there is no size substrate, keep the server-rendered priceLabel
-    // verbatim (preserves existing behaviour for every other product).
-    if (!hasSizePicker) return priceLabel;
+    // Owner-sealed 2026-12-03 · when either the sealed size substrate
+    // OR a READY multi-buy tier overrides the base price we format the
+    // overridden pence value in the buyer's locale. When neither is
+    // present we keep the server-rendered `priceLabel` verbatim so
+    // every non-X-Rated / non-multi-buy product keeps its exact prior
+    // output (no visual regression).
+    if (!hasSizePicker && !selectedMultiBuyTier) return priceLabel;
     try {
       return new Intl.NumberFormat("en-IE", {
         style: "currency",
@@ -472,7 +529,13 @@ export function ProductPageClient({
     } catch {
       return `${product.currency} ${(effectivePricePence / 100).toFixed(2)}`;
     }
-  }, [hasSizePicker, priceLabel, product.currency, effectivePricePence]);
+  }, [
+    hasSizePicker,
+    selectedMultiBuyTier,
+    priceLabel,
+    product.currency,
+    effectivePricePence,
+  ]);
   const [colorQuantities, setColorQuantities] = React.useState<
     Record<string, number>
   >({});
@@ -522,14 +585,23 @@ export function ProductPageClient({
       // formatter the storefront card uses, so the product page and
       // the shop home page show the same ref. Replaces the removed
       // yellow badge that used to sit on the hero image.
+      //
+      // Owner directive 2026-12-01 (second pass) · the stock-status
+      // pill is also removed from the hero overlay and surfaces here
+      // as an "Availability" row driven from the SAME resolver the
+      // storefront card uses, so the two reads are always consistent.
+      // Null / unknown stock_status omits the row entirely (never
+      // invents "In Stock").
       const entries = extractSpecEntries(product.spec ?? null, {
         dispatch_time: product.dispatch_time,
         sample_request_time: product.sample_request_time,
       });
       const ref = formatProductRefNumber(product.sku, product.id);
-      return ref
-        ? [{ label: "Item Ref #", value: ref }, ...entries]
-        : entries;
+      const stock = resolveStockBadge(product.stock_status);
+      const prefix: Array<{ label: string; value: string }> = [];
+      if (ref) prefix.push({ label: "Item Ref #", value: ref });
+      if (stock) prefix.push({ label: "Availability", value: stock.text });
+      return prefix.length > 0 ? [...prefix, ...entries] : entries;
     },
     [
       product.spec,
@@ -537,6 +609,7 @@ export function ProductPageClient({
       product.sample_request_time,
       product.sku,
       product.id,
+      product.stock_status,
     ],
   );
   const hasSpecs = specEntries.length > 0;
@@ -544,19 +617,14 @@ export function ProductPageClient({
     hasSpecs || (hasDescription && descriptionText.length > 160);
 
   // ---- Back button -------------------------------------------------
+  // Owner directive 2026-12-01 (second pass) · the header back button
+  // always returns to the shop home page (the "home" for a product
+  // inside that shop) rather than calling router.back(). Previous
+  // behaviour re-ran history navigation which could land the buyer on
+  // a chat drawer or an unrelated route if the tab history was deep.
+  // Demo mode still routes to the directory landing since there is no
+  // real shop behind a mock product.
   const handleBack = React.useCallback(() => {
-    if (typeof window === "undefined") return;
-    // History length > 1 means there is a previous page in this tab
-    // session to return to (the shop surface the buyer tapped from,
-    // or the chat where the product drawer lived). This preserves
-    // scroll because the browser restores it.
-    if (window.history.length > 1) {
-      router.back();
-      return;
-    }
-    // Fallback · no history (direct link, reload) → seller's shop
-    // in normal mode · directory landing in demo mode (there is no
-    // real shop behind a mock product).
     router.push(
       demoMode
         ? "/nex-native/directory/landing"
@@ -596,6 +664,19 @@ export function ProductPageClient({
       image_url: product.image_url,
       variants: selectedSize ? [`Size: ${selectedSize.name}`] : [],
       qty: quantity,
+      // Owner-sealed 2026-12-03 · thread the public multi-buy quote
+      // + (if any) the currently-selected tier through to the Add-
+      // to-Cart button. The button re-selects the authoritative tier
+      // against the SUMMED quantity (existing cart qty + this add)
+      // so a buyer who already has two in the basket and taps + 1
+      // crosses into Buy 3 for all three lines. The snapshot the
+      // button writes onto the cart line (multi_buy_tier_quantity,
+      // multi_buy_markup_bps, multi_buy_unit_price_pence,
+      // multi_buy_total_price_pence, multi_buy_approved_at,
+      // multi_buy_status) is the FROZEN agreed price · later product-
+      // price changes must not retroactively rewrite an existing
+      // customer's open basket or submitted order.
+      multi_buy_quote: multiBuyQuote ?? undefined,
     }),
     [
       product.id,
@@ -609,6 +690,7 @@ export function ProductPageClient({
       effectivePricePence,
       selectedSize,
       quantity,
+      multiBuyQuote,
     ],
   );
 
@@ -905,6 +987,13 @@ export function ProductPageClient({
           justifyContent: "space-between",
           gap: 8,
           paddingBottom: 2,
+          // The gallery below uses marginTop:-50 to pull the hero
+          // image up closer to the header. Without a stacking
+          // context here the hero button paints on top of the
+          // header's right-hand controls (cart + back) and
+          // intercepts their clicks. Lift the header above.
+          position: "relative",
+          zIndex: 2,
         }}
       >
         <a
@@ -1271,25 +1360,13 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* Global product-page rule sealed 2026-12-01 § 2 · hero
-                image carries the same ref + stock pills as the
-                storefront card, rendered through the shared product-
-                UI layer so every product inherits the same badge
-                treatment automatically. Stock pill reflects the real
-                `stock_status` column (4 states + null → hidden) ·
-                never hardcodes "In Stock". Spec-sheet "Item Ref #"
-                row (further down the page) stays. */}
-            <ProductRefBadge
-              sku={product.sku}
-              productId={product.id}
-              positionStyle={{ top: 38, left: 8 }}
-              testHook="pdp-hero"
-            />
-            <ProductStockBadge
-              status={product.stock_status}
-              positionStyle={{ top: 38, right: 8 }}
-              testHook="pdp-hero"
-            />
+            {/* Owner directive 2026-12-01 (second pass) · the REF and
+                stock pills previously overlaid on the hero image are
+                removed from the image frame. Both now live inside the
+                product specification sheet further down the page (see
+                `specEntries` build · "Item Ref #" + "Availability" rows).
+                Keeps the hero visually clean and surfaces the data in
+                the dedicated specs area the buyer expects. */}
           </button>
         )}
 
@@ -1877,17 +1954,6 @@ export function ProductPageClient({
             >
               {effectivePriceLabel}
             </div>
-            <div
-              data-nex-product-postage-note
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: INK_DIM,
-                letterSpacing: "0.01em",
-              }}
-            >
-              Postal Calculated At Check Out
-            </div>
           </div>
           <div
             style={{
@@ -1980,6 +2046,44 @@ export function ProductPageClient({
 
       {/* ── Description moved up under the title · see comment above
             the hasDescription block inside the <header>. */}
+
+      {/* ── Postal note + Multi-Buy section ─────────────────────
+          Owner directive 2026-12-03 · "Postal Calculated At Check
+          Out" is its own full-width row and the Multi-Buy section
+          sits immediately underneath it, above every other CTA.
+          The panel is hidden when the viewer is the shop owner
+          (same visibility as the previous in-actions placement). */}
+      <section
+        data-nex-product-postage-multibuy
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          marginTop: 0,
+        }}
+      >
+        <div
+          data-nex-product-postage-note
+          style={{
+            width: "100%",
+            fontSize: 12,
+            fontWeight: 700,
+            color: INK_DIM,
+            letterSpacing: "0.01em",
+          }}
+        >
+          Postal Calculated At Check Out
+        </div>
+        {!viewerIsOwner ? (
+          <MultiBuyTierPanel
+            quote={multiBuyQuote}
+            selectedTier={selectedMultiBuyTier}
+            quantity={quantity}
+            currency={product.currency}
+            onSelectTier={(q) => setQuantity(q)}
+          />
+        ) : null}
+      </section>
 
       {/* ── Primary CTAs ──────────────────────────────────────── */}
       <section
@@ -2196,21 +2300,21 @@ export function ProductPageClient({
                     .nex-product-size-select-marquee-track { animation: none !important; }
                   }
                 `}</style>
+                {/* Owner directive 2026-12-01 (fourteenth pass) · the
+                    same size-picker block now serves two distinct
+                    product classes: accessory PACKS (names like "1
+                    unit · solo pack", "2 unit · duo pack") and
+                    clothing SIZES (S, M, L, XL, XXL, XXXL). When every
+                    entry name starts with a digit we stay in pack
+                    mode (heading "Quantity", "free hands-free headset"
+                    subline, landscape pack-image card with marquee).
+                    When no entry starts with a digit we flip into
+                    clothing mode (heading "Size", "Choose your size"
+                    subline · compact circle grid · no outer
+                    containers), matching the founder's "no containers
+                    for size selecting · circles on row — 2 rows"
+                    directive 2026-12-01 (second pass). */}
                 {(() => {
-                  // Owner directive 2026-12-01 (fourteenth pass) · the
-                  // same size-picker block now serves two distinct
-                  // product classes: accessory PACKS (names like "1
-                  // unit · solo pack", "2 unit · duo pack") and
-                  // clothing SIZES (S, M, L, XL, XXL, XXXL). When every
-                  // entry name starts with a digit we stay in pack
-                  // mode (heading "Quantity", "free hands-free headset"
-                  // subline, landscape pack-image card with marquee).
-                  // When no entry starts with a digit we flip into
-                  // clothing mode (heading "Size", "Choose your size"
-                  // subline, compact chip row · no pack image · no
-                  // marquee), matching the founder's "this should be
-                  // simple choose size and then color · we dont need
-                  // images" directive for the Hi-Vis Vest.
                   const isClothingSizeMode = sizeEntries.every(
                     (e) => !/^\s*\d/.test(e.name),
                   );
@@ -2254,18 +2358,32 @@ export function ProductPageClient({
                 <div
                   role="radiogroup"
                   aria-label="Unit"
-                  style={{
-                    // Owner directive 2026-12-01 · pack-selection
-                    // cards now render as landscape cards stacked in
-                    // a single column so each card can show a
-                    // landscape product photo on top with the name +
-                    // price below. Each card is the full width of
-                    // the selector so the image frame is a true
-                    // landscape rectangle, not two squashed columns.
-                    display: "grid",
-                    gridTemplateColumns: "minmax(0, 1fr)",
-                    gap: 10,
-                  }}
+                  data-nex-product-size-radiogroup
+                  data-nex-product-size-radiogroup-mode={
+                    sizeEntries.every((e) => !/^\s*\d/.test(e.name))
+                      ? "clothing"
+                      : "pack"
+                  }
+                  style={
+                    // Owner directive 2026-12-01 (second pass) · clothing
+                    // mode renders as a small compact circle grid that
+                    // wraps to 2 rows. Pack mode keeps the single-column
+                    // landscape-card stack from the 2026-12-01 directive.
+                    sizeEntries.every((e) => !/^\s*\d/.test(e.name))
+                      ? {
+                          display: "flex",
+                          flexDirection: "row",
+                          flexWrap: "wrap",
+                          gap: 10,
+                          rowGap: 12,
+                          alignItems: "flex-start",
+                        }
+                      : {
+                          display: "grid",
+                          gridTemplateColumns: "minmax(0, 1fr)",
+                          gap: 10,
+                        }
+                  }
                 >
                   {sizeEntries.map((s) => {
                     const active = selectedSize?.name === s.name;
@@ -2300,6 +2418,16 @@ export function ProductPageClient({
                       : s.name;
 
                     if (isClothingSize) {
+                      // Owner directive 2026-12-01 (second pass) · the
+                      // clothing-size button is now a BARE circle. No
+                      // outer rounded-rectangle container, no two-row
+                      // "name + price · Select pill" stack. The circle
+                      // itself IS the control: unselected renders the
+                      // size name inside an orange circle; selected
+                      // flips to BLACK with a GREEN ✓. The entry's
+                      // price lives directly beneath the circle as a
+                      // small label, so the full size grid reads as a
+                      // compact two-row section.
                       return (
                         <button
                           key={`size-${s.name}`}
@@ -2312,74 +2440,63 @@ export function ProductPageClient({
                           data-nex-product-size-active={active ? "1" : "0"}
                           onClick={() => setSelectedSizeName(s.name)}
                           style={{
-                            display: "flex",
+                            display: "inline-flex",
                             flexDirection: "column",
-                            alignItems: "stretch",
-                            gap: 8,
-                            padding: "10px 12px",
-                            borderRadius: 12,
-                            border: active
-                              ? `2px solid ${ORANGE}`
-                              : "1.5px solid rgba(0,0,0,0.14)",
-                            background: active ? "#FFFFFF" : "#F7F8FA",
-                            color: INK,
-                            fontWeight: 900,
+                            alignItems: "center",
+                            justifyContent: "flex-start",
+                            gap: 4,
+                            padding: 0,
+                            margin: 0,
+                            background: "transparent",
+                            border: "none",
                             cursor: "pointer",
-                            textAlign: "left",
-                            boxShadow: active
-                              ? `0 4px 10px ${ORANGE}33`
-                              : "0 1px 2px rgba(0,0,0,0.04)",
-                            transition:
-                              "background 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
+                            width: 56,
                           }}
                         >
                           <span
-                            style={{
-                              display: "flex",
-                              flexDirection: "row",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: 8,
-                            }}
-                          >
-                            <span style={{ fontSize: 16, lineHeight: 1.1 }}>
-                              {s.name}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: 13,
-                                fontWeight: 900,
-                                color: active ? ORANGE : INK_DIM,
-                                lineHeight: 1.1,
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {sizeLabel}
-                            </span>
-                          </span>
-                          <span
                             aria-hidden
                             data-nex-product-size-select-chip
+                            data-nex-product-size-select-chip-active={
+                              active ? "1" : "0"
+                            }
                             style={{
-                              display: "block",
-                              padding: "8px 12px",
-                              borderRadius: 999,
-                              background: active
-                                ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
-                                : ORANGE,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              width: 48,
+                              height: 48,
+                              borderRadius: "50%",
+                              background: active ? "#000000" : ORANGE,
                               border: active
-                                ? "1px solid rgba(20,83,45,0.75)"
-                                : "1px solid transparent",
-                              color: "#FFFFFF",
-                              fontSize: 11,
+                                ? "2px solid #FFFFFF"
+                                : "2px solid rgba(255,255,255,0.75)",
+                              color: active ? "#22C55E" : "#FFFFFF",
+                              fontSize: active ? 22 : 14,
                               fontWeight: 900,
-                              letterSpacing: "0.08em",
-                              textTransform: "uppercase",
-                              textAlign: "center",
                               lineHeight: 1,
+                              boxShadow: active
+                                ? "0 3px 8px rgba(0,0,0,0.3)"
+                                : "0 1px 3px rgba(0,0,0,0.15)",
+                              letterSpacing: 0,
+                              textTransform: "uppercase",
+                              transition:
+                                "background 120ms ease, color 120ms ease",
                             }}
                           >
-                            {active ? "✓ Selected" : "Select"}
+                            {active ? "✓" : s.name}
+                          </span>
+                          <span
+                            data-nex-product-size-price
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 900,
+                              lineHeight: 1.1,
+                              color: active ? ORANGE : INK_DIM,
+                              whiteSpace: "nowrap",
+                              textAlign: "center",
+                            }}
+                          >
+                            {sizeLabel}
                           </span>
                         </button>
                       );
@@ -2522,83 +2639,51 @@ export function ProductPageClient({
                             {sizeLabel}
                           </span>
                         </span>
-                        {/* Select / Selected chip · the outer element
-                            is the click target so this is a styled
-                            <span> (nested <button> is invalid HTML).
-                            Orange when the card is unselected, black
-                            when selected · matches the merchant copy
-                            ("select orange button"). */}
-                        {/* Owner directive 2026-12-01 (fourth pass) ·
-                            when the card is selected the chip
-                            heart-beats (scale 1 → 1.06 double-pulse)
-                            AND runs a continuous marquee of the
-                            "Selected" message. Unselected stays a
-                            static orange "Select" pill. */}
+                        {/* Owner directive 2026-12-01 (second pass) ·
+                            size-select chip below the pack image is a
+                            round circle that matches the clothing-
+                            mode chip: BLACK with a GREEN ✓ when the
+                            pack is chosen · ORANGE "PICK" circle when
+                            unselected. Replaces the previous capsule
+                            marquee. The top-right corner indicator on
+                            the pack image above is unchanged. Same
+                            test hook preserved. */}
                         <span
                           aria-hidden
                           data-nex-product-size-select-chip
+                          data-nex-product-size-select-chip-active={
+                            active ? "1" : "0"
+                          }
                           className={
                             active
                               ? "nex-product-size-select-chip-heartbeat"
                               : undefined
                           }
                           style={{
-                            display: "block",
+                            alignSelf: "center",
                             marginTop: 2,
-                            padding: active ? "9px 0" : "9px 12px",
-                            borderRadius: 999,
-                            background: active
-                              ? "linear-gradient(180deg, #166534 0%, #14532D 100%)"
-                              : ORANGE,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: 40,
+                            height: 40,
+                            borderRadius: "50%",
+                            background: active ? "#000000" : ORANGE,
                             border: active
-                              ? "1px solid rgba(20,83,45,0.75)"
-                              : "1px solid transparent",
-                            color: "#FFFFFF",
-                            fontSize: 11,
+                              ? "2px solid #FFFFFF"
+                              : "2px solid rgba(255,255,255,0.65)",
+                            color: active ? "#22C55E" : "#FFFFFF",
+                            fontSize: active ? 20 : 11,
                             fontWeight: 900,
-                            letterSpacing: "0.08em",
-                            textTransform: "uppercase",
-                            textAlign: "center",
                             lineHeight: 1,
-                            boxShadow: "none",
-                            overflow: "hidden",
-                            whiteSpace: "nowrap",
+                            boxShadow: active
+                              ? "0 2px 6px rgba(0,0,0,0.3)"
+                              : "0 1px 3px rgba(0,0,0,0.15)",
+                            letterSpacing: active ? 0 : "0.04em",
+                            textTransform: "uppercase",
                           }}
                         >
-                          {active ? (
-                            <span
-                              className="nex-product-size-select-marquee-track"
-                              style={{
-                                display: "inline-flex",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {/* Two identical halves · the keyframe
-                                  translates the track by -50% so the
-                                  second half seamlessly takes over
-                                  before the first wraps. */}
-                              <span
-                                style={{
-                                  display: "inline-block",
-                                  paddingRight: 32,
-                                }}
-                              >
-                                ✓ Selected · tap a different pack to
-                                change
-                              </span>
-                              <span
-                                style={{
-                                  display: "inline-block",
-                                  paddingRight: 32,
-                                }}
-                              >
-                                ✓ Selected · tap a different pack to
-                                change
-                              </span>
-                            </span>
-                          ) : (
-                            "Select"
-                          )}
+                          {active ? "✓" : "PICK"}
                         </span>
                       </button>
                     );
@@ -3449,7 +3534,13 @@ export function ProductPageClient({
                       dedicated orange Add-to-Cart button inside the
                       slide-down panel of the cross-sell card, so the
                       combined-total preview is no longer meaningful
-                      here (each line is added on its own tap). */}
+                      here (each line is added on its own tap).
+                      Owner directive 2026-12-03 · the MultiBuyTierPanel
+                      that used to live here moved UP to sit directly
+                      under "Postal Calculated At Check Out" (see the
+                      `data-nex-product-postage-multibuy` section after
+                      the header). The panel now also exposes the three
+                      selectable Buy 1 / Buy 3 / Buy 10 chips. */}
                   <AddToCartButton
                     item={cartItem}
                     label="Add to Cart"
@@ -4002,4 +4093,327 @@ function extractSpecEntries(
   }
 
   return out;
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Multi-Buy Tier Panel · owner-sealed 2026-12-03.
+//
+// Renders the applied tier's unit price · line total · savings-vs-Buy1
+// directly above the storefront Add-to-Cart button. The panel is the
+// single buyer-visible surface that mirrors the HQ admin landscape
+// card's multi-buy block · the numbers displayed MUST be the same
+// numbers that travel on the cart line and that the server verifier
+// re-derives against the approved unit cost.
+//
+// Three render states:
+//   1. quote === null                 → nothing (products without a
+//      multi-buy quote, e.g. menu items, non-X-Rated products, or
+//      legacy flat-price products keep their unchanged UI).
+//   2. quote.status === COST_PENDING  → a neutral "COST PENDING" chip
+//      so the buyer knows the owner has not yet sealed the approved
+//      unit cost for this product. Add-to-Cart still works · the
+//      cart line carries `multi_buy_status: "COST_PENDING"` and the
+//      server-side `sendCartOrderAction` verifier will refuse the
+//      submit with the COST_PENDING reason.
+//   3. tier resolved                  → full tier card with the
+//      Buy N badge, £unit /ea, £total, savings vs Buy 1 and (when
+//      applicable) a hint about the NEXT tier threshold.
+//
+// All numeric formatting goes through Intl.NumberFormat so buyer locale
+// matches the rest of the storefront. Falls back to a plain-pence
+// string on exotic currencies that Intl refuses.
+// ────────────────────────────────────────────────────────────────────
+interface MultiBuyTierPanelProps {
+  readonly quote?: import("@/lib/nex-native/multi-buy/public").PublicMultiBuyQuote | null;
+  readonly selectedTier: PublicMultiBuyTier | null;
+  readonly quantity: number;
+  readonly currency: string;
+  /**
+   * Owner directive 2026-12-03 · when the buyer taps a "Buy 1 / Buy 3
+   * / Buy 10" chip the panel reports the chosen tier quantity back to
+   * the product page so the single source-of-truth quantity state
+   * (used by the price header, the +/− selector, the cart-line snapshot
+   * and the server verifier) updates in lockstep. Pricing is NEVER
+   * computed in the chip handler · it is still resolved from the
+   * server-generated `PublicMultiBuyQuote`.
+   */
+  readonly onSelectTier?: (quantity: 1 | 3 | 10) => void;
+}
+
+function MultiBuyTierPanel({
+  quote,
+  selectedTier,
+  quantity,
+  currency,
+  onSelectTier,
+}: MultiBuyTierPanelProps): React.JSX.Element | null {
+  if (!quote) return null;
+
+  const fmt = (pence: number): string => {
+    try {
+      return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 2,
+      }).format(pence / 100);
+    } catch {
+      return `${currency} ${(pence / 100).toFixed(2)}`;
+    }
+  };
+
+  // Shared pending-state renderer for COST_PENDING + RELEVANCE_PENDING.
+  // Owner directive 2026-12-03 · when ANY of the three authoritative
+  // tier prices is unavailable, show the pending state. Never fabricate.
+  const renderPending = (
+    headline: string,
+    body: string,
+    dataStatus: string,
+  ): React.JSX.Element => (
+    <div
+      data-nex-product-multibuy-panel
+      data-nex-product-multibuy-status={dataStatus}
+      style={{
+        marginTop: 8,
+        marginBottom: 10,
+        padding: "10px 12px",
+        borderRadius: 10,
+        border: "1px solid #E7E8EA",
+        background: "#FAFAFB",
+        color: INK_DIM,
+        fontSize: 12.5,
+        fontWeight: 700,
+        letterSpacing: "0.01em",
+      }}
+    >
+      Multi-buy pricing · <span style={{ color: INK }}>{headline}</span>
+      <div
+        style={{
+          marginTop: 4,
+          fontSize: 11.5,
+          fontWeight: 500,
+          color: INK_SOFT,
+          lineHeight: 1.4,
+        }}
+      >
+        {body}
+      </div>
+    </div>
+  );
+
+  if (quote.status === MULTI_BUY_STATUS.COST_PENDING) {
+    return renderPending(
+      "COST PENDING",
+      "The shop owner has not yet sealed the approved unit cost for this product · tier prices will appear here once it is approved.",
+      "cost_pending",
+    );
+  }
+
+  if (quote.status === MULTI_BUY_STATUS.RELEVANCE_PENDING) {
+    return renderPending(
+      "RELEVANCE PENDING",
+      "This product has not yet passed the industry-relevance check · multi-buy tier prices will appear here once it is approved.",
+      "relevance_pending",
+    );
+  }
+
+  // READY path · the tier should be set for any quantity ≥ 1.
+  if (!selectedTier) return null;
+
+  // Resolve the three tier rows in canonical order (Buy 1 / Buy 3 /
+  // Buy 10). If any tier is missing from the quote the chip strip
+  // degrades gracefully · the panel still shows whatever tiers the
+  // server emitted and never fabricates a missing one.
+  const tierByQty = (q: 1 | 3 | 10): PublicMultiBuyTier | null =>
+    quote.tiers.find((t) => t.quantity === q) ?? null;
+  const buy1Tier = tierByQty(1);
+  const buy3Tier = tierByQty(3);
+  const buy10Tier = tierByQty(10);
+
+  const lineTotal = selectedTier.unitPricePence * quantity;
+
+  // Hint about the NEXT tier for non-top tiers. We show the buyer how
+  // many more units take them into the next tier so the quantity
+  // stepper feels purposeful rather than arbitrary.
+  const nextTier: PublicMultiBuyTier | null =
+    selectedTier.quantity === 1
+      ? quote.tiers.find((t) => t.quantity === 3) ?? null
+      : selectedTier.quantity === 3
+        ? quote.tiers.find((t) => t.quantity === 10) ?? null
+        : null;
+  const unitsToNextTier =
+    nextTier != null ? Math.max(1, nextTier.quantity - quantity) : null;
+
+  // Owner directive 2026-12-03 · chip-strip helper. Renders one of the
+  // three Buy N chips. Highlights the currently-applied tier (derived
+  // from the summed quantity), not whichever chip was tapped most
+  // recently · if the buyer taps Buy 3 then +1 to 4 units the "Buy 3"
+  // chip stays highlighted because Buy 3 is still the applied tier
+  // (q=4 ∈ [3,9]). When the tier is missing from the server quote the
+  // chip is disabled and visibly dimmed · never render a fabricated
+  // price next to a chip that has no authoritative price.
+  const renderChip = (
+    tier: PublicMultiBuyTier | null,
+    labelQty: 1 | 3 | 10,
+  ): React.JSX.Element => {
+    const isActive = selectedTier.quantity === labelQty;
+    const disabled = tier === null;
+    const borderCol = isActive ? ORANGE : "#D9DADD";
+    const bg = isActive ? ORANGE : "#FFFFFF";
+    const fg = isActive ? "#FFFFFF" : disabled ? INK_SOFT : INK;
+    return (
+      <button
+        type="button"
+        data-nex-product-multibuy-chip
+        data-nex-product-multibuy-chip-qty={labelQty}
+        data-nex-product-multibuy-chip-active={isActive ? "true" : "false"}
+        aria-pressed={isActive}
+        aria-label={
+          disabled
+            ? `Buy ${labelQty} · price pending`
+            : `Buy ${labelQty} at ${fmt(tier!.unitPricePence)} each`
+        }
+        disabled={disabled}
+        onClick={() => {
+          if (disabled) return;
+          onSelectTier?.(labelQty);
+        }}
+        style={{
+          flex: "1 1 0",
+          minWidth: 0,
+          padding: "8px 6px",
+          borderRadius: 10,
+          border: `1.5px solid ${borderCol}`,
+          background: bg,
+          color: fg,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 2,
+          cursor: disabled ? "not-allowed" : "pointer",
+          opacity: disabled ? 0.55 : 1,
+          lineHeight: 1.1,
+          fontFamily:
+            "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+        }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.01em" }}>
+          Buy {labelQty}
+        </span>
+        <span style={{ fontSize: 11.5, fontWeight: 700 }}>
+          {disabled ? "pending" : `${fmt(tier!.unitPricePence)} /ea`}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div
+      data-nex-product-multibuy-panel
+      data-nex-product-multibuy-status="ready"
+      data-nex-product-multibuy-tier={selectedTier.quantity}
+      style={{
+        marginTop: 8,
+        marginBottom: 10,
+        padding: "10px 12px",
+        borderRadius: 10,
+        border: `1.5px solid ${ORANGE}`,
+        background: "#FFF7EC",
+        color: INK,
+        fontSize: 13,
+        fontWeight: 700,
+        letterSpacing: "0.01em",
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+      }}
+    >
+      <div
+        data-nex-product-multibuy-chips
+        role="group"
+        aria-label="Multi-buy quantity choices"
+        style={{
+          display: "flex",
+          gap: 6,
+          width: "100%",
+        }}
+      >
+        {renderChip(buy1Tier, 1)}
+        {renderChip(buy3Tier, 3)}
+        {renderChip(buy10Tier, 10)}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
+        <span
+          data-nex-product-multibuy-tier-label
+          style={{ color: ORANGE_DARK, fontWeight: 900 }}
+        >
+          Buy {selectedTier.quantity}
+          {selectedTier.quantity === 10 ? "+" : ""} tier
+        </span>
+        <span
+          data-nex-product-multibuy-unit-price
+          style={{ color: INK, fontWeight: 900 }}
+        >
+          {fmt(selectedTier.unitPricePence)} /ea
+        </span>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: 8,
+          fontSize: 12.5,
+          fontWeight: 600,
+          color: INK_DIM,
+        }}
+      >
+        <span>
+          {quantity} × unit
+        </span>
+        <span
+          data-nex-product-multibuy-line-total
+          style={{ color: INK, fontWeight: 900, fontSize: 13.5 }}
+        >
+          {fmt(lineTotal)} total
+        </span>
+      </div>
+      {selectedTier.savingVsBuy1Pence > 0 ? (
+        <div
+          data-nex-product-multibuy-saving
+          style={{
+            fontSize: 11.5,
+            fontWeight: 700,
+            color: "#1B7A3A",
+            letterSpacing: "0.01em",
+          }}
+        >
+          You save {fmt(selectedTier.savingVsBuy1Pence * quantity)} vs
+          Buy 1 ({(selectedTier.savingVsBuy1Bps / 100).toFixed(1)}% off)
+        </div>
+      ) : null}
+      {nextTier && unitsToNextTier != null ? (
+        <div
+          data-nex-product-multibuy-next-tier-hint
+          style={{
+            fontSize: 11,
+            fontWeight: 500,
+            color: INK_SOFT,
+            marginTop: 2,
+            lineHeight: 1.4,
+          }}
+        >
+          Add {unitsToNextTier} more to unlock Buy {nextTier.quantity}
+          {nextTier.quantity === 10 ? "+" : ""} · {fmt(nextTier.unitPricePence)} /ea
+        </div>
+      ) : null}
+    </div>
+  );
 }
