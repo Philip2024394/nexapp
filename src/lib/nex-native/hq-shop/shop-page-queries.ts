@@ -153,6 +153,11 @@ export async function fetchAllProductViewCounts(
 export interface ShopProductRow {
   readonly id: string;
   readonly name: string | null;
+  /** Owner-approved 2026-12-03 Cycle-10 M6 · surfaced in HQ so the
+   *  landscape card's client-side readiness snapshot can check for a
+   *  present description without a separate round-trip. The server
+   *  Activate Live action re-reads the authoritative row anyway. */
+  readonly description: string | null;
   readonly sku: string | null;
   readonly status: "draft" | "live" | "archived";
   readonly pricePence: number | null;
@@ -216,7 +221,7 @@ export async function fetchAllShopProductsForHq(
   const { data, error } = await nexSupabaseAdmin
     .from("nex_product")
     .select(
-      "id, name, sku, status, price_pence, currency, department_id, category_id, section_id, stock_status, image_url, spec, created_at",
+      "id, name, description, sku, status, price_pence, currency, department_id, category_id, section_id, stock_status, image_url, spec, created_at",
     )
     .eq("business_id", businessId)
     .order("created_at", { ascending: false })
@@ -226,6 +231,7 @@ export async function fetchAllShopProductsForHq(
   type Raw = {
     id: string;
     name: string | null;
+    description: string | null;
     sku: string | null;
     status: "draft" | "live" | "archived";
     price_pence: number | null;
@@ -256,6 +262,7 @@ export async function fetchAllShopProductsForHq(
     return {
       id: r.id,
       name: r.name,
+      description: r.description,
       sku: r.sku,
       status: r.status,
       pricePence: r.price_pence,

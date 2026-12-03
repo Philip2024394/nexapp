@@ -82,6 +82,15 @@ import { readXratedCategory } from "@/lib/nex-native/xrated-quality-gates/produc
 import { ProductListingLink } from "@/lib/nex-native/product-ui";
 import type { ShopProductRow } from "@/lib/nex-native/hq-shop/shop-page-queries";
 import type { SupplierSourceRecord } from "@/lib/nex-native/hq-shop/supplier-source-service";
+// Cycle-10 M6 · owner-approved 2026-12-03. The Activate Live button
+// renders a readiness snapshot computed here (so the admin sees
+// WHICH checks block activation without a round-trip) and defers to
+// the server action on click — the server re-runs readiness as the
+// authoritative gate and additionally honours the
+// XRATED_LIVE_ACTIVATION_AUTHORISED env flag.
+import { ActivateLiveButton } from "./activate-live-button";
+import { computeProductReadiness } from "@/lib/nex-native/hq-shop/readiness";
+import { activateProductAction } from "@/app/nex-native/hq/shops/[businessSlug]/_activate-product-action";
 
 /* --------------------------------------------------------------------- */
 /* Decision ribbon tone tokens · reuse the palette's status pills.        */
@@ -275,6 +284,36 @@ export function LandscapeProductCard({
   });
   const decisionTone = decisionColourTone(decision.recommendation);
   const decisionStyle = DECISION_TONE_STYLE[decisionTone];
+
+  /* --- Readiness snapshot (Cycle-10 M6) -----------------------------
+   * Client-side snapshot of the 7-check readiness gate so the Admin
+   * can see which checks still block live activation. The server
+   * action re-runs this on click as the authoritative source of
+   * truth. Supplier evidence status is read from the supplier record
+   * prop (same record that drives the Supplier source button). */
+  const readinessSnapshot = React.useMemo(
+    () =>
+      computeProductReadiness({
+        product: {
+          id: p.id,
+          name: p.name ?? "",
+          description: p.description,
+          sku: p.sku,
+          image_url: p.imageUrl,
+          spec: p.spec,
+        },
+        supplierEvidenceStatus: supplier?.evidenceStatus ?? null,
+      }),
+    [
+      p.id,
+      p.name,
+      p.description,
+      p.sku,
+      p.imageUrl,
+      p.spec,
+      supplier?.evidenceStatus,
+    ],
+  );
 
   /* --- Marketplace delivered-price per channel ----------------------- */
   const channels: ChannelPricing[] = React.useMemo(() => {
@@ -731,6 +770,13 @@ export function LandscapeProductCard({
             alignItems: "stretch",
           }}
         >
+          <ActivateLiveButton
+            productId={p.id}
+            productName={p.name}
+            currentStatus={p.status}
+            readiness={readinessSnapshot}
+            onActivate={activateProductAction}
+          />
           <ProductListingLink productId={p.id} status={p.status} compact />
           <button
             type="button"

@@ -3996,7 +3996,15 @@ function formatDimensions(
 function formatWeight(
   w: NonNullable<NexProductSpec["weight"]>,
 ): string | null {
-  if (typeof w.value !== "number") return null;
+  if (typeof w.value !== "number" || !Number.isFinite(w.value)) return null;
+  // Owner rule 2026-12-03 · an explicit zero is the researcher's
+  // "figure unavailable" sentinel (see classifyWeightState in
+  // hq-shop/readiness.ts). It passes the HQ readiness gate but must
+  // NEVER render as "0 g" on the customer-facing spec sheet — that
+  // would read as a real, falsifiable claim about a weightless item.
+  // Suppress the row instead; the HQ surface is where the zero/
+  // undefined distinction is visible.
+  if (w.value <= 0) return null;
   return `${w.value}${w.unit ? ` ${w.unit}` : ""}`;
 }
 
