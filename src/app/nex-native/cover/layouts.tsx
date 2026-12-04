@@ -1049,31 +1049,9 @@ export function LayoutProductHeroLandscape({
                 this row · lives inside the side drawer now (see
                 `_burger-menu.tsx`). */}
           </div>
-          {flagshipLandingEnabled && categoryId !== "" ? (
-            <div style={{ marginBottom: 10 }}>
-              <button
-                type="button"
-                onClick={() => setCategoryId("")}
-                aria-label="Back to all categories"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  background: "transparent",
-                  border: "none",
-                  padding: 0,
-                  color: "#FF7A00",
-                  fontSize: 11,
-                  fontWeight: 900,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  cursor: "pointer",
-                }}
-              >
-                ← All categories
-              </button>
-            </div>
-          ) : null}
+          {/* Owner directive 2026-12-05 · removed inline "← All categories"
+              back-button. Buyers can switch categories via the top category
+              select dropdown · no need for a duplicate back affordance. */}
           <CoverCatalog
             sections={content.sections}
             products={filteredProducts}

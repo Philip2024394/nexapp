@@ -1903,32 +1903,28 @@ export function CoverProductCard({
               style={{
                 marginTop: 6,
                 display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
-                justifyContent: "space-between",
                 gap: 10,
                 minWidth: 0,
               }}
             >
-              {/* Owner directive 2026-11-28 (fortieth pass) · color
-                  variants render as small round circles to the LEFT
-                  of the price pill. Each dot carries a translucent
-                  white rim so dark colours (black, coffee) still read
-                  on a dark backdrop, and a translucent dark rim
-                  wouldn't lift pale colours (cream, tanned) off a
-                  light backdrop. Combined inset ring handles both.
-                  Max five swatches render inline · beyond that a
-                  "+N" chip signals overflow so the strip doesn't push
-                  the pill off-screen. */}
+              {/* Owner directive 2026-12-05 · colours now render ABOVE
+                  the price+View-Product pill, both horizontally centred
+                  under the description. Previous layout had swatches on
+                  the left and pill on the right; owner wanted the pill
+                  centred under the colour variants. Max five swatches
+                  inline · beyond that a "+N" chip signals overflow. */}
               <div
                 aria-hidden
                 data-nex-cover-color-swatches
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: 6,
                   minWidth: 0,
-                  flexShrink: 1,
-                  overflow: "hidden",
+                  flexWrap: "wrap",
                 }}
               >
                 {(product.colors ?? []).slice(0, 5).map((c, i) => (
@@ -1964,30 +1960,50 @@ export function CoverProductCard({
                   </span>
                 )}
               </div>
+              {/* Owner directive 2026-12-04 · category-view card affordance ·
+                  the previous chevron-only pill was not readable as a CTA.
+                  Owner said: "the buttons on the cards should be view
+                  product". Pill now carries explicit "View Product" text
+                  alongside the price so a buyer scanning a category grid
+                  sees exactly what tapping the card does. Outer <Link>
+                  still handles navigation · this span remains a visual
+                  affordance, not a nested anchor. */}
               <span
                 aria-hidden
                 data-nex-cover-price-cta
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 6,
-                  padding: "5px 10px 5px 12px",
+                  gap: 8,
+                  padding: "5px 12px",
                   background: "var(--nex-accent, #F97316)",
                   color: "#FFFFFF",
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: 800,
-                  letterSpacing: "0.01em",
+                  letterSpacing: "0.02em",
                   lineHeight: 1.1,
                   borderRadius: 999,
                   whiteSpace: "nowrap",
                   flexShrink: 0,
+                  textTransform: "uppercase",
                   boxShadow: "0 4px 10px rgba(0,0,0,0.25)",
                 }}
               >
-                <span>{priceLabel.replace(/^~\s*/, "")}</span>
+                <span style={{ fontSize: 13, textTransform: "none" }}>
+                  {priceLabel.replace(/^~\s*/, "")}
+                </span>
+                <span
+                  aria-hidden
+                  style={{
+                    width: 1,
+                    height: 12,
+                    background: "rgba(255,255,255,0.45)",
+                  }}
+                />
+                <span>View Product</span>
                 <svg
-                  width={12}
-                  height={12}
+                  width={11}
+                  height={11}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
