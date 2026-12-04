@@ -20,6 +20,7 @@ import {
 } from "@/components/nex-native/x-rated-public/XRatedChrome";
 import { XRatedImage } from "@/components/nex-native/x-rated-public/XRatedImage";
 import { XRatedEnquireButtons } from "@/components/nex-native/x-rated-public/XRatedEnquireButtons";
+import { XRatedAddToEnquiry } from "./_add-to-enquiry";
 import type { NexProductRow } from "@/lib/nex-native/types";
 import Link from "next/link";
 
@@ -364,7 +365,26 @@ export default async function XRatedProductPage({
           </section>
         ) : null}
 
-        {/* Enquire bar */}
+        {/* Owner directive 2026-12-05 · Order-Enquiry Model doctrine.
+            Two ways to enquire about this product: (1) Add it to a
+            multi-product Order Enquiry from the AddToEnquiry panel
+            (reuses the shared cart storage; no stock reserve · no
+            price lock), or (2) Open a direct WhatsApp message to the
+            team via the Enquire buttons. Both coexist — buyers who
+            want a single-product chat skip the queue; buyers building
+            a basket use the enquiry flow. */}
+        <XRatedAddToEnquiry
+          product={{
+            id: product.id,
+            name: product.name ?? "Untitled product",
+            price_pence: product.price_pence ?? 0,
+            currency: product.currency ?? "GBP",
+            image_url: product.image_url ?? gallery[0] ?? null,
+            description: product.description ?? null,
+          }}
+        />
+
+        {/* Direct WhatsApp rail · unchanged. */}
         <section
           data-nex-xrated-product-enquire
           style={{
@@ -379,10 +399,11 @@ export default async function XRatedProductPage({
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <span style={{ fontWeight: 900, fontSize: 15, color: XRATED.inkPrimary }}>
-              Ready to enquire?
+              Prefer a direct question?
             </span>
             <span style={{ color: XRATED.inkDim, fontSize: 12 }}>
-              Retail or wholesale · ask us about pricing, bulk quotes and delivery.
+              Message us on WhatsApp about this product — pricing, bulk
+              quotes or delivery.
             </span>
           </div>
           <XRatedEnquireButtons

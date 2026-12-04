@@ -14,12 +14,9 @@ import Link from "next/link";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { XRATED } from "@/lib/nex-native/x-rated-public/palette";
-import { whatsappLink } from "@/lib/nex-native/x-rated-public/contact-links";
 import {
-  XRATED_WHATSAPP_NUMBER,
   XRATED_LOGO_URL,
   XRATED_BRAND_NAME,
-  isConfigured,
 } from "@/lib/nex-native/x-rated-public/config";
 
 interface MenuItem {
@@ -28,11 +25,23 @@ interface MenuItem {
   readonly icon: string;
 }
 
+// Owner-sealed 2026-12-05 · Order-Enquiry Model + Navigation Doctrine
+// + Country Distribution addendum 2026-12-05 + Materials We Use
+// addendum 2026-12-05. Eight fixed links in this order. Materials We
+// Use sits alongside How Ordering Works because both are brand /
+// educational pages the buyer may read before building an enquiry.
+// Search intentionally omitted — it stays reachable from the home
+// header. Adding or re-ordering these items requires a durable-
+// doctrine update.
 const ITEMS: ReadonlyArray<MenuItem> = [
   { label: "Home", href: "/x-rated", icon: "⌂" },
+  { label: "All Products", href: "/x-rated/all-products", icon: "▦" },
   { label: "Categories", href: "/x-rated/categories", icon: "☰" },
-  { label: "Search", href: "/x-rated/search", icon: "⌕" },
-  { label: "Enquire", href: "/x-rated/enquire", icon: "✉" },
+  { label: "How Ordering Works", href: "/x-rated/how-ordering-works", icon: "ⓘ" },
+  { label: "Materials We Use", href: "/x-rated/materials-we-use", icon: "❖" },
+  { label: "My Order Enquiry", href: "/x-rated/order-enquiry", icon: "✎" },
+  { label: "Country Distribution", href: "/x-rated/country-distribution", icon: "◈" },
+  { label: "Contact Us", href: "/x-rated/contact", icon: "✉" },
 ];
 
 export function XRatedBurgerMenu(): React.JSX.Element {
@@ -67,9 +76,6 @@ export function XRatedBurgerMenu(): React.JSX.Element {
       document.body.style.overflow = prev;
     };
   }, [open]);
-
-  const wa = whatsappLink({ subject: "Catalogue enquiry" });
-  const waEnabled = wa !== null && isConfigured(XRATED_WHATSAPP_NUMBER);
 
   return (
     <>
@@ -134,8 +140,6 @@ export function XRatedBurgerMenu(): React.JSX.Element {
             <DrawerLayer
               open={open}
               onClose={() => setOpen(false)}
-              waEnabled={waEnabled}
-              waHref={wa}
             />,
             portalTarget,
           )
@@ -150,13 +154,9 @@ export function XRatedBurgerMenu(): React.JSX.Element {
 function DrawerLayer({
   open,
   onClose,
-  waEnabled,
-  waHref,
 }: {
   readonly open: boolean;
   readonly onClose: () => void;
-  readonly waEnabled: boolean;
-  readonly waHref: string | null;
 }): React.JSX.Element {
   return (
     <>
@@ -317,86 +317,42 @@ function DrawerLayer({
           ))}
         </nav>
 
-        <div style={{ padding: "0 14px 4px" }}>
-          {waEnabled ? (
-            <a
-              href={waHref ?? "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              role="menuitem"
-              onClick={onClose}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 10,
-                padding: "12px 14px",
-                borderRadius: 999,
-                background: "#25D366",
-                color: "#000000",
-                textDecoration: "none",
-                fontSize: 14,
-                fontWeight: 900,
-                letterSpacing: "0.03em",
-                border: "1px solid #128C7E",
-                boxShadow: "0 3px 8px rgba(18,140,126,0.25)",
-              }}
-            >
-              <span aria-hidden style={{ fontSize: 16, lineHeight: 1 }}>💬</span>
-              <span>Chat on WhatsApp</span>
-            </a>
-          ) : (
-            <span
-              role="menuitem"
-              aria-disabled="true"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 10,
-                padding: "12px 14px",
-                borderRadius: 999,
-                background: XRATED.bgSoft,
-                color: XRATED.inkMuted,
-                border: `1px dashed ${XRATED.border}`,
-                fontSize: 13,
-                fontWeight: 800,
-                letterSpacing: "0.02em",
-              }}
-            >
-              <span aria-hidden style={{ fontSize: 16, lineHeight: 1 }}>💬</span>
-              <span>WhatsApp · pending</span>
-            </span>
-          )}
-
-          {/* Owner directive 2026-12-05 · close button lives at the
-              footer of the drawer, below the WhatsApp pill. Full-
-              width cream pill with a dark outline so it reads as
-              secondary to the WhatsApp primary CTA. */}
+        {/* Owner directive 2026-12-05 revision · WhatsApp link removed
+            from the drawer per owner request (chat affordance lives
+            elsewhere on the storefront). Drawer footer is now the
+            small dark-red close pill, right-aligned so it reads as a
+            compact dismiss affordance rather than a primary CTA. */}
+        <div
+          style={{
+            padding: "0 14px 4px",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
           <button
             type="button"
             aria-label="Close menu"
+            data-nex-xrated-drawer-close
             onClick={onClose}
             style={{
-              marginTop: 10,
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 8,
-              width: "100%",
-              padding: "11px 14px",
+              gap: 6,
+              padding: "6px 10px",
               borderRadius: 999,
-              background: "transparent",
-              color: XRATED.inkPrimary,
-              border: `1px solid ${XRATED.borderStrong}`,
+              background: "#7A0000",
+              color: "#FFFFFF",
+              border: "1px solid #4D0000",
               cursor: "pointer",
-              fontSize: 13,
+              fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.04em",
               textTransform: "uppercase",
+              boxShadow: "0 2px 6px rgba(122,0,0,0.35)",
             }}
           >
-            <span aria-hidden style={{ fontSize: 14, lineHeight: 1 }}>✕</span>
+            <span aria-hidden style={{ fontSize: 11, lineHeight: 1 }}>✕</span>
             <span>Close</span>
           </button>
         </div>

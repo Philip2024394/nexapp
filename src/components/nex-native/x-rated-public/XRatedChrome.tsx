@@ -13,6 +13,7 @@ import {
   XRATED_LOGO_URL,
 } from "@/lib/nex-native/x-rated-public/config";
 import { XRatedBurgerMenu } from "./XRatedBurgerMenu";
+import { XRatedHeaderEnquiryIcon } from "./XRatedHeaderEnquiryIcon";
 
 void (null as unknown as XRatedPaletteKey);
 
@@ -77,14 +78,24 @@ export function XRatedHeader({
             style={{
               fontSize: 9,
               fontWeight: 700,
-              letterSpacing: "0.28em",
+              letterSpacing: "0.22em",
               color: XRATED.inkDim,
+              whiteSpace: "nowrap",
             }}
           >
             TRADE · WHOLESALE · RETAIL
           </span>
         </Link>
-        <XRatedBurgerMenu />
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <XRatedHeaderEnquiryIcon />
+          <XRatedBurgerMenu />
+        </div>
       </div>
       {breadcrumb ? (
         <div
@@ -149,7 +160,10 @@ const TAB_ITEMS: ReadonlyArray<{ key: TabKey; label: string; href: string; icon:
   { key: "home", label: "Home", href: "/x-rated", icon: "⌂" },
   { key: "categories", label: "Categories", href: "/x-rated/categories", icon: "☰" },
   { key: "search", label: "Search", href: "/x-rated/search", icon: "⌕" },
-  { key: "contact", label: "Contact", href: "/x-rated/enquire", icon: "✉" },
+  // Owner directive 2026-12-05 · Order-Enquiry doctrine renamed the
+  // customer-facing contact route from /x-rated/enquire to /x-rated/
+  // contact. The old /enquire path now 308-redirects to /contact.
+  { key: "contact", label: "Contact", href: "/x-rated/contact", icon: "✉" },
 ];
 
 /** Bottom tab bar · 4 tabs matching the design. The active tab paints
