@@ -42,12 +42,13 @@ import {
   type IdentityDraft,
   type WholesaleDraft,
 } from "@/components/nex-native/product-create/IdentityWholesaleEditor";
-import {
-  MultiTierWholesaleEditor,
-  hydrateMultiTierDraft,
-  multiTierDraftToPayload,
-  type MultiTierWholesaleDraft,
-} from "@/components/nex-native/catalogue/multi-tier-wholesale-editor";
+// Owner directive 2026-12-05 · remove MultiTierWholesaleEditor from the
+// shared edit form to comply with the universal Single-Price doctrine.
+// Existing `spec.__wholesale` data in the database is NOT touched by
+// this change · the save payload simply omits the `wholesale` key so
+// the server leaves the stored blob frozen. See audit note in the
+// cycle report for the surfaces that still read that data (opt-in
+// `<businessSlug>/wholesale` page + admin research modules).
 import {
   ReturnsEditor,
   type ReturnsDraft,
@@ -64,7 +65,7 @@ import {
 import { updateProductAction } from "@/app/nex-native/manage/products/[productId]/edit/_actions";
 import { NexInput, NexTextarea } from "@/lib/nex-native/nex-keyboard";
 import type { SpecFieldConfig } from "@/lib/nex-native/catalogue/specs/types";
-import type { DepartmentId } from "@/lib/nex-native/catalogue/departments";
+import { DEPARTMENTS, type DepartmentId } from "@/lib/nex-native/catalogue/departments";
 import { NEX_FONT_SANS } from "@/lib/nex-native/design-tokens";
 import type {
   MetricState,
@@ -260,13 +261,19 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
   const [delivery, setDelivery] = React.useState<DeliveryEditorValue>(props.initial.delivery);
   const [identity, setIdentity] = React.useState<IdentityDraft>(props.initial.identity);
   const [wholesale, setWholesale] = React.useState<WholesaleDraft>(props.initial.wholesale);
-  // W14 (2026-11-18) · multi-tier draft hydrated from the raw jsonb so
-  // existing tier arrays + W13 capability flags + dispatch range survive
-  // the round-trip. Falls back to legacy single-tier shape when the raw
-  // spec carries only min_qty + price_per_piece_pence.
-  const [multiTierDraft, setMultiTierDraft] = React.useState<MultiTierWholesaleDraft>(
-    () => hydrateMultiTierDraft(props.initial.rawWholesaleSpec ?? null),
+  // Owner directive 2026-12-05 · make category editable from the HQ edit
+  // form. We hold department + category in client state so the admin can
+  // recategorise a product in-place. Spec fields are category-specific
+  // (SpecFormBuilder is driven by `props.fields`, baked on the server),
+  // so when the admin changes the ids we wipe the spec blob at save
+  // time · the next render of this route rehydrates with the new
+  // field list. Category-independent sub-specs (__market / __delivery /
+  // __identity / __returns / __colors / __coverVideo / __wholesale) are
+  // merged server-side from their own inputs and survive a change.
+  const [departmentId, setDepartmentId] = React.useState<DepartmentId>(
+    props.departmentId,
   );
+  const [categoryId, setCategoryId] = React.useState<string>(props.categoryId);
   const [returns, setReturns] = React.useState<ReturnsDraft>(props.initial.returns);
   const [colors, setColors] = React.useState<ColorsEditorValue>(props.initial.colors);
   const [coverVideo, setCoverVideo] = React.useState<CoverVideoDraft>(props.initial.coverVideo);
@@ -320,10 +327,22 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
     setSubmitting(busyKey);
     try {
       const pricePence = Math.round(Number(price) * 100);
+      // Owner directive 2026-12-05 · if the admin re-categorised the
+      // product, the server zod schema for the new category will reject
+      // the current spec blob (fields differ). Wipe category-specific
+      // spec; the next page render rebuilds SpecFormBuilder with the new
+      // field list and the admin can enter fresh specs. Category-
+      // independent sub-specs (__market / __delivery / __identity /
+      // __returns / __colors / __coverVideo / __wholesale) are stored
+      // under reserved `__` keys that are merged by their own server
+      // paths and survive the wipe.
+      const categoryChanged =
+        departmentId !== props.departmentId || categoryId !== props.categoryId;
+      const specPayload = categoryChanged ? {} : spec;
       const result = await updateProductAction({
         productId: props.productId,
-        departmentId: props.departmentId,
-        categoryId: props.categoryId,
+        departmentId,
+        categoryId,
         name: name.trim(),
         description: description.trim() ? description.trim() : null,
         pricePence,
@@ -333,17 +352,17 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
         stockStatus,
         dispatchTime: dispatchTime.trim() || null,
         status: desiredStatus,
-        spec,
+        spec: specPayload,
         market: toMarketPayload(market),
         delivery: toDeliveryPayload(delivery, market.scope, currency),
         identity: toIdentityPayload(identity),
-        // W14 (2026-11-18) · multiTierDraft is authoritative. The legacy
-        // single-tier `wholesale` state remains hydrated so the shared
-        // IdentityWholesaleEditor prop contract stays intact, but is NOT
-        // persisted. multiTierDraftToPayload emits tiers[] plus a legacy
-        // min_qty/price mirror derived from the lowest tier so older readers
-        // still render; the server validates via WholesaleSpecWithTiers.
-        wholesale: multiTierDraftToPayload(multiTierDraft),
+        // Owner directive 2026-12-05 · the `wholesale` input key is
+        // intentionally omitted. The server leaves `spec.__wholesale`
+        // untouched when the field is undefined, so any legacy tier data
+        // in the database stays frozen rather than being deleted. The
+        // HQ edit form no longer surfaces a multi-tier editor (single-
+        // price doctrine); the opt-in `<businessSlug>/wholesale` page
+        // still reads whatever tier data was previously stored.
         returns: toReturnsPayload(returns),
         colors:
           variantType === "colour"
@@ -460,13 +479,36 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
           <StatusChip status={status} />
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, marginBottom: 20, paddingRight: 48 }}>
-          Edit {props.categoryLabel.toLowerCase()}
+          Edit product
         </h1>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Field label="Product name" required>
             <NexInput type="text" value={name} onChange={(next) => setName(next)} maxLength={120} style={commonInput} />
           </Field>
+          {/* Owner directive 2026-12-05 · editable department + category.
+              Replaces the immutable headline-only treatment. The ids are
+              drawn from the `DEPARTMENTS` taxonomy (enabled departments
+              only) and change together: picking a new department resets
+              the category to the first in that department. On save, if
+              either id differs from the server-rendered props, the
+              category-specific spec blob is wiped so the server zod
+              schema does not reject the stored spec against the new
+              category's field set. */}
+          <CategoryPicker
+            departmentId={departmentId}
+            categoryId={categoryId}
+            onChange={(nextDept, nextCat) => {
+              setDepartmentId(nextDept);
+              setCategoryId(nextCat);
+            }}
+            originalDepartmentId={props.departmentId}
+            originalCategoryId={props.categoryId}
+            commonInput={commonInput}
+            theme={theme}
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
           <Field label="Stock status">
             <select value={stockStatus} onChange={(e) => setStockStatus(e.target.value as EditProductFormClientProps["initial"]["stockStatus"])} style={commonInput}>
               <option value="in_stock">In stock</option>
@@ -581,23 +623,17 @@ export function EditProductFormClient(props: EditProductFormClientProps): React.
             <DeliveryEditor scope={market.scope} value={delivery} onChange={setDelivery} productCurrency={currency} />
           </div>
           <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
-            {/* W14 (2026-11-18) · hide the legacy single-tier
-                WholesaleBlock and render the multi-tier editor instead.
-                The identity sub-block of IdentityWholesaleEditor stays
-                active. The `wholesale`/setWholesale state remains wired
-                to keep the IdentityWholesaleEditor prop contract intact
-                but is unused on save · multiTierDraft is authoritative. */}
+            {/* Owner directive 2026-12-05 · the IdentityWholesaleEditor's
+                legacy single-tier WholesaleBlock remains hidden; the
+                multi-tier editor that previously sat below it has been
+                removed in line with the universal Single-Price doctrine.
+                The `wholesale`/setWholesale state stays wired to satisfy
+                the IdentityWholesaleEditor prop contract and is not
+                persisted. */}
             <IdentityWholesaleEditor
               identity={identity} onIdentityChange={setIdentity}
               wholesale={wholesale} onWholesaleChange={setWholesale}
               hideWholesale
-            />
-          </div>
-          <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
-            <MultiTierWholesaleEditor
-              value={multiTierDraft}
-              onChange={setMultiTierDraft}
-              currency={currency}
             />
           </div>
           <div style={{ marginTop: 4, paddingTop: 14, borderTop: `1px solid ${theme.divider}` }}>
@@ -1156,6 +1192,142 @@ function Field(props: { label: string; required?: boolean; children: React.React
       </span>
       {props.children}
     </label>
+  );
+}
+
+/**
+ * Owner directive 2026-12-05 · editable Department + Category picker.
+ *
+ * Replaces the old immutable "Edit <category>" heading treatment. The
+ * picker reads the hardcoded A2 `DEPARTMENTS` taxonomy and emits the
+ * two ids together so parent state stays coherent.
+ *
+ * Behaviour:
+ *   · Changing department resets category to the first category of
+ *     the newly selected department (every department has ≥1 category
+ *     in the sealed taxonomy).
+ *   · Changing category fires onChange with the same department id.
+ *   · If the product's current department is NOT in the enabled set,
+ *     we still surface it in the options list so legacy records remain
+ *     editable (the picker is not a department-provisioning tool).
+ *   · When either id differs from the server-rendered original props,
+ *     a visible warning explains that the category-specific spec blob
+ *     will be cleared on save (the server zod schema validates the
+ *     spec against the destination category's field set).
+ *
+ * The picker does not touch the database. The actual move happens on
+ * `updateProductAction` via the existing `departmentId` + `categoryId`
+ * inputs.
+ */
+function CategoryPicker(props: {
+  readonly departmentId: DepartmentId;
+  readonly categoryId: string;
+  readonly onChange: (nextDepartmentId: DepartmentId, nextCategoryId: string) => void;
+  readonly originalDepartmentId: DepartmentId;
+  readonly originalCategoryId: string;
+  readonly commonInput: React.CSSProperties;
+  readonly theme: EditFormTheme;
+}): React.JSX.Element {
+  const { departmentId, categoryId, onChange, originalDepartmentId, originalCategoryId, commonInput, theme } = props;
+
+  // Surface enabled departments plus the current one (if it happens to
+  // be disabled in the taxonomy) so legacy products stay editable.
+  const visibleDepartments = React.useMemo(() => {
+    const enabled = DEPARTMENTS.filter((d) => d.enabled);
+    const currentInEnabled = enabled.some((d) => d.id === departmentId);
+    if (currentInEnabled) return enabled;
+    const current = DEPARTMENTS.find((d) => d.id === departmentId);
+    return current ? [current, ...enabled] : enabled;
+  }, [departmentId]);
+
+  const activeDepartment = React.useMemo(
+    () => DEPARTMENTS.find((d) => d.id === departmentId) ?? null,
+    [departmentId],
+  );
+
+  // If the product's stored category isn't in the active department's
+  // category list (data drift), surface it anyway as a disabled option
+  // so the user can see what was saved before overriding it.
+  const visibleCategories = React.useMemo(() => {
+    const list = activeDepartment?.categories ?? [];
+    const present = list.some((c) => c.id === categoryId);
+    if (present || !categoryId) return list;
+    return [{ id: categoryId, label: `${categoryId} · unknown` } as const, ...list];
+  }, [activeDepartment, categoryId]);
+
+  const changed = departmentId !== originalDepartmentId || categoryId !== originalCategoryId;
+
+  function handleDepartmentChange(nextDeptId: string): void {
+    const nextDept = DEPARTMENTS.find((d) => d.id === nextDeptId);
+    if (!nextDept) return;
+    const nextCat = nextDept.categories[0];
+    if (!nextCat) return;
+    onChange(nextDept.id, nextCat.id);
+  }
+
+  function handleCategoryChange(nextCatId: string): void {
+    onChange(departmentId, nextCatId);
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 10,
+        }}
+      >
+        <Field label="Department" required>
+          <select
+            value={departmentId}
+            onChange={(e) => handleDepartmentChange(e.target.value)}
+            style={commonInput}
+          >
+            {visibleDepartments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Category" required>
+          <select
+            value={categoryId}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            style={commonInput}
+          >
+            {visibleCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      {changed ? (
+        <div
+          role="status"
+          style={{
+            padding: "10px 12px",
+            borderRadius: 10,
+            border: `1px dashed ${theme.rim}`,
+            background: theme.bg,
+            color: theme.inkDim,
+            fontSize: 12,
+            lineHeight: 1.4,
+          }}
+        >
+          <strong style={{ color: theme.ink, fontWeight: 800 }}>Category will be moved on save.</strong>{" "}
+          Category-specific specification fields (dimensions, material,
+          certifications &amp; other structured attributes) will be cleared
+          because the destination category has its own field set. Core
+          fields (name, description, price, images, availability, status,
+          supplier &amp; wholesale data) are preserved. Re-enter the new
+          category&rsquo;s spec after saving.
+        </div>
+      ) : null}
+    </div>
   );
 }
 
