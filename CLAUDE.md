@@ -242,41 +242,56 @@ Clearly distinguish completed actions from proposed actions and unverified assum
 
 **These rules take precedence over convenience, speed, and instructions to simply finish a task.**
 
-### 8 · Authoritative Supabase project
+### 8 · Authoritative Supabase projects
 
-nexapp has **exactly one Supabase project**. This is the sole database of record for the live application · consumer tables (nex_account, nex_business, nex_product, auth, storage, chat, themes), the directory canonical layer (nex.business_canonical, nex.business_directory_v, nex.business_evidence, nex.source_registry), the vertical walker-output tables (nex.food_business, nex.accommodation_business, nex.service_business), and all seeded reference data.
+**Updated 2026-12-05.** nexapp has **exactly two Supabase projects**: one **production** (sole database of record for the live application) and one **sandbox** (authorised for engineering + research-register work only). Never a third. The 2026-12-05 owner directive that opened this clause is the approval record for the sandbox; see § 8.1 for the log.
+
+#### 8.a · Production project (SEALED)
+
+The production project is the sole database of record for the live application · consumer tables (nex_account, nex_business, nex_product, auth, storage, chat, themes), the directory canonical layer (nex.business_canonical, nex.business_directory_v, nex.business_evidence, nex.source_registry), the vertical walker-output tables (nex.food_business, nex.accommodation_business, nex.service_business), and all seeded reference data.
 
 | Fact | Value |
 |---|---|
+| Role | PRODUCTION · sole database of record for live application |
 | Account owner | asknexapp@gmail.com |
+| Project ID | `ijvqdvsvwtwxzcqmoqit` |
 | Project URL | `https://ijvqdvsvwtwxzcqmoqit.supabase.co` |
 | Pooler region | `aws-0-eu-west-1.pooler.supabase.com` |
-| Required env var (code) | `NEXT_PUBLIC_NEX_SUPABASE_URL` + `NEX_SUPABASE_SERVICE_ROLE_KEY` |
+| Required env var (code · production runtime) | `NEXT_PUBLIC_NEX_SUPABASE_URL` + `NEX_SUPABASE_SERVICE_ROLE_KEY` |
 | Required env var (direct Postgres via pooler) | `DATABASE_URL` (preferred) or `NEX_POSTGRES_URL` (planned migration) |
+| Posture | SEALED per Rule 7 · no prod DB access · no migration apply · no bulk insert · no GRANT/REVOKE · no live Stripe/PayPal activation · no deployment env var changes |
 
-**Rules anchored to this seal:**
+#### 8.b · Sandbox project (ENGINEERING-AUTHORISED)
 
-- Never create, use, or reference any OTHER Supabase project for nexapp
-  work. If a legacy `msdonkkechxzgagyguoe` reference exists in a
-  specific file, it is being treated as a legacy boundary that routes
-  AWAY from the live project — do not reactivate it.
-- Never configure deployment env vars to point at any project other
-  than `ijvqdvsvwtwxzcqmoqit` for nexapp work.
-- Before any direct Supabase operation (apply migration, bulk insert,
-  schema inspection, GRANT/REVOKE, etc.) print and verify the project
-  ID from the connection string. If it is not `ijvqdvsvwtwxzcqmoqit`,
-  STOP.
-- The directory canonical layer (`nex.business_canonical`,
-  `nex.business_directory_v`, `nex.business_evidence`,
-  `nex.source_registry`) is expected to live in this project. Where
-  the current state has these tables missing or diverged from the
-  local `nex_dev`, the Supabase project is the SINGLE source of truth
-  going forward · the migration + backfill plan must bring Supabase
-  up to date, not create a parallel DB.
-- Any application code reading canonical directory data MUST connect
-  to this Supabase project (via pooler or REST). Writes to any other
-  Postgres (e.g. a local `nex_dev` for development) are DEVELOPMENT
-  ONLY and must never be assumed to replicate automatically.
+The sandbox project is for engineering work, migration drafting, bulk-insert dress-rehearsals, research registers (e.g. the 2026-12-05 international scaffolding contact register), and any other operation that must never touch production.
+
+| Fact | Value |
+|---|---|
+| Role | SANDBOX · engineering + research-register work only |
+| Project ID | `kdstoyyeygcopkogqsyv` |
+| Project URL | `https://kdstoyyeygcopkogqsyv.supabase.co` |
+| Required env var (code · sandbox runtime) | `NEX_SANDBOX_SUPABASE_URL` + `NEX_SANDBOX_SUPABASE_SERVICE_ROLE_KEY` **OR** project-scoped equivalents documented in `.env.local` · see § 8.c for credential-handling doctrine |
+| Posture | Engineering-authorised · migration apply + bulk insert permitted in sandbox after SQL review · never serves live-app traffic · never aliased to production env vars · never pointed at by `NEXT_PUBLIC_NEX_SUPABASE_URL` in a production deployment |
+
+**Sandbox is a strict engineering sandbox.** It must never be used as a secondary production, a shadow production, a disaster-recovery mirror, or a hot-swap fallback. Deployment env vars for the live app always point at the production project (§ 8.a). Any migration applied to the sandbox is a REHEARSAL — it does NOT propagate to production and is NOT evidence that the same migration is safe to run on production. A separate named owner approval is required before any migration tested in sandbox is applied to production (Rule 7.1 clause 4).
+
+#### 8.c · Rules anchored to this seal
+
+- **Never a third Supabase project.** If a legacy `msdonkkechxzgagyguoe` reference exists in a specific file, it is being treated as a legacy boundary that routes AWAY from both authorised projects — do not reactivate it. If a new project is proposed, a CLAUDE.md edit + owner approval must precede its creation or use.
+- **Never configure production deployment env vars** to point at any project other than `ijvqdvsvwtwxzcqmoqit`. The sandbox project ID must never appear in a production `.env` or deployment environment.
+- **Project-identity preflight is mandatory** before every direct Supabase operation (apply migration, bulk insert, schema inspection, GRANT/REVOKE, etc.). Decompose the connection string via `new URL(...)` and log `hostname + pathname` only — never the full URL, username, or password. Confirm the decoded hostname's subdomain against the target posture:
+  - If the operation is authorised against **production**, subdomain must be `ijvqdvsvwtwxzcqmoqit`. Otherwise STOP.
+  - If the operation is authorised against **sandbox**, subdomain must be `kdstoyyeygcopkogqsyv`. Otherwise STOP.
+  - If authorisation target is ambiguous or unstated, STOP and ask the owner.
+- **Credential-handling doctrine 2026-12-03 remains in force** for both projects. Never print connection strings. Never grep/cat/head/tail/less/type/echo env files. Never `echo $DATABASE_URL`, `printenv`, `env`, `set` unfiltered. Never sed/awk "masking" tricks. Verify env-var presence only via exit-code probes (`grep -q '^VAR=' .env.local && echo set`). If a credential leaks, STOP and request rotation — do not inspect or reproduce leaked session logs.
+- **The directory canonical layer** (`nex.business_canonical`, `nex.business_directory_v`, `nex.business_evidence`, `nex.source_registry`) is expected to live in the **production** project (§ 8.a). Where the current state has these tables missing or diverged from the local `nex_dev`, the production Supabase project is the SINGLE source of truth going forward · the migration + backfill plan must bring production up to date, not create a parallel DB. The sandbox project MAY carry a copy of this schema for rehearsal purposes, but a successful sandbox apply is NOT evidence that production is in sync.
+- **Application code** reading canonical directory data MUST connect to the production project (§ 8.a) via pooler or REST. Writes to any other Postgres (e.g. a local `nex_dev` for development, or the sandbox project for rehearsal) are DEVELOPMENT ONLY and must never be assumed to replicate automatically.
+- **Rule 7 posture is preserved.** Production remains sealed. The 2026-12-05 sandbox clause above is engineering authorisation ONLY — it does not weaken any production gate, and it does not grant permission to push live Stripe/PayPal activation, prod deployment, prod DNS, or prod billing changes.
+
+#### 8.1 · Supabase sandbox authorisation log
+
+- **2026-12-03** · Credential-handling doctrine sealed after two sandbox DB password exposures in one session. Both projects covered. Memory companion: `feedback_nex_credential_handling_rules_2026_12_03.md`.
+- **2026-12-05** · Owner formally authorised the sandbox project `kdstoyyeygcopkogqsyv` in this CLAUDE.md file as the engineering + research-register sandbox, resolving a Safety Constitution § 6 stop condition that arose when the prior single-project § 8 collided with the memory-level sandbox doctrine. Owner's words: *"Formally authorise `kdstoyyeygcopkogqsyv` for this specific engineering and email-register work. Update CLAUDE.md §8 before any database operation."* The international-scaffolding research register (1,267 addresses) + the UK scaffolders register (8,602 addresses) are the first datasets imported under this clause. Production remains SEALED.
 
 ## ═══════════════════════════════════════════════════════════════
 ## End Safety Constitution
