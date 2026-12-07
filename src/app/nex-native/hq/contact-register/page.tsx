@@ -27,6 +27,7 @@ import Link from "next/link";
 import { resolveSessionWithDevOverride } from "@/lib/nex-native/app/dev-impersonation";
 import { requireHqAdmin } from "@/lib/nex-native/hq-authorization";
 import { nexSupabaseAdmin } from "@/lib/nex-native/supabase-admin";
+import { BatchCopyTool } from "./_batch-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +78,11 @@ interface PageData {
   readonly byEligibility: ReadonlyArray<{ eligibility: string; count: number }>;
   readonly rows: ReadonlyArray<RegisterRow>;
   readonly rowsTotalForFilter: number;
+  readonly allFilteredEmails: ReadonlyArray<string>;
+  readonly allFilteredEmailsTruncated: boolean;
 }
+
+const BATCH_COPY_FETCH_CAP = 20000;
 
 async function loadData(params: SearchParams): Promise<PageData> {
   const empty: PageData = {
@@ -99,6 +104,8 @@ async function loadData(params: SearchParams): Promise<PageData> {
     byEligibility: [],
     rows: [],
     rowsTotalForFilter: 0,
+    allFilteredEmails: [],
+    allFilteredEmailsTruncated: false,
   };
 
   try {
@@ -182,6 +189,35 @@ async function loadData(params: SearchParams): Promise<PageData> {
     const rowsRes = await q;
     const rows = (rowsRes.data ?? []) as ReadonlyArray<RegisterRow>;
 
+    // Full-filter email list for batch-copy tool (paginated · PostgREST
+    // default cap is 1,000 rows per request; we stitch pages to reach the
+    // BATCH_COPY_FETCH_CAP ceiling).
+    const PAGE = 1000;
+    const allFilteredEmails: string[] = [];
+    for (let offset = 0; offset < BATCH_COPY_FETCH_CAP; offset += PAGE) {
+      let eq = nexSupabaseAdmin
+        .from("nex_contact_register")
+        .select("email")
+        .order("last_seen_at", { ascending: false })
+        .range(offset, offset + PAGE - 1);
+      if (params.q && params.q.trim().length > 0) {
+        eq = eq.ilike("email", `${params.q.trim().toLowerCase()}%`);
+      }
+      if (params.country && params.country.trim().length > 0) {
+        eq = eq.eq("country", params.country.trim());
+      }
+      if (params.jurisdiction && params.jurisdiction.trim().length > 0) {
+        eq = eq.eq("jurisdiction", params.jurisdiction.trim());
+      }
+      const pageRes = await eq;
+      const pageRows = ((pageRes.data ?? []) as ReadonlyArray<{ email: string }>)
+        .map((r) => r.email)
+        .filter((e): e is string => typeof e === "string" && e.length > 0);
+      allFilteredEmails.push(...pageRows);
+      if (pageRows.length < PAGE) break;
+    }
+    const allFilteredEmailsTruncated = allFilteredEmails.length >= BATCH_COPY_FETCH_CAP;
+
     return {
       ok: true,
       error: null,
@@ -201,6 +237,8 @@ async function loadData(params: SearchParams): Promise<PageData> {
       byEligibility,
       rows,
       rowsTotalForFilter: rowsRes.count ?? rows.length,
+      allFilteredEmails,
+      allFilteredEmailsTruncated,
     };
   } catch (e) {
     return { ...empty, error: e instanceof Error ? e.message : String(e) };
@@ -221,6 +259,14 @@ export default async function HqContactRegisterPage({
 
   const sp = await searchParams;
   const data = await loadData(sp);
+
+  const filterBits: string[] = [];
+  if (sp.country && sp.country.trim().length > 0) filterBits.push(`country=${sp.country.trim()}`);
+  if (sp.jurisdiction && sp.jurisdiction.trim().length > 0) filterBits.push(`jurisdiction=${sp.jurisdiction.trim()}`);
+  if (sp.q && sp.q.trim().length > 0) filterBits.push(`prefix=${sp.q.trim().toLowerCase()}`);
+  const filterSummary = filterBits.length === 0
+    ? "all addresses · no filter"
+    : filterBits.join(" · ");
 
   return (
     <div style={{ maxWidth: 1180, margin: "0 auto", color: INK }}>
@@ -362,6 +408,15 @@ export default async function HqContactRegisterPage({
           </button>
         </form>
       </section>
+
+      <BatchCopyTool
+        emails={data.allFilteredEmails}
+        filterSummary={
+          data.allFilteredEmailsTruncated
+            ? `${filterSummary} · capped at ${BATCH_COPY_FETCH_CAP.toLocaleString("en-GB")}`
+            : filterSummary
+        }
+      />
 
       <section
         aria-label="Compliance + eligibility breakdowns"
