@@ -44,7 +44,66 @@ interface SearchParams {
   readonly q?: string;
   readonly country?: string;
   readonly jurisdiction?: string;
+  readonly industry?: string;
+  readonly bucket?: string;
 }
+
+// Owner six-category framework (sealed 2026-12-09). Maps the fine-grained
+// industry_category values stored in nex_contact_register (18+ distinct values
+// from earlier research passes + 7 values from the wave3-compliant classifier)
+// into the six buckets the owner uses for HQ navigation.
+//
+// Rules are evidence-based by category name only: a row's membership in a
+// bucket is deterministic from its industry_category text. Null / unknown /
+// 'unclassified_needs_review' land in 'unclassified'. The mapping NEVER
+// mutates source data — it is a presentation-layer bucket.
+type OwnerBucket =
+  | "scaffolders"
+  | "plasterers"
+  | "construction_companies"
+  | "suppliers_manufacturers"
+  | "associations"
+  | "training_providers"
+  | "unclassified";
+
+function ownerBucketFor(cat: string | null): OwnerBucket {
+  if (!cat) return "unclassified";
+  const c = cat.toLowerCase();
+  if (c.startsWith("scaffold")) return "scaffolders";
+  if (
+    c.startsWith("plaster")
+    || c === "stucco_contractor"
+    || c === "rendering_contractor"
+    || c === "plasterers"
+  ) {
+    // Finer: training & association sub-buckets still roll up to their own
+    // owner category.
+    if (c.includes("training")) return "training_providers";
+    if (c.includes("association")) return "associations";
+    if (c.includes("supplier")) return "suppliers_manufacturers";
+    return "plasterers";
+  }
+  if (c === "construction_contractor" || c === "construction_companies") return "construction_companies";
+  if (c === "roofing_contractor") return "construction_companies";
+  if (c === "training_provider" || c === "training_providers") return "training_providers";
+  if (c === "trade_association" || c === "associations") return "associations";
+  if (c === "unclassified_needs_review") return "unclassified";
+  if (c === "suppliers_manufacturers") return "suppliers_manufacturers";
+  if (/manufacturer|supplier|wholesale|merchant|materials|hardware|ppe|workwear|_tool|height_safety|formwork|roofing_supplier/.test(c)) {
+    return "suppliers_manufacturers";
+  }
+  return "unclassified";
+}
+
+const OWNER_BUCKET_LABELS: Record<OwnerBucket, string> = {
+  scaffolders: "Scaffolders",
+  plasterers: "Plasterers",
+  construction_companies: "Construction Companies",
+  suppliers_manufacturers: "Suppliers & Manufacturers",
+  associations: "Associations",
+  training_providers: "Training Providers",
+  unclassified: "Unclassified / Needs Review",
+};
 
 interface RegisterRow {
   readonly id: string;
@@ -76,6 +135,9 @@ interface PageData {
   readonly byJurisdiction: ReadonlyArray<{ jurisdiction: string; count: number }>;
   readonly byCompliance: ReadonlyArray<{ status: string; count: number }>;
   readonly byEligibility: ReadonlyArray<{ eligibility: string; count: number }>;
+  readonly byIndustryCategory: ReadonlyArray<{ industry_category: string; count: number }>;
+  readonly byOwnerBucket: ReadonlyArray<{ bucket: OwnerBucket; count: number }>;
+  readonly bucketCategories: Partial<Record<OwnerBucket, ReadonlyArray<string>>>;
   readonly rows: ReadonlyArray<RegisterRow>;
   readonly rowsTotalForFilter: number;
   readonly allFilteredEmails: ReadonlyArray<string>;
@@ -102,6 +164,9 @@ async function loadData(params: SearchParams): Promise<PageData> {
     byJurisdiction: [],
     byCompliance: [],
     byEligibility: [],
+    byIndustryCategory: [],
+    byOwnerBucket: [],
+    bucketCategories: {},
     rows: [],
     rowsTotalForFilter: 0,
     allFilteredEmails: [],
@@ -132,28 +197,47 @@ async function loadData(params: SearchParams): Promise<PageData> {
       .select("id", { count: "exact", head: true })
       .eq("marketing_eligibility", "suppressed");
 
-    // Breakdown queries (pull all distinct values · small cardinalities)
-    const allRowsForFacets = await nexSupabaseAdmin
-      .from("nex_contact_register")
-      .select("country,jurisdiction,marketing_compliance_status,marketing_eligibility")
-      .limit(20000);
-    const facetRows =
-      (allRowsForFacets.data ?? []) as ReadonlyArray<{
-        country: string | null;
-        jurisdiction: string | null;
-        marketing_compliance_status: string | null;
-        marketing_eligibility: string | null;
-      }>;
+    // Breakdown queries (pull all distinct values · small cardinalities).
+    // Paginated to cover the full register — PostgREST caps at 1000/page.
+    const facetRows: Array<{
+      country: string | null;
+      jurisdiction: string | null;
+      marketing_compliance_status: string | null;
+      marketing_eligibility: string | null;
+      industry_category: string | null;
+    }> = [];
+    {
+      const FACET_PAGE = 1000;
+      for (let offset = 0; offset < 50000; offset += FACET_PAGE) {
+        const res = await nexSupabaseAdmin
+          .from("nex_contact_register")
+          .select("country,jurisdiction,marketing_compliance_status,marketing_eligibility,industry_category")
+          .range(offset, offset + FACET_PAGE - 1);
+        const page = (res.data ?? []) as typeof facetRows;
+        facetRows.push(...page);
+        if (page.length < FACET_PAGE) break;
+      }
+    }
 
     const countryMap = new Map<string, number>();
     const jurMap = new Map<string, number>();
     const compMap = new Map<string, number>();
     const eligMap = new Map<string, number>();
+    const indMap = new Map<string, number>();
+    const bucketMap = new Map<OwnerBucket, number>();
+    const bucketCatSet = new Map<OwnerBucket, Set<string>>();
     for (const r of facetRows) {
       if (r.country) countryMap.set(r.country, (countryMap.get(r.country) ?? 0) + 1);
       if (r.jurisdiction) jurMap.set(r.jurisdiction, (jurMap.get(r.jurisdiction) ?? 0) + 1);
       if (r.marketing_compliance_status) compMap.set(r.marketing_compliance_status, (compMap.get(r.marketing_compliance_status) ?? 0) + 1);
       if (r.marketing_eligibility) eligMap.set(r.marketing_eligibility, (eligMap.get(r.marketing_eligibility) ?? 0) + 1);
+      if (r.industry_category) indMap.set(r.industry_category, (indMap.get(r.industry_category) ?? 0) + 1);
+      const b = ownerBucketFor(r.industry_category);
+      bucketMap.set(b, (bucketMap.get(b) ?? 0) + 1);
+      if (r.industry_category) {
+        if (!bucketCatSet.has(b)) bucketCatSet.set(b, new Set());
+        bucketCatSet.get(b)!.add(r.industry_category);
+      }
     }
     const byCountry = Array.from(countryMap.entries())
       .sort((a, b) => b[1] - a[1])
@@ -167,6 +251,32 @@ async function loadData(params: SearchParams): Promise<PageData> {
     const byEligibility = Array.from(eligMap.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([eligibility, count]) => ({ eligibility, count }));
+    const byIndustryCategory = Array.from(indMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([industry_category, count]) => ({ industry_category, count }));
+    const bucketOrder: OwnerBucket[] = [
+      "scaffolders",
+      "plasterers",
+      "construction_companies",
+      "suppliers_manufacturers",
+      "associations",
+      "training_providers",
+      "unclassified",
+    ];
+    const byOwnerBucket = bucketOrder
+      .map((bucket) => ({ bucket, count: bucketMap.get(bucket) ?? 0 }));
+    const bucketCategories: Partial<Record<OwnerBucket, ReadonlyArray<string>>> = {};
+    for (const [b, set] of bucketCatSet.entries()) {
+      bucketCategories[b] = Array.from(set).sort();
+    }
+
+    // Bucket → set of industry_category values that roll up into it
+    const bucketFilterCats: string[] | null = (() => {
+      const b = params.bucket?.trim();
+      if (!b) return null;
+      const cats = bucketCategories[b as OwnerBucket];
+      return cats ? [...cats] : [];
+    })();
 
     // Filtered rows for table
     let q = nexSupabaseAdmin
@@ -185,6 +295,17 @@ async function loadData(params: SearchParams): Promise<PageData> {
     }
     if (params.jurisdiction && params.jurisdiction.trim().length > 0) {
       q = q.eq("jurisdiction", params.jurisdiction.trim());
+    }
+    if (params.industry && params.industry.trim().length > 0) {
+      q = q.eq("industry_category", params.industry.trim());
+    }
+    if (bucketFilterCats !== null) {
+      if (bucketFilterCats.length === 0) {
+        // unclassified bucket → nulls
+        q = q.is("industry_category", null);
+      } else {
+        q = q.in("industry_category", bucketFilterCats);
+      }
     }
     const rowsRes = await q;
     const rows = (rowsRes.data ?? []) as ReadonlyArray<RegisterRow>;
@@ -208,6 +329,16 @@ async function loadData(params: SearchParams): Promise<PageData> {
       }
       if (params.jurisdiction && params.jurisdiction.trim().length > 0) {
         eq = eq.eq("jurisdiction", params.jurisdiction.trim());
+      }
+      if (params.industry && params.industry.trim().length > 0) {
+        eq = eq.eq("industry_category", params.industry.trim());
+      }
+      if (bucketFilterCats !== null) {
+        if (bucketFilterCats.length === 0) {
+          eq = eq.is("industry_category", null);
+        } else {
+          eq = eq.in("industry_category", bucketFilterCats);
+        }
       }
       const pageRes = await eq;
       const pageRows = ((pageRes.data ?? []) as ReadonlyArray<{ email: string }>)
@@ -235,6 +366,9 @@ async function loadData(params: SearchParams): Promise<PageData> {
       byJurisdiction,
       byCompliance,
       byEligibility,
+      byIndustryCategory,
+      byOwnerBucket,
+      bucketCategories,
       rows,
       rowsTotalForFilter: rowsRes.count ?? rows.length,
       allFilteredEmails,
@@ -263,6 +397,8 @@ export default async function HqContactRegisterPage({
   const filterBits: string[] = [];
   if (sp.country && sp.country.trim().length > 0) filterBits.push(`country=${sp.country.trim()}`);
   if (sp.jurisdiction && sp.jurisdiction.trim().length > 0) filterBits.push(`jurisdiction=${sp.jurisdiction.trim()}`);
+  if (sp.industry && sp.industry.trim().length > 0) filterBits.push(`industry=${sp.industry.trim()}`);
+  if (sp.bucket && sp.bucket.trim().length > 0) filterBits.push(`category=${OWNER_BUCKET_LABELS[sp.bucket.trim() as OwnerBucket] ?? sp.bucket.trim()}`);
   if (sp.q && sp.q.trim().length > 0) filterBits.push(`prefix=${sp.q.trim().toLowerCase()}`);
   const filterSummary = filterBits.length === 0
     ? "all addresses · no filter"
@@ -345,6 +481,73 @@ export default async function HqContactRegisterPage({
         </Link>
       </nav>
 
+      <section
+        aria-label="Industry categories"
+        style={{ marginBottom: 18 }}
+      >
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 800,
+            color: INK_MUTED,
+            textTransform: "uppercase",
+            letterSpacing: "0.14em",
+            marginBottom: 10,
+          }}
+        >
+          Industry categories &mdash; click a tile to filter the register
+        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+            gap: 10,
+          }}
+        >
+          {data.byOwnerBucket.map(({ bucket, count }) => {
+            const active = sp.bucket?.trim() === bucket;
+            return (
+              <Link
+                key={bucket}
+                href={`/nex-native/hq/contact-register?bucket=${encodeURIComponent(bucket)}`}
+                style={{
+                  display: "block",
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  background: active ? "rgba(22,214,107,0.12)" : SURFACE,
+                  border: `1px solid ${active ? ACCENT : BORDER}`,
+                  color: INK,
+                  textDecoration: "none",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 800,
+                    color: active ? ACCENT : INK_MUTED,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.14em",
+                  }}
+                >
+                  {OWNER_BUCKET_LABELS[bucket]}
+                </div>
+                <div
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 900,
+                    color: INK,
+                    marginTop: 4,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {count.toLocaleString("en-GB")}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
       {!data.ok && (
         <div
           role="alert"
@@ -373,7 +576,7 @@ export default async function HqContactRegisterPage({
           marginBottom: 18,
         }}
       >
-        <form method="get" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 10, alignItems: "end" }}>
+        <form method="get" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1.6fr auto", gap: 10, alignItems: "end" }}>
           <Field label="Search email prefix">
             <input
               type="search"
@@ -403,10 +606,32 @@ export default async function HqContactRegisterPage({
               ))}
             </select>
           </Field>
+          <Field label="Industry (fine-grained)">
+            <select name="industry" defaultValue={sp.industry ?? ""} style={inputStyle()}>
+              <option value="">All industries</option>
+              {data.byIndustryCategory.map((i) => (
+                <option key={i.industry_category} value={i.industry_category}>
+                  {i.industry_category} ({i.count.toLocaleString("en-GB")})
+                </option>
+              ))}
+            </select>
+          </Field>
           <button type="submit" style={submitBtnStyle()}>
             Apply
           </button>
         </form>
+        {sp.bucket && sp.bucket.trim().length > 0 ? (
+          <div style={{ marginTop: 10, fontSize: 12, color: INK_MUTED }}>
+            Category tile filter active:{" "}
+            <b style={{ color: INK }}>
+              {OWNER_BUCKET_LABELS[sp.bucket.trim() as OwnerBucket] ?? sp.bucket.trim()}
+            </b>
+            {" · "}
+            <Link href="/nex-native/hq/contact-register" style={{ color: ACCENT }}>
+              clear
+            </Link>
+          </div>
+        ) : null}
       </section>
 
       <BatchCopyTool
